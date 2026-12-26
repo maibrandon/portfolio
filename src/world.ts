@@ -24,7 +24,7 @@ export const people = [
     z: 1.98,
     shirt: '#435281',
     hair: '#e99a44',
-    body: 'The Night Owl is an interactive portfolio prototype. Its pub is built from reusable procedural shapes, with a shared map for characters and navigation.',
+    body: 'Brandon’s Pub is an interactive portfolio prototype. Its pub is built from reusable procedural shapes, with a shared map for characters and navigation.',
   },
   {
     name: 'Robin',

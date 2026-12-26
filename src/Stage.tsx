@@ -108,7 +108,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       </div>
       {page === 'Home' && (
         <>
-          <div className="snow" />
+          <div className="shade" />
           <footer>
             <button className="action" onClick={enter}>
               Enter the pub →

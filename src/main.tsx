@@ -76,7 +76,7 @@ function App() {
       <Navigation {...{ page, go }} />
       {item && (
         <article aria-live="polite">
-          <small>THE NIGHT OWL {'name' in item ? ` / ${item.name}` : ''}</small>
+          <small>BRANDON’S PUB {'name' in item ? ` / ${item.name}` : ''}</small>
           <h1>{item.section}</h1>
           <p>{item.body}</p>
           <button className="action" autoFocus onClick={() => go('Booth')}>
