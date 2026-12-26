@@ -24,4 +24,4 @@ Use focused branches and commits. For stacked PRs review foundation, exterior, t
 
 ## Camera controls
 
-Start facing the entrance. Scroll up or press − to see the full building. Scroll down or press + to move one step closer. From the booth, scroll up or use − to exit to the street. On touch screens swipe up to approach or down to back away. The door and Enter button go directly inside. Browser pinch zoom remains available.
+Start facing the highlighted door. Click or tap it to enter. Scroll up to see the whole model or exit from the booth. Scroll down to approach or enter. On touch screens swipe up to approach or down to back away. Browser pinch zoom remains available. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.

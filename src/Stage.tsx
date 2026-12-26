@@ -17,6 +17,8 @@ function Camera({ page, entering }: { page: string; entering: boolean }) {
     const zoom = Math.min(size.width / view.width, size.height / view.height)
     const target = new T.Vector3(...view.target)
     const offset = new T.Vector3(...view.eye).sub(target)
+    if (page === 'Home')
+      target.y += Math.min(0.8, Math.max(0, size.height / zoom - 6) * 0.14)
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
     if (entering) target.set(1.41, 1.56, 3.4)
     const end = target.clone().add(offset)
@@ -88,10 +90,10 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     if (page === 'Home' || page === 'Booth')
       gsap.fromTo(
         el.current,
-        { scale: 0.9, opacity: 0 },
-        { scale: 1, opacity: 1, duration: reduced() ? 0 : 0.48 },
+        { opacity: 0 },
+        { opacity: 1, duration: reduced() ? 0 : 0.48 },
       )
-    else gsap.set(el.current, { opacity: 1, scale: 1 })
+    else gsap.set(el.current, { opacity: 1 })
     document.body.style.cursor = ''
   }, [page])
   return (
@@ -124,6 +126,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         }}
       >
         <Canvas
+          resize={{ offsetSize: true }}
           orthographic
           shadows
           frameloop="demand"
@@ -147,47 +150,26 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-top={10}
             shadow-camera-bottom={-10}
           />
-          {page === 'Home' ? <Exterior enter={enter} /> : <Interior go={go} />}
+          {page === 'Home' ? (
+            <Exterior enter={enter} street={!overview} />
+          ) : (
+            <Interior go={go} />
+          )}
         </Canvas>
       </div>
+      {home && <div className="shade" />}
       {(home || page === 'Booth') && (
-        <div className="zoom" role="group" aria-label="Pub camera">
-          <button
-            aria-label={
-              home ? 'Zoom out to whole building' : 'Zoom out to street'
-            }
-            disabled={home && overview}
-            onClick={() => zoom(false)}
-          >
-            −
-          </button>
-          {home && (
-            <button
-              aria-label={overview ? 'Zoom in to entrance' : 'Zoom in to booth'}
-              onClick={() => zoom(true)}
-            >
-              +
+        <div className="camera-keys">
+          {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
+          {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
+          {home && overview ? (
+            <button onClick={() => zoom(true)}>Approach entrance</button>
+          ) : (
+            <button onClick={() => zoom(false)}>
+              {home ? 'View whole building' : 'Return to street'}
             </button>
           )}
         </div>
-      )}
-      {home && (
-        <>
-          <div className="shade" />
-          <footer>
-            <button className="action" onClick={enter}>
-              Enter the pub →
-            </button>
-            <div className="hint">
-              {overview
-                ? 'Scroll down to approach'
-                : 'Scroll down to enter · up to zoom out'}
-            </div>
-          </footer>
-          <button className="skip" onClick={() => go('Booth')}>
-            Skip intro ↠
-          </button>
-        </>
       )}
     </>
   )

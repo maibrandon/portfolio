@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { doorLight, paving } from './parts'
 import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
 const green = '#193e32',
   iron = '#18241f',
@@ -122,6 +124,7 @@ function Stoop() {
   )
 }
 function Storefront({ enter }: { enter: () => void }) {
+  const [hot, setHot] = useState(false)
   return (
     <>
       {box(0, 1.83, 3, 5.85, 3.65, 0.16, '#382b28')}
@@ -160,9 +163,25 @@ function Storefront({ enter }: { enter: () => void }) {
           e.stopPropagation()
           enter()
         }}
-        onPointerOver={() => (document.body.style.cursor = 'pointer')}
-        onPointerOut={() => (document.body.style.cursor = '')}
+        onPointerOver={() => {
+          setHot(true)
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          setHot(false)
+          document.body.style.cursor = ''
+        }}
       >
+        <mesh position={[0, 1.39, 0.25]}>
+          <planeGeometry args={[1.86, 2.7]} />
+          <meshBasicMaterial
+            map={doorLight}
+            transparent
+            opacity={hot ? 1 : 0.63}
+            depthWrite={false}
+          />
+        </mesh>
+        {glow(-0.48, 0.8, 0.46, hot ? 0.88 : 0.49)}
         {box(0, 1.25, 0, 1.63, 2.52, 0.2, iron)}
         {box(0, 1.26, 0.12, 1.37, 2.36, 0.1, green)}
         <group position-z={0.17}>
@@ -184,9 +203,33 @@ function Storefront({ enter }: { enter: () => void }) {
     </>
   )
 }
-export function Exterior({ enter }: { enter: () => void }) {
+// Continue the streetscape beyond the plinth only in the street-level shot.
+function StreetEdges() {
   return (
     <>
+      <mesh position={[0, -0.07, 23]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[82.56, 47.6]} />
+        <meshStandardMaterial map={paving} />
+      </mesh>
+      {row(3, (i) => (
+        <mesh position={[(i - 1) * 12, i === 1 ? 10.65 : 3.55, 2.96]}>
+          <planeGeometry args={[12, 7.1]} />
+          <meshStandardMaterial map={brick} color="#807871" />
+        </mesh>
+      ))}
+    </>
+  )
+}
+export function Exterior({
+  enter,
+  street,
+}: {
+  enter: () => void
+  street: boolean
+}) {
+  return (
+    <>
+      {street && <StreetEdges />}
       {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
       {row(40, (i) =>
         box(

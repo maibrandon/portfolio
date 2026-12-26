@@ -195,3 +195,26 @@ export const neon = paint(384, 160, (c) => {
   c.shadowColor = '#16f5a8'
   c.fillText('OPEN', 192, 105)
 })
+
+// Transparent light around the frame keeps the actual door geometry visible.
+export const doorLight = paint(512, 768, (c) => {
+  c.shadowColor = '#ffad35'
+  c.strokeStyle = '#ffdf86'
+  c.lineWidth = 5
+  c.beginPath()
+  c.roundRect(52, 55, 408, 658, 10)
+  for (const blur of [42, 24, 10]) {
+    c.shadowBlur = blur
+    c.stroke()
+  }
+})
+export const paving = paint(512, 512, (c) => {
+  c.fillStyle = '#2c2622'
+  c.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 16; i++) {
+    c.fillStyle = ['#756456', '#756150', '#7e6b58'][(i * 7) % 3]
+    c.fillRect((i % 4) * 128, Math.floor(i / 4) * 128, 126, 126)
+  }
+})
+paving.wrapS = paving.wrapT = T.RepeatWrapping
+paving.repeat.set(16, 10)

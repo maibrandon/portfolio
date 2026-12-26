@@ -54,8 +54,8 @@ export const views = {
   Home: {
     eye: [0, 6.3, 23.5],
     target: [0, 1.78, 3.5],
-    width: 6.55,
-    height: 6.18,
+    width: 6.1,
+    height: 5.68,
   },
   Overview: {
     eye: [10, 13, 21],

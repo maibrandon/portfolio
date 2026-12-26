@@ -84,14 +84,6 @@ function App() {
           </button>
         </article>
       )}
-      {page === 'Booth' && (
-        <footer>
-          <div className="mb-3">Choose a guest to explore</div>
-          <button className="action" onClick={() => go('Home')}>
-            ← Outside
-          </button>
-        </footer>
-      )}
     </main>
   )
 }
