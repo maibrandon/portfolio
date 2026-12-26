@@ -1,8 +1,5 @@
 import { Html } from '@react-three/drei'
-import { useState, useLayoutEffect, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { Group, Mesh, Material, MathUtils, Vector3 } from 'three'
-import { views } from './world'
+import { useState } from 'react'
 import { doorLight, paving } from './parts'
 import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
 const green = '#193e32',
@@ -238,74 +235,14 @@ function Storefront({ enter }: { enter: () => void }) {
     </>
   )
 }
-const overviewDirection = new Vector3(...views.Overview.eye)
-  .sub(new Vector3(...views.Overview.target))
-  .normalize()
-
-// Only the scenery beyond the miniature changes opacity. Keep its materials
-// separate from the shared ironwork and stone on the pub itself.
-function StreetEdges() {
-  const edges = useRef<Group>(null!)
-  const direction = useRef(new Vector3())
-  const materials = useRef<Material[]>([])
-  useLayoutEffect(() => {
-    const edgesGroup = edges.current
-    const originals = new Map<Mesh, Material>()
-    const copies = new Map<Material, Material>()
-    edgesGroup.traverse((mesh) => {
-      if (!(mesh instanceof Mesh)) return
-      const original = mesh.material
-      originals.set(mesh, original)
-      if (!copies.has(original)) {
-        const copy = original.clone()
-        copy.transparent = true
-        copies.set(original, copy)
-      }
-      mesh.material = copies.get(original)
-      mesh.castShadow = false
-    })
-    materials.current = Array.from(copies.values())
-    return () => {
-      originals.forEach((material, mesh) => {
-        mesh.material = material
-      })
-      copies.forEach((copy) => copy.dispose())
-    }
-  }, [])
-  useFrame(({ camera }) => {
-    const turn =
-      -camera.getWorldDirection(direction.current).x / overviewDirection.x
-    const opacity = 1 - MathUtils.smoothstep(turn, 0.02, 0.55)
-    edges.current.visible = opacity > 0
-    for (const material of materials.current) material.opacity = opacity
-  })
-  return (
-    <group ref={edges}>
-      <mesh position={[0, -0.07, 23]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[82.56, 47.6]} />
-        <meshStandardMaterial map={paving} />
-      </mesh>
-      {row(2, (i) => (
-        <group position={[(i ? 1 : -1) * 7.74, 0, 3]}>
-          <Window x={0} y={5.43} w={1.36} h={1.9} lit={false} />
-          <Window x={0} y={1.86} w={1.64} h={2.1} lit={false} />
-          {box(0, 3.7, 0.03, 3.47, 0.16, 0.32, stone)}
-          {box(i ? -1.66 : 1.66, 3.5, 0.08, 0.14, 7, 0.2, iron)}
-        </group>
-      ))}
-      {row(3, (i) => (
-        <mesh position={[(i - 1) * 12, i === 1 ? 10.65 : 3.55, 2.96]}>
-          <planeGeometry args={[12, 7.1]} />
-          <meshStandardMaterial map={brick} color="#807871" />
-        </mesh>
-      ))}
-    </group>
-  )
-}
 export function Exterior({ enter }: { enter: () => void }) {
   return (
     <>
-      <StreetEdges />
+      {/* Permanent ground shared by every exterior camera angle. */}
+      <mesh position={[0, -0.07, 23]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[82.56, 47.6]} />
+        <meshStandardMaterial map={paving} color="#958e82" />
+      </mesh>
       {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
       {row(40, (i) =>
         box(
