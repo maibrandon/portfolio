@@ -52,7 +52,7 @@ export const contact = {
 }
 export const views = {
   Home: {
-    eye: [0, 6.58, 23.5],
+    eye: [0, 8.56, 23.5],
     target: [0, 2.06, 3.5],
     width: 9.15,
     height: 8.52,
