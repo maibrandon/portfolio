@@ -1,23 +1,3 @@
 # portfolio
 
-## The Night Owl
-
-Run with Node 22.12+ and a recent SHA-256 capable Git (2.55 tested).
-
-    npm ci
-    npm run dev
-    npm run build
-
-Vite writes a static site to dist. No API keys, backend, external assets or generation services are required. The first visit downloads the 3D renderer separately from the React navigation.
-
-## Editing the world
-
-- Edit people, copy, prop placements and orthographic views in src/world.ts. Each section is shared by Navigation and Guest. Home shows Exterior, Booth shows Interior and a section adds an HTML panel. Escape steps back.
-- For a decorative object, export a GLB from Blender with the pivot at its base. Place it in public/models and add an entry to props, for example `{url:'/models/cup.glb',position:[0.5,1.88,2],scale:1}`. Y points up. Add `section:'Interests'` to make it open that existing section. Use a matching HTML action for new destinations.
-- Replace Figure inside Guest in src/Interior.tsx with a Suspense-wrapped Model using your GLB. Keep Guest for positioning, pointer events and hover feedback. Model uses Drei useGLTF and Clone. Keep textures small, reuse materials and test on mobile. No GLB is bundled yet.
-- Before launch supply the résumé, work history, leadership and contact information. Review the sample copy in world.ts.
-- Check desktop and phone layouts. Try entering by door and scroll, skip, select each guest, return, and use keyboard navigation with reduced motion. Verify direct links in the menu while the scene loads.
-
-## Review workflow
-
-Use focused branches and commits. For stacked PRs review foundation, exterior, then booth. Retarget dependent PRs to main as their bases land. See DESIGN.md for the visitor goals.
+all things that represent me :)
