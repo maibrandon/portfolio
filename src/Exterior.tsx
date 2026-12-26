@@ -1,3 +1,4 @@
+import { Html } from '@react-three/drei'
 import { useState } from 'react'
 import { doorLight, paving } from './parts'
 import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
@@ -177,11 +178,42 @@ function Storefront({ enter }: { enter: () => void }) {
           <meshBasicMaterial
             map={doorLight}
             transparent
-            opacity={hot ? 1 : 0.63}
+            opacity={hot ? 1 : 0.9}
             depthWrite={false}
           />
         </mesh>
-        {glow(-0.48, 0.8, 0.46, hot ? 0.88 : 0.49)}
+        {glow(-0.48, 0.8, 0.46, hot ? 1.32 : 0.82)}
+        <Html
+          center
+          position={[0, 1.39, 0.32]}
+          distanceFactor={0.01}
+          zIndexRange={[1, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div aria-hidden className={hot ? 'door-aura lit' : 'door-aura'}>
+            {[
+              [2, 8, 17],
+              [95, 2, 10],
+              [103, 34, 15],
+              [-5, 49, 9],
+              [18, 73, 14],
+              [98, 89, 10],
+              [6, 98, 8],
+            ].map(([x, y, size], i) => (
+              <i
+                key={i}
+                style={{
+                  left: x + '%',
+                  top: y + '%',
+                  fontSize: size,
+                  animationDelay: -i * 0.87 + 's',
+                }}
+              >
+                ✦
+              </i>
+            ))}
+          </div>
+        </Html>
         {box(0, 1.25, 0, 1.63, 2.52, 0.2, iron)}
         {box(0, 1.26, 0.12, 1.37, 2.36, 0.1, green)}
         <group position-z={0.17}>
@@ -211,6 +243,14 @@ function StreetEdges() {
         <planeGeometry args={[82.56, 47.6]} />
         <meshStandardMaterial map={paving} />
       </mesh>
+      {row(2, (i) => (
+        <group position={[(i ? 1 : -1) * 7.74, 0, 3]}>
+          <Window x={0} y={5.43} w={1.36} h={1.9} lit={false} />
+          <Window x={0} y={1.86} w={1.64} h={2.1} lit={false} />
+          {box(0, 3.7, 0.03, 3.47, 0.16, 0.32, stone)}
+          {box(i ? -1.66 : 1.66, 3.5, 0.08, 0.14, 7, 0.2, iron)}
+        </group>
+      ))}
       {row(3, (i) => (
         <mesh position={[(i - 1) * 12, i === 1 ? 10.65 : 3.55, 2.96]}>
           <planeGeometry args={[12, 7.1]} />

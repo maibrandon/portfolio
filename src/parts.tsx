@@ -198,12 +198,12 @@ export const neon = paint(384, 160, (c) => {
 
 // Transparent light around the frame keeps the actual door geometry visible.
 export const doorLight = paint(512, 768, (c) => {
-  c.shadowColor = '#ffad35'
-  c.strokeStyle = '#ffdf86'
-  c.lineWidth = 5
+  c.shadowColor = '#ffa51c'
+  c.strokeStyle = '#fff5ac'
+  c.lineWidth = 9
   c.beginPath()
   c.roundRect(52, 55, 408, 658, 10)
-  for (const blur of [42, 24, 10]) {
+  for (const blur of [52, 38, 26, 16, 8]) {
     c.shadowBlur = blur
     c.stroke()
   }

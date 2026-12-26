@@ -204,3 +204,50 @@ nav {
   color: #ffdc96;
   border-radius: 6px;
 }
+
+/* One world unit spans 100 CSS pixels at the door's anchor. */
+.door-aura {
+  width: 148px;
+  height: 225px;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 20px #ffad2180,
+    0 0 16px 3px #ffac2166;
+  transition: box-shadow 0.2s;
+}
+.door-aura.lit {
+  box-shadow:
+    inset 0 0 28px #ffb624bf,
+    0 0 24px 7px #ffb12299;
+}
+.door-aura i {
+  position: absolute;
+  font-style: normal;
+  color: #fffbd2;
+  text-shadow:
+    0 0 3px #fff7be,
+    0 0 7px #ffad23,
+    0 0 12px #ff9000;
+  animation: glint 3.6s ease-in-out infinite;
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 20%) scale(0.2);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 0;
+    transform: translate(-50%, -125%) scale(0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-aura i {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
+}
