@@ -1,3 +1,4 @@
+import {Stage} from './Stage'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {people,contact} from './world'
@@ -20,10 +21,10 @@ function App(){
  return ()=>window.removeEventListener('keydown',key)
  },[item])
  return <main>
- <Navigation {...{page,go}}/>
+ <Stage {...{page,go}}/><Navigation {...{page,go}}/>
  {item&&<article aria-live="polite"><small>THE NIGHT OWL</small><h1>{item.section}</h1><p>{item.body}</p>
  <button className="action" autoFocus onClick={()=>go('Booth')}>← Back to booth</button></article>}
- {!item&&<footer><button className="action" onClick={()=>go(page==='Home'?'Booth':'Home')}>{page==='Home'?'Enter the pub  →':'← Outside'}</button></footer>}
+ {page==='Booth'&&<footer><button className="action" onClick={()=>go('Home')}>← Outside</button></footer>}
  </main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

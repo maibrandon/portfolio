@@ -47,7 +47,7 @@ export const brick=paint(1024,512,c=>{
 export const sign=paint(1024,128,c=>{
  c.fillStyle='#103431';c.fillRect(0,0,1024,128)
  c.strokeStyle=c.fillStyle='#ffda8b';c.lineWidth=3;c.strokeRect(8,8,1008,112)
- c.font='bold 82px Georgia';c.textAlign='center';c.shadowColor='#ff9b40';c.shadowBlur=12
+ c.font='bold 69px Georgia';c.textAlign='center';c.shadowColor='#ff9b40';c.shadowBlur=12
  c.fillText('✦   THE NIGHT OWL   ✦',512,92)
 })
 export const glass=paint(128,256,c=>{

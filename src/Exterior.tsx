@@ -8,7 +8,7 @@ function Window({x,y,w,h}:{x:number,y:number,w:number,h:number}){
  {box(0,h*.19,.12,w,.065,.08,dark)}
  {row(2,i=>box(0,(i-.5)*(h+.18),.06,w+.34,.12,.32,'#9a7760'))}
  {box(0,-h/2-.01,.1,w+.38,.07,.34,snow,.03)}
- {glow(0,0,.21,w*1.6)}
+ {glow(0,0,.42,w*1.4)}
  </group>
 }
 function Wall({w,front=false}:{w:number,front?:boolean}){
@@ -58,13 +58,13 @@ export function Exterior({enter}:{enter:()=>void}){
  <group position-z={3.2} onClick={e=>{e.stopPropagation();enter()}} onPointerOver={()=>document.body.style.cursor='pointer'} onPointerOut={()=>document.body.style.cursor=''}>
  {box(0,1.41,0,1.85,2.82,.19,dark)}
  {box(0,1.4,.12,1.5,2.64,.13,'#853518')}
- <Window x={0} y={1.88} w={1.09} h={1.19}/>
+ <group position-z={.12}><Window x={0} y={1.88} w={1.09} h={1.19}/></group>
  {box(-.56,1.1,.3,.07,.5,.09,gold)}
  {box(0,.1,.51,2.15,.2,1.13,'#806564',.06)}
  {row(2,i=><group position={[(i-.5)*2.08,2.06,.26]}>{box(0,0,0,.2,.43,.19,'!#fff49b')}{glow(0,0,.13,1.5)}</group>)}
- <pointLight position={[0,2,1]} intensity={16} color="#ff922e" distance={5}/>
+ <pointLight position={[0,2,1]} intensity={9} color="#ff922e" distance={5}/>
  </group>
- {row(31,i=>{const x=(i-15)*.29,y=3.49-.21*Math.abs(Math.sin(i*Math.PI/10));return <group position={[x,y,3.44]} scale={.85} visible={false}>{ball(0,0,0,.05,.05,.05,'!#fff18c')}</group>})}
+ {row(31,i=>{const x=(i-15)*.29,y=3.83-.14*Math.abs(Math.sin(i*Math.PI/10));return <group position={[x,y,3.44]} scale={.85}>{ball(0,0,0,.05,.05,.05,'!#fff18c')}</group>})}
  <Tree x={-5} z={2.5} s={1.16}/><Tree x={5} z={-2.8} s={1.27}/><Tree x={4.24} z={3.94} s={.65}/>
  <Lamp x={-5.28}/><Lamp x={5.31}/>
  </>
