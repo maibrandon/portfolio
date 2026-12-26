@@ -1,6 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
-import { createOrbitInput } from './orbit'
+import { useOrbitDrag } from './useOrbitDrag'
+import { createOrbitInput, nearestAngle } from './orbit'
 import { gsap } from 'gsap'
 import { Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
@@ -9,6 +10,8 @@ import { people, views } from './world'
 import * as T from 'three'
 // Scrolling should update the camera without rebuilding hundreds of meshes.
 const Building = memo(Exterior)
+const { eye, target } = views.Overview
+const overviewAngle = Math.atan2(eye[0] - target[0], eye[2] - target[2])
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // Interpolate the point of interest and orbit angles together so the
 // building remains in frame even when a scroll reverses mid-turn.
@@ -17,11 +20,13 @@ function Camera({
   entering,
   progress,
   manual,
+  yaw,
 }: {
   page: string
   entering: boolean
   progress: number
   manual: boolean
+  yaw: number
 }) {
   const { camera, size, invalidate } = useThree()
   const pose = useRef({
@@ -55,7 +60,9 @@ function Camera({
         new T.Vector3(...far.eye).sub(pivot),
       )
       target.lerp(pivot, progress)
-      orbit.theta = T.MathUtils.lerp(orbit.theta, angle.theta, progress)
+      // Rotate both the offset focal point and the eye about the building center.
+      target.applyAxisAngle(camera.up, yaw)
+      orbit.theta = T.MathUtils.lerp(orbit.theta, angle.theta, progress) + yaw
       orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, progress)
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, progress)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), progress)
@@ -67,7 +74,7 @@ function Camera({
       x: target.x,
       y: target.y,
       z: target.z,
-      theta: orbit.theta,
+      theta: nearestAngle(current.theta, orbit.theta),
       phi: orbit.phi,
       radius: orbit.radius,
       logZoom: logZoom + Math.log(entering ? 5 : guest ? 2 : 1),
@@ -105,18 +112,38 @@ function Camera({
     return () => {
       tween.kill()
     }
-  }, [size, page, entering, camera, invalidate, progress, manual])
+  }, [size, page, entering, camera, invalidate, progress, manual, yaw])
   return null
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [entering, setEntering] = useState(false)
   const [progress, setProgress] = useState(0)
   const [manual, setManual] = useState(false)
-  const [input] = useState(createOrbitInput)
+  const [input] = useState(() => createOrbitInput(overviewAngle))
   const home = page === 'Home'
   const wheel = useRef(-Infinity)
-  const touch = useRef<{ y: number; fresh: boolean } | null>(null)
+  const [yaw, setYaw] = useState(0)
+  function turn(delta: number) {
+    if (!home || entering) return
+    setManual(true)
+    setYaw(input.turn(delta))
+  }
+  const drag = useOrbitDrag(home, turn, move)
+  useLayoutEffect(() => {
+    if (!home || entering) return
+    function key(e: KeyboardEvent) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        turn(((e.key === 'ArrowLeft' ? -1 : 1) * Math.PI) / 12)
+      }
+      if (e.key === 'Escape') seek(0)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [home, entering])
   function seek(value: number) {
+    setYaw(0)
     input.reset(value)
     setManual(false)
     setProgress(value)
@@ -126,9 +153,10 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     const next = input.move(delta, span, home, fresh)
     if (next === 'enter') enter()
     else if (next === 'exit') go('Home')
-    else if (home && next !== progress) {
+    else if (home) {
       setManual(true)
       setProgress(next)
+      setYaw(input.yaw)
     }
   }
   const el = useRef<HTMLDivElement>(null)
@@ -162,26 +190,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       <div
         ref={el}
         className="scene"
-        onTouchStart={(e) => {
-          touch.current =
-            e.touches.length === 1
-              ? { y: e.touches[0].clientY, fresh: true }
-              : null
-        }}
-        onTouchMove={(e) => {
-          const drag = touch.current
-          if (!drag || e.touches.length !== 1) return
-          const y = e.touches[0].clientY
-          move(drag.y - y, e.currentTarget.clientHeight * 0.8, drag.fresh)
-          drag.y = y
-          drag.fresh = false
-        }}
-        onTouchEnd={() => {
-          touch.current = null
-        }}
-        onTouchCancel={() => {
-          touch.current = null
-        }}
+        {...drag}
         onWheel={(e) => {
           if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
           const fresh = e.timeStamp - wheel.current > 200
@@ -208,6 +217,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             entering={entering}
             progress={progress}
             manual={manual}
+            yaw={yaw}
           />
           <hemisphereLight
             args={
@@ -234,7 +244,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         <div className="camera-keys">
           {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
-          {home && progress > 0 ? (
+          {home && (progress > 0 || yaw !== 0) ? (
             <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
             <button onClick={() => (home ? seek(1) : go('Home'))}>

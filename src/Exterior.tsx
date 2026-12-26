@@ -1,5 +1,6 @@
 import { Html } from '@react-three/drei'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { doorLight, paving } from './parts'
 import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
 const green = '#193e32',
@@ -126,6 +127,15 @@ function Stoop() {
 }
 function Storefront({ enter }: { enter: () => void }) {
   const [hot, setHot] = useState(false)
+  const aura = useRef<HTMLDivElement>(null)
+  // The decorative HTML glints have no depth buffer. Hide them as the
+  // storefront turns edge-on, leaving the physical gold trim in the scene.
+  useFrame(({ camera }) => {
+    if (aura.current)
+      aura.current.style.opacity = String(
+        Math.max(0, Math.min(1, (camera.matrixWorld.elements[10] - 0.68) * 4)),
+      )
+  })
   return (
     <>
       {box(0, 1.83, 3, 5.85, 3.65, 0.16, '#382b28')}
@@ -161,10 +171,12 @@ function Storefront({ enter }: { enter: () => void }) {
       <group
         position={[1.41, 0, 3.15]}
         onClick={(e) => {
+          if (e.ray.direction.z >= -0.15) return
           e.stopPropagation()
           enter()
         }}
-        onPointerOver={() => {
+        onPointerOver={(e) => {
+          if (e.ray.direction.z >= -0.15) return
           setHot(true)
           document.body.style.cursor = 'pointer'
         }}
@@ -190,7 +202,11 @@ function Storefront({ enter }: { enter: () => void }) {
           zIndexRange={[1, 0]}
           style={{ pointerEvents: 'none' }}
         >
-          <div aria-hidden className={hot ? 'door-aura lit' : 'door-aura'}>
+          <div
+            ref={aura}
+            aria-hidden
+            className={hot ? 'door-aura lit' : 'door-aura'}
+          >
             {[
               [2, 8, 17],
               [95, 2, 10],
@@ -235,12 +251,66 @@ function Storefront({ enter }: { enter: () => void }) {
     </>
   )
 }
+function RearWall() {
+  return (
+    <group position-z={-3} rotation-y={Math.PI}>
+      <mesh position-y={3.55} receiveShadow>
+        <planeGeometry args={[12, 7.1]} />
+        <meshStandardMaterial map={brick} />
+      </mesh>
+      {row(4, (i) => (
+        <Window x={(i - 1.5) * 2.74} y={5.36} w={1.28} h={1.89} lit={i === 1} />
+      ))}
+      {box(0, 3.75, 0.04, 12, 0.13, 0.18, stone)}
+      {box(0, 0.27, 0.04, 12, 0.48, 0.16, stone)}
+      {row(2, (i) => (
+        <Window x={-4.15 + 2.72 * i} y={1.96} w={1.62} h={1.32} lit={i === 0} />
+      ))}
+      <group position={[1.38, 0, 0.13]}>
+        {box(0, 1.43, 0, 1.84, 2.86, 0.19, iron)}
+        {box(0, 1.4, 0.12, 1.55, 2.64, 0.14, green)}
+        {row(5, (i) =>
+          box((i - 2) * 0.29, 1.38, 0.193, 0.022, 2.49, 0.02, iron),
+        )}
+        {box(0, 2.08, 0.2, 1.18, 0.56, 0.06, iron)}
+        {row(3, (i) =>
+          box((i - 1) * 0.36, 2.08, 0.24, 0.32, 0.43, 0.02, '!#ffcf80'),
+        )}
+        {ball(0.55, 1.14, 0.27, 0.075, 0.075, 0.075, gold)}
+        {box(0, 0.1, 0.38, 2.1, 0.2, 0.82, stone, 0.04)}
+        {box(0, 3.24, 0.28, 2.3, 0.13, 0.95, iron)}
+        {cyl(0, 3.05, 0.46, 0.17, 0.22, '!#ffe098')}
+        {glow(0, 3, 0.64, 1.6)}
+        <pointLight
+          position={[0, 2.8, 0.94]}
+          color="#ffb454"
+          intensity={6}
+          distance={4.5}
+        />
+      </group>
+      <group position={[4.12, 0, 0.5]}>
+        {box(0, 4.05, 0, 3, 0.14, 1.06, iron)}
+        {row(12, (i) =>
+          box((i - 5.5) * 0.26, 4.57, 0.51, 0.042, 1, 0.042, iron),
+        )}
+        {box(0, 5.08, 0.51, 3.06, 0.07, 0.07, iron)}
+        {row(2, (i) =>
+          box(i ? 0.42 : -0.42, 2.2, 0.56, 0.07, 3.78, 0.07, iron),
+        )}
+        {row(11, (i) =>
+          box(0, 0.48 + i * 0.34, 0.56, 0.83, 0.052, 0.075, iron),
+        )}
+      </group>
+    </group>
+  )
+}
+
 export function Exterior({ enter }: { enter: () => void }) {
   return (
     <>
       {/* Permanent ground shared by every exterior camera angle. */}
-      <mesh position={[0, -0.07, 23]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[82.56, 47.6]} />
+      <mesh position={[0, -0.07, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[82.56, 95.2]} />
         <meshStandardMaterial map={paving} color="#958e82" />
       </mesh>
       {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
@@ -261,15 +331,38 @@ export function Exterior({ enter }: { enter: () => void }) {
         <planeGeometry args={[12, 7.1]} />
         <meshStandardMaterial map={brick} />
       </mesh>
-      <group position-x={6} rotation-y={Math.PI / 2}>
-        <mesh position-y={3.55}>
-          <planeGeometry args={[6, 7.1]} />
-          <meshStandardMaterial map={brick} />
-        </mesh>
-        {row(3, (i) => (
-          <Window x={(i - 1) * 1.89} y={5.43} w={1.14} h={1.9} lit={i === 0} />
-        ))}
-      </group>
+      <RearWall />
+      {row(2, (side) => (
+        <group
+          position-x={side ? 6 : -6}
+          rotation-y={side ? Math.PI / 2 : -Math.PI / 2}
+        >
+          <mesh position-y={3.55}>
+            <planeGeometry args={[6, 7.1]} />
+            <meshStandardMaterial map={brick} />
+          </mesh>
+          {row(3, (i) => (
+            <Window
+              x={(i - 1) * 1.89}
+              y={5.43}
+              w={1.14}
+              h={1.9}
+              lit={i === 0}
+            />
+          ))}
+          {row(2, (i) => (
+            <Window
+              x={i ? 1.35 : -1.35}
+              y={1.94}
+              w={1.5}
+              h={1.4}
+              lit={i === side}
+            />
+          ))}
+          {box(0, 3.75, 0.04, 6, 0.13, 0.18, stone)}
+          {box(0, 0.27, 0.04, 6, 0.48, 0.16, stone)}
+        </group>
+      ))}
       {row(4, (i) => (
         <group position-z={3}>
           <Window

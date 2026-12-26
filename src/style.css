@@ -182,7 +182,7 @@ nav {
     linear-gradient(transparent 68%, #07090565);
 }
 .scene {
-  touch-action: pan-x pinch-zoom;
+  touch-action: pinch-zoom;
 }
 
 .camera-keys {
@@ -250,4 +250,8 @@ nav {
     animation: none;
     transform: translate(-50%, -50%);
   }
+}
+.scene[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
 }
