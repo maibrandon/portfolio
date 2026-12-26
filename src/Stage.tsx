@@ -10,22 +10,29 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 function Camera({ page, entering }: { page: string; entering: boolean }) {
   const { camera, size, invalidate } = useThree()
   useLayoutEffect(() => {
-    const view = page === 'Home' ? views.Home : views.Booth
+    const view =
+      page === 'Home' || page === 'Overview' ? views[page] : views.Booth
     const guest = people.find((p) => p.section === page)
     const wide = size.width > 880
     const zoom = Math.min(size.width / view.width, size.height / view.height)
     const target = new T.Vector3(...view.target)
     const offset = new T.Vector3(...view.eye).sub(target)
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
-    if (entering) target.set(0, 1.6, 3.2)
+    if (entering) target.set(1.41, 1.56, 3.4)
     const end = target.clone().add(offset)
     const pose = {
+      progress: 0,
       x: camera.position.x,
       y: camera.position.y,
       z: camera.position.z,
       zoom: camera.zoom,
     }
+    const from = camera.quaternion.clone()
+    const to = new T.Quaternion().setFromRotationMatrix(
+      new T.Matrix4().lookAt(end, target, camera.up),
+    )
     const tween = gsap.to(pose, {
+      progress: 1,
       x: end.x,
       y: end.y,
       z: end.z,
@@ -34,7 +41,7 @@ function Camera({ page, entering }: { page: string; entering: boolean }) {
       ease: entering ? 'power3.in' : 'power3.out',
       onUpdate: () => {
         camera.position.set(pose.x, pose.y, pose.z)
-        camera.lookAt(camera.position.clone().sub(offset))
+        camera.quaternion.slerpQuaternions(from, to, pose.progress)
         camera.zoom = pose.zoom
         camera.updateProjectionMatrix()
         invalidate()
@@ -48,6 +55,19 @@ function Camera({ page, entering }: { page: string; entering: boolean }) {
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [entering, setEntering] = useState(false)
+  const [overview, setOverview] = useState(false)
+  const home = page === 'Home'
+  const scene = home && overview ? 'Overview' : page
+  const lastWheel = useRef(0)
+  const touch = useRef(0)
+  function zoom(inward: boolean) {
+    if (entering) return
+    if (!home) {
+      if (!inward) go('Home')
+    } else if (!inward) setOverview(true)
+    else if (overview) setOverview(false)
+    else enter()
+  }
   const el = useRef<HTMLDivElement>(null)
   function enter() {
     if (reduced()) return go('Booth')
@@ -63,6 +83,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   }
   useLayoutEffect(() => {
     setEntering(false)
+    setOverview(false)
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
       gsap.fromTo(
@@ -78,9 +99,19 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       <div
         ref={el}
         className="scene"
+        onTouchStart={(e) => {
+          touch.current = e.touches.length === 1 ? e.touches[0].clientY : 0
+        }}
+        onTouchEnd={(e) => {
+          const dy = touch.current - e.changedTouches[0].clientY
+          if (touch.current && Math.abs(dy) > 55) zoom(dy > 0)
+          touch.current = 0
+        }}
         onWheel={(e) => {
-          if (e.deltaY > 4 && page === 'Home' && !gsap.isTweening(el.current))
-            enter()
+          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+          const elapsed = e.timeStamp - lastWheel.current
+          lastWheel.current = e.timeStamp
+          if (elapsed > 200 && Math.abs(e.deltaY) >= 1) zoom(e.deltaY > 0)
         }}
       >
         <Canvas
@@ -90,12 +121,16 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           dpr={[1, 1.65]}
           gl={{ toneMapping: T.NoToneMapping }}
         >
-          <Camera page={page} entering={entering} />
-          <hemisphereLight args={['#ffeae5', '#bd90b2', 1.55]} />
+          <Camera page={scene} entering={entering} />
+          <hemisphereLight
+            args={
+              home ? ['#ffefe0', '#b9a698', 0.98] : ['#ffeae5', '#bd90b2', 1.55]
+            }
+          />
           <directionalLight
-            position={[4, 9, -5]}
-            color="#adc7ff"
-            intensity={2}
+            position={home ? [4, 9, 7] : [4, 9, -5]}
+            color={home ? '#eee1c9' : '#adc7ff'}
+            intensity={home ? 0.83 : 2}
             castShadow
             shadow-mapSize={[1024, 1024]}
             shadow-camera-left={-10}
@@ -106,14 +141,39 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           {page === 'Home' ? <Exterior enter={enter} /> : <Interior go={go} />}
         </Canvas>
       </div>
-      {page === 'Home' && (
+      {(home || page === 'Booth') && (
+        <div className="zoom" role="group" aria-label="Pub camera">
+          <button
+            aria-label={
+              home ? 'Zoom out to whole building' : 'Zoom out to street'
+            }
+            disabled={home && overview}
+            onClick={() => zoom(false)}
+          >
+            −
+          </button>
+          {home && (
+            <button
+              aria-label={overview ? 'Zoom in to entrance' : 'Zoom in to booth'}
+              onClick={() => zoom(true)}
+            >
+              +
+            </button>
+          )}
+        </div>
+      )}
+      {home && (
         <>
           <div className="shade" />
           <footer>
             <button className="action" onClick={enter}>
               Enter the pub →
             </button>
-            <div className="hint">or scroll to enter</div>
+            <div className="hint">
+              {overview
+                ? 'Scroll down to approach'
+                : 'Scroll down to enter · up to zoom out'}
+            </div>
           </footer>
           <button className="skip" onClick={() => go('Booth')}>
             Skip intro ↠

@@ -135,7 +135,7 @@ export const brick = paint(1024, 512, (c) => {
   c.fillRect(0, 0, 1024, 512)
   for (let i = 0; i < 22; i++)
     for (let j = -1; j < 16; j++) {
-      c.fillStyle = ['#67463a','#755246','#654638','#593d36','#714c40'][
+      c.fillStyle = ['#67463a', '#755246', '#654638', '#593d36', '#714c40'][
         Math.abs(i * 13 + j * 7 + i * j) % 5
       ]
       c.beginPath()
@@ -144,44 +144,54 @@ export const brick = paint(1024, 512, (c) => {
     }
 })
 export const sign = paint(1024, 192, (c) => {
-  c.fillStyle='#102e24'
-  c.fillRect(0,0,1024,192)
-  c.strokeStyle='#bf985a'
-  c.lineWidth=3
-  c.strokeRect(9,9,1006,174)
-  c.lineWidth=1
-  c.strokeRect(16,16,992,160)
-  c.textAlign='center'
-  c.font='118px Georgia'
-  c.fillStyle='#f3d499'
-  c.shadowColor='#080e09'
-  c.shadowOffsetY=5
-  c.fillText('Brandon’s Pub',512,134)
-  c.font='42px Georgia'
-  for(const x of [78,946])c.fillText('✦',x,110)
+  c.fillStyle = '#102e24'
+  c.fillRect(0, 0, 1024, 192)
+  c.strokeStyle = '#bf985a'
+  c.lineWidth = 3
+  c.strokeRect(9, 9, 1006, 174)
+  c.lineWidth = 1
+  c.strokeRect(16, 16, 992, 160)
+  c.textAlign = 'center'
+  c.font = '118px Georgia'
+  c.fillStyle = '#f3d499'
+  c.shadowColor = '#080e09'
+  c.shadowOffsetY = 5
+  c.fillText('Brandon’s Pub', 512, 134)
+  c.font = '42px Georgia'
+  for (const x of [78, 946]) c.fillText('✦', x, 110)
 })
 export const glass = paint(512, 384, (c) => {
-  const g=c.createLinearGradient(0,0,0,384)
-  g.addColorStop(0,'#ab6534')
-  g.addColorStop(.28,'#ffeab3')
-  g.addColorStop(.72,'#e99650')
-  g.addColorStop(1,'#783922')
-  c.fillStyle=g;c.fillRect(0,0,512,384)
-  c.filter='blur(6px)'
-  for(let i=0;i<22;i++){
-    const y=355-(i*37%86)
-    c.fillStyle=['#6d2f20','#413a20','#ae5525'][i%3]
-    c.fillRect(i*24,y,18,130);c.fillRect(i*24+6,y-21,7,28)
+  const g = c.createLinearGradient(0, 0, 0, 384)
+  g.addColorStop(0, '#ab6534')
+  g.addColorStop(0.28, '#ffeab3')
+  g.addColorStop(0.72, '#e99650')
+  g.addColorStop(1, '#783922')
+  c.fillStyle = g
+  c.fillRect(0, 0, 512, 384)
+  c.filter = 'blur(6px)'
+  for (let i = 0; i < 22; i++) {
+    const y = 355 - ((i * 37) % 86)
+    c.fillStyle = ['#6d2f20', '#413a20', '#ae5525'][i % 3]
+    c.fillRect(i * 24, y, 18, 130)
+    c.fillRect(i * 24 + 6, y - 21, 7, 28)
   }
-  c.filter='none'
-  for(let i=0;i<24000;i++){
-    c.fillStyle=i%2?'#fff9d927':'#461d1420'
-    c.fillRect(i*113%512,i*i*17%389,2,2)
+  c.filter = 'none'
+  for (let i = 0; i < 24000; i++) {
+    c.fillStyle = i % 2 ? '#fff9d927' : '#461d1420'
+    c.fillRect((i * 113) % 512, (i * i * 17) % 389, 2, 2)
   }
 })
-export const neon=paint(384,160,c=>{
-  c.lineWidth=6;c.strokeStyle=c.shadowColor='#f06248';c.shadowBlur=14
-  c.beginPath();c.ellipse(192,80,173,62,0,0,Math.PI*2);c.stroke();c.stroke()
-  c.font='bold 73px Arial';c.textAlign='center';c.fillStyle='#b1ffe1';c.shadowColor='#16f5a8'
-  c.fillText('OPEN',192,105)
+export const neon = paint(384, 160, (c) => {
+  c.lineWidth = 6
+  c.strokeStyle = c.shadowColor = '#f06248'
+  c.shadowBlur = 14
+  c.beginPath()
+  c.ellipse(192, 80, 173, 62, 0, 0, Math.PI * 2)
+  c.stroke()
+  c.stroke()
+  c.font = 'bold 73px Arial'
+  c.textAlign = 'center'
+  c.fillStyle = '#b1ffe1'
+  c.shadowColor = '#16f5a8'
+  c.fillText('OPEN', 192, 105)
 })

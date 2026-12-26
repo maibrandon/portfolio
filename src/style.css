@@ -195,7 +195,59 @@ p {
   font-weight: bold;
 }
 
-header{background:linear-gradient(#090d0bef,transparent);padding-bottom:52px;pointer-events:none}
-header button,nav{pointer-events:auto}
-.shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 32%,#08090450 69%,#060805c9),linear-gradient(transparent 68%,#070905db)}
-.skip{z-index:6}
+header {
+  background: linear-gradient(#090d0bef, transparent);
+  padding-bottom: 52px;
+  pointer-events: none;
+}
+header button,
+nav {
+  pointer-events: auto;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      transparent 32%,
+      #08090450 69%,
+      #060805c9
+    ),
+    linear-gradient(transparent 68%, #070905db);
+}
+.skip {
+  z-index: 6;
+}
+.zoom {
+  position: absolute;
+  bottom: 6%;
+  left: 4%;
+  display: flex;
+  z-index: 4;
+  border: 1px solid #e5c18c70;
+  background: #0c140fd9;
+  border-radius: 30px;
+}
+.zoom button {
+  width: 46px;
+  height: 44px;
+  font-size: 24px;
+}
+.zoom button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.zoom button + button {
+  border-left: 1px solid #e5c18c40;
+}
+@media (max-width: 650px) {
+  .zoom {
+    bottom: 2%;
+    left: 3%;
+  }
+  .zoom button {
+    width: 40px;
+  }
+}

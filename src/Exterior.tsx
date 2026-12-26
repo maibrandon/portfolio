@@ -1,108 +1,247 @@
-import {box,ball,cyl,glow,row,sign,glass,brick,neon} from './parts'
-const green='#193e32', iron='#18241f', gold='#a17c42', stone='#65564a', oak='#40251b'
+import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
+const green = '#193e32',
+  iron = '#18241f',
+  gold = '#a17c42',
+  stone = '#65564a',
+  oak = '#40251b'
 
-function Window({x,y,w,h,lit=true}:{x:number,y:number,w:number,h:number,lit?:boolean}){
- const cols=Math.ceil(w/.54)
- return <group position={[x,y,.06]}>
- {box(0,0,0,w+.16,h+.18,.16,iron)}
- <mesh position-z={.09}><planeGeometry args={[w,h]}/><meshBasicMaterial map={glass} color={lit?'#ffefd9':'#514e4c'}/></mesh>
- {row(cols-1,i=>box((i+1)*w/cols-w/2,0,.105,.041,h,.05,iron))}
- {row(3,i=>box(0,(i-1)*h/4,.11,w,.041,.06,iron))}
- {row(2,i=>box(0,(i-.5)*(h+.19),.08,w+.32,.125,.32,stone,.02))}
- </group>
+function Window({
+  x,
+  y,
+  w,
+  h,
+  lit = true,
+}: {
+  x: number
+  y: number
+  w: number
+  h: number
+  lit?: boolean
+}) {
+  const cols = Math.ceil(w / 0.54)
+  return (
+    <group position={[x, y, 0.06]}>
+      {box(0, 0, 0, w + 0.16, h + 0.18, 0.16, iron)}
+      <mesh position-z={0.09}>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial map={glass} color={lit ? '#ffefd9' : '#514e4c'} />
+      </mesh>
+      {row(cols - 1, (i) =>
+        box(((i + 1) * w) / cols - w / 2, 0, 0.105, 0.041, h, 0.05, iron),
+      )}
+      {row(3, (i) => box(0, ((i - 1) * h) / 4, 0.11, w, 0.041, 0.06, iron))}
+      {row(2, (i) =>
+        box(
+          0,
+          (i - 0.5) * (h + 0.19),
+          0.08,
+          w + 0.32,
+          0.125,
+          0.32,
+          stone,
+          0.02,
+        ),
+      )}
+    </group>
+  )
 }
-function Lantern({x}:{x:number}){
- return <group position={[x,2.56,3.47]}>
- {box(0,0,-.19,.17,.65,.35,iron)}
- {cyl(0,0,0,.135,.36,'!#fff2bb')}
- {row(2,i=>cyl(0,(i-.5)*.39,0,.166,.066,gold))}
- {row(4,i=>box(i%2?.1:-.1,0,i<2?.1:-.1,.023,.4,.023,iron))}
- {ball(0,.25,0,.18,.095,.18,iron)}{ball(0,.35,0,.05,.08,.05,gold)}
- {glow(0,0,.19,1.75)}
- <pointLight position={[0,0,.12]} intensity={2.6} color="#ffbb6b" distance={3.6}/>
- </group>
+function Lantern({ x }: { x: number }) {
+  return (
+    <group position={[x, 2.56, 3.47]}>
+      {box(0, 0, -0.19, 0.17, 0.65, 0.35, iron)}
+      {cyl(0, 0, 0, 0.135, 0.36, '!#fff2bb')}
+      {row(2, (i) => cyl(0, (i - 0.5) * 0.39, 0, 0.166, 0.066, gold))}
+      {row(4, (i) =>
+        box(i % 2 ? 0.1 : -0.1, 0, i < 2 ? 0.1 : -0.1, 0.023, 0.4, 0.023, iron),
+      )}
+      {ball(0, 0.25, 0, 0.18, 0.095, 0.18, iron)}
+      {ball(0, 0.35, 0, 0.05, 0.08, 0.05, gold)}
+      {glow(0, 0, 0.19, 1.75)}
+      <pointLight
+        position={[0, 0, 0.12]}
+        intensity={2.6}
+        color="#ffbb6b"
+        distance={3.6}
+      />
+    </group>
+  )
 }
-function Railing(){
- return <group position={[-1.04,0,4.23]}>
- {row(2,i=>box(0,i?1.23:.17,0,3.35,.084,.105,iron,.025))}
- {row(14,i=>cyl((i-6.5)*.219,.7,0,.023,1.05,iron))}
- {row(2,i=><group position-x={(i-.5)*3.27}>
- {box(0,.69,0,.135,1.38,.135,green)}
- {box(0,.12,0,.21,.24,.21,iron)}
- {box(0,1.34,0,.18,.07,.18,gold)}
- {ball(0,1.45,0,.085,.085,.085,iron)}
- </group>)}
- </group>
+function Railing() {
+  return (
+    <group position={[-1.04, 0, 4.23]}>
+      {row(2, (i) =>
+        box(0, i ? 1.23 : 0.17, 0, 3.35, 0.084, 0.105, iron, 0.025),
+      )}
+      {row(14, (i) => cyl((i - 6.5) * 0.219, 0.7, 0, 0.023, 1.05, iron))}
+      {row(2, (i) => (
+        <group position-x={(i - 0.5) * 3.27}>
+          {box(0, 0.69, 0, 0.135, 1.38, 0.135, green)}
+          {box(0, 0.12, 0, 0.21, 0.24, 0.21, iron)}
+          {box(0, 1.34, 0, 0.18, 0.07, 0.18, gold)}
+          {ball(0, 1.45, 0, 0.085, 0.085, 0.085, iron)}
+        </group>
+      ))}
+    </group>
+  )
 }
-function Stoop(){
- return <group position={[4.34,0,3]}>
- {box(0,4.7,.07,2.07,3.1,.18,oak)}
- <Window x={0} y={5.12} w={1.45} h={1.65} lit={false}/>
- {row(12,i=><group position={[0,i*.265,3.55-i*.296]}>
- {box(0,.125,0,2.26,.25,.33,'#413938')}
- {box(0,.253,.02,2.31,.043,.36,stone)}
- </group>)}
- {row(2,i=><group position-x={i?1.25:-1.25}>
- <group position={[0,1.7,1.94]} rotation-x={.73}>
- {box(0,0,0,.32,1,4.84,'#493e34')}
- {box(0,.51,0,.38,.12,4.96,stone,.04)}
- </group>
- {box(0,.65,3.65,.46,1.3,.46,'#443b35')}
- {row(3,j=>box(0,[.17,1,1.29][j],3.65,.55,.12,.55,stone,.02))}
- {ball(0,1.5,3.65,.19,.19,.19,stone)}
- </group>)}
- </group>
+function Stoop() {
+  return (
+    <group position={[4.34, 0, 3]}>
+      {box(0, 4.7, 0.07, 2.07, 3.1, 0.18, oak)}
+      <Window x={0} y={5.12} w={1.45} h={1.65} lit={false} />
+      {row(12, (i) => (
+        <group position={[0, i * 0.265, 3.55 - i * 0.296]}>
+          {box(0, 0.125, 0, 2.26, 0.25, 0.33, '#413938')}
+          {box(0, 0.253, 0.02, 2.31, 0.043, 0.36, stone)}
+        </group>
+      ))}
+      {row(2, (i) => (
+        <group position-x={i ? 1.25 : -1.25}>
+          <group position={[0, 1.7, 1.94]} rotation-x={0.73}>
+            {box(0, 0, 0, 0.32, 1, 4.84, '#493e34')}
+            {box(0, 0.51, 0, 0.38, 0.12, 4.96, stone, 0.04)}
+          </group>
+          {box(0, 0.65, 3.65, 0.46, 1.3, 0.46, '#443b35')}
+          {row(3, (j) =>
+            box(0, [0.17, 1, 1.29][j], 3.65, 0.55, 0.12, 0.55, stone, 0.02),
+          )}
+          {ball(0, 1.5, 3.65, 0.19, 0.19, 0.19, stone)}
+        </group>
+      ))}
+    </group>
+  )
 }
-function Storefront({enter}:{enter:()=>void}){
- return <>
- {box(0,1.83,3,5.85,3.65,.16,'#382b28')}
- {row(2,i=>box((i-.5)*5.65,1.9,3.16,.23,3.8,.32,green))}
- {box(0,3.86,3.21,5.93,.21,.52,iron)}
- {box(0,3.18,3.19,4.74,.95,.18,gold,.05)}
- <mesh position={[0,3.18,3.29]}><planeGeometry args={[4.68,.89]}/><meshBasicMaterial map={sign}/></mesh>
- {row(3,i=><group position={[(i-1)*1.67,3.78,3.59]}>
- {box(0,.04,-.26,.049,.049,.56,iron)}
- {cyl(0,0,0,.045,.16,iron)}
- <mesh position-y={-.09}><cylinderGeometry args={[.055,.16,.14,16]}/><meshStandardMaterial color={green}/></mesh>
- {cyl(0,-.166,0,.13,.023,'!#fff2bc')}{glow(0,-.21,.05,.74)}
- </group>)}
- <Lantern x={-2.55}/><Lantern x={2.55}/>
- <group position-z={3.11}><Window x={-.94} y={1.31} w={2.48} h={1.59}/></group>
- <mesh position={[-.94,1.52,3.39]}><planeGeometry args={[1.04,.44]}/><meshBasicMaterial transparent map={neon}/></mesh>
- <Railing/>
- <group position={[1.41,0,3.15]} onClick={e=>{e.stopPropagation();enter()}} onPointerOver={()=>document.body.style.cursor='pointer'} onPointerOut={()=>document.body.style.cursor=''}>
- {box(0,1.25,0,1.63,2.52,.2,iron)}
- {box(0,1.26,.12,1.37,2.36,.1,green)}
- <group position-z={.17}><Window x={0} y={1.68} w={1.04} h={1.09}/></group>
- {row(2,i=>box((i-.5)*.55,.58,.18,.45,.61,.075,'#245240',.03))}
- {box(-.53,1.03,.25,.055,.33,.12,gold,.02)}
- {box(0,.11,.57,1.9,.18,1.07,stone,.03)}
- <pointLight position={[0,1.12,1.2]} intensity={3.3} distance={4} color="#ffb05d"/>
- </group>
- </>
+function Storefront({ enter }: { enter: () => void }) {
+  return (
+    <>
+      {box(0, 1.83, 3, 5.85, 3.65, 0.16, '#382b28')}
+      {row(2, (i) => box((i - 0.5) * 5.65, 1.9, 3.16, 0.23, 3.8, 0.32, green))}
+      {box(0, 3.86, 3.21, 5.93, 0.21, 0.52, iron)}
+      {box(0, 3.18, 3.19, 4.74, 0.95, 0.18, gold, 0.05)}
+      <mesh position={[0, 3.18, 3.29]}>
+        <planeGeometry args={[4.68, 0.89]} />
+        <meshBasicMaterial map={sign} />
+      </mesh>
+      {row(3, (i) => (
+        <group position={[(i - 1) * 1.67, 3.78, 3.59]}>
+          {box(0, 0.04, -0.26, 0.049, 0.049, 0.56, iron)}
+          {cyl(0, 0, 0, 0.045, 0.16, iron)}
+          <mesh position-y={-0.09}>
+            <cylinderGeometry args={[0.055, 0.16, 0.14, 16]} />
+            <meshStandardMaterial color={green} />
+          </mesh>
+          {cyl(0, -0.166, 0, 0.13, 0.023, '!#fff2bc')}
+          {glow(0, -0.21, 0.05, 0.74)}
+        </group>
+      ))}
+      <Lantern x={-2.55} />
+      <Lantern x={2.55} />
+      <group position-z={3.11}>
+        <Window x={-0.94} y={1.31} w={2.48} h={1.59} />
+      </group>
+      <mesh position={[-0.94, 1.52, 3.39]}>
+        <planeGeometry args={[1.04, 0.44]} />
+        <meshBasicMaterial transparent map={neon} />
+      </mesh>
+      <Railing />
+      <group
+        position={[1.41, 0, 3.15]}
+        onClick={(e) => {
+          e.stopPropagation()
+          enter()
+        }}
+        onPointerOver={() => (document.body.style.cursor = 'pointer')}
+        onPointerOut={() => (document.body.style.cursor = '')}
+      >
+        {box(0, 1.25, 0, 1.63, 2.52, 0.2, iron)}
+        {box(0, 1.26, 0.12, 1.37, 2.36, 0.1, green)}
+        <group position-z={0.17}>
+          <Window x={0} y={1.68} w={1.04} h={1.09} />
+        </group>
+        {row(2, (i) =>
+          box((i - 0.5) * 0.55, 0.58, 0.18, 0.45, 0.61, 0.075, '#245240', 0.03),
+        )}
+        {box(-0.53, 1.03, 0.25, 0.055, 0.33, 0.12, gold, 0.02)}
+        {box(0, 0.11, 0.57, 1.9, 0.18, 1.07, stone, 0.03)}
+        <pointLight
+          position={[0, 1.12, 1.2]}
+          intensity={3.3}
+          distance={4}
+          color="#ffb05d"
+        />
+      </group>
+    </>
+  )
 }
-export function Exterior({enter}:{enter:()=>void}){
- return <>
- {box(0,-.42,1.8,13,.73,12,'#322c26',.12)}
- {row(40,i=>box((i%10-4.5)*1.29,0,3.56+Math.floor(i/10)*1.19,1.277,.105,1.17,['#897663','#786958','#81725f'][i%3],.018))}
- {box(0,3.55,0,11.98,7.1,5.98,iron)}
- <mesh position={[0,3.55,3]} receiveShadow><planeGeometry args={[12,7.1]}/><meshStandardMaterial map={brick}/></mesh>
- <group position-x={6} rotation-y={Math.PI/2}>
- <mesh position-y={3.55}><planeGeometry args={[6,7.1]}/><meshStandardMaterial map={brick}/></mesh>
- {row(3,i=><Window x={(i-1)*1.89} y={5.43} w={1.14} h={1.9} lit={i===0}/>)}
- </group>
- {row(4,i=><group position-z={3}><Window x={-4.38+i*2.21} y={5.46} w={1.28} h={1.9} lit={i===0}/></group>)}
- {box(0,7.15,0,12.36,.28,6.38,'#403832',.045)}
- {box(0,7.31,0,12.58,.12,6.63,iron)}
- {box(-3.4,7.76,-1.1,.82,1.15,.9,'#623c32')}
- {box(-3.4,8.36,-1.1,1,.13,1.08,stone)}
- <group position={[-4.45,0,4]}>
- {box(0,1.94,-.51,3.08,3.88,1.02,green)}
- <Window x={0} y={1.64} w={2.43} h={2.11}/>
- {box(0,3.62,0,3.23,.24,.56,iron)}
- {row(8,i=>box((i-3.5)*.34,3.19,.1,.28,.42,.06,['#943a28','#c48446','#3a6253','#764139'][i%4]))}
- </group>
- <Storefront enter={enter}/><Stoop/>
- <pointLight position={[-2.5,2,5.4]} intensity={6} distance={5} color="#ffba70"/>
- </>
+export function Exterior({ enter }: { enter: () => void }) {
+  return (
+    <>
+      {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
+      {row(40, (i) =>
+        box(
+          ((i % 10) - 4.5) * 1.29,
+          0,
+          3.56 + Math.floor(i / 10) * 1.19,
+          1.277,
+          0.105,
+          1.17,
+          ['#897663', '#786958', '#81725f'][i % 3],
+          0.018,
+        ),
+      )}
+      {box(0, 3.55, 0, 11.98, 7.1, 5.98, iron)}
+      <mesh position={[0, 3.55, 3]} receiveShadow>
+        <planeGeometry args={[12, 7.1]} />
+        <meshStandardMaterial map={brick} />
+      </mesh>
+      <group position-x={6} rotation-y={Math.PI / 2}>
+        <mesh position-y={3.55}>
+          <planeGeometry args={[6, 7.1]} />
+          <meshStandardMaterial map={brick} />
+        </mesh>
+        {row(3, (i) => (
+          <Window x={(i - 1) * 1.89} y={5.43} w={1.14} h={1.9} lit={i === 0} />
+        ))}
+      </group>
+      {row(4, (i) => (
+        <group position-z={3}>
+          <Window
+            x={-4.38 + i * 2.21}
+            y={5.46}
+            w={1.28}
+            h={1.9}
+            lit={i === 0}
+          />
+        </group>
+      ))}
+      {box(0, 7.15, 0, 12.36, 0.28, 6.38, '#403832', 0.045)}
+      {box(0, 7.31, 0, 12.58, 0.12, 6.63, iron)}
+      {box(-3.4, 7.76, -1.1, 0.82, 1.15, 0.9, '#623c32')}
+      {box(-3.4, 8.36, -1.1, 1, 0.13, 1.08, stone)}
+      <group position={[-4.45, 0, 4]}>
+        {box(0, 1.94, -0.51, 3.08, 3.88, 1.02, green)}
+        <Window x={0} y={1.64} w={2.43} h={2.11} />
+        {box(0, 3.62, 0, 3.23, 0.24, 0.56, iron)}
+        {row(8, (i) =>
+          box(
+            (i - 3.5) * 0.34,
+            3.19,
+            0.1,
+            0.28,
+            0.42,
+            0.06,
+            ['#943a28', '#c48446', '#3a6253', '#764139'][i % 4],
+          ),
+        )}
+      </group>
+      <Storefront enter={enter} />
+      <Stoop />
+      <pointLight
+        position={[-2.5, 2, 5.4]}
+        intensity={6}
+        distance={5}
+        color="#ffba70"
+      />
+    </>
+  )
 }
