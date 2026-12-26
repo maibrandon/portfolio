@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 body {
-  background: #0b0e1b;
+  background: #0c100e;
   color: #fff4dc;
   font:
     15px Arial,
@@ -12,10 +12,10 @@ main {
   position: relative;
   background: radial-gradient(
     ellipse at 50% 49%,
-    #414366,
-    #222945 38%,
-    #0c1020 76%,
-    #080b15
+    #45483a,
+    #28342c 38%,
+    #111914 76%,
+    #090e0b
   );
 }
 button {
@@ -32,8 +32,7 @@ button[aria-current] {
   outline: 3px solid #ffcc80;
   outline-offset: 4px;
 }
-header,
-footer {
+header {
   position: absolute;
   left: 0;
   width: 100%;
@@ -80,14 +79,6 @@ nav button:last-child {
 .toggle {
   display: none;
 }
-footer {
-  bottom: 5%;
-  text-align: center;
-  pointer-events: none;
-}
-footer button {
-  pointer-events: auto;
-}
 .action {
   background: linear-gradient(#ffda95, #f5b460);
   box-shadow:
@@ -110,7 +101,7 @@ article {
   transform: translateY(-50%);
   width: min(400px, 90%);
   padding: 36px;
-  background: #111525f5;
+  background: #141b17f5;
   border: 1px solid #ffda9840;
   border-radius: 20px;
   box-shadow: 0 18px 55px #08091488;
@@ -141,7 +132,7 @@ p {
     right: 4%;
     top: 80px;
     display: grid;
-    background: #121828;
+    background: #15201c;
     padding: 20px 36px;
     border-radius: 16px;
     gap: 2px;
@@ -159,62 +150,104 @@ p {
     font-size: 32px;
   }
 }
-.hint,
-.skip {
-  font-size: 13px;
-  color: #e2d8ce;
-}
-.hint {
-  margin-top: 12px;
-}
-.skip {
-  position: absolute;
-  right: 4%;
-  bottom: 6%;
-  padding: 12px;
-}
-.snow {
-  position: absolute;
-  inset: -300px 0 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(#fff9 1px, transparent 2px),
-    radial-gradient(#fffb 1.5px, transparent 2px),
-    radial-gradient(#fff5 1px, transparent 2px);
-  background-size:
-    139px 193px,
-    251px 307px,
-    97px 127px;
-  animation: fall 20s infinite alternate linear;
-}
-@keyframes fall {
-  to {
-    transform: translateY(300px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .snow {
-    animation: none;
-  }
-}
-@media (max-width: 650px) {
-  .skip {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: 1%;
-  }
-  .hint {
-    display: none;
-  }
-  footer {
-    bottom: 9%;
-  }
-}
 .label {
-  background: #161424;
+  background: #15201c;
   padding: 10px 16px;
   border-radius: 22px;
   color: #ffdf9b;
   white-space: nowrap;
   font-weight: bold;
+}
+
+header {
+  background: linear-gradient(#090d0bef, transparent);
+  padding-bottom: 52px;
+  pointer-events: none;
+}
+header button,
+nav {
+  pointer-events: auto;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      transparent 32%,
+      #08090450 69%,
+      #06080596
+    ),
+    linear-gradient(transparent 68%, #07090565);
+}
+.scene {
+  touch-action: pan-x pinch-zoom;
+}
+
+.camera-keys {
+  position: absolute;
+  left: 1rem;
+  top: 6rem;
+  z-index: 7;
+}
+.camera-keys button:not(:focus-visible) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.camera-keys button:focus-visible {
+  padding: 12px 18px;
+  background: #14261c;
+  color: #ffdc96;
+  border-radius: 6px;
+}
+
+/* One world unit spans 100 CSS pixels at the door's anchor. */
+.door-aura {
+  width: 148px;
+  height: 225px;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 20px #ffad2180,
+    0 0 16px 3px #ffac2166;
+  transition: box-shadow 0.2s;
+}
+.door-aura.lit {
+  box-shadow:
+    inset 0 0 28px #ffb624bf,
+    0 0 24px 7px #ffb12299;
+}
+.door-aura i {
+  position: absolute;
+  font-style: normal;
+  color: #fffbd2;
+  text-shadow:
+    0 0 3px #fff7be,
+    0 0 7px #ffad23,
+    0 0 12px #ff9000;
+  animation: glint 3.6s ease-in-out infinite;
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 20%) scale(0.2);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 0;
+    transform: translate(-50%, -125%) scale(0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-aura i {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
 }

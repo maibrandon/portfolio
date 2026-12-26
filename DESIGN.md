@@ -1,4 +1,4 @@
-# A visit to The Night Owl
+# A visit to Brandon’s Pub
 
 Apply [Design with Intent](https://designwithintent.ai/) by checking each addition against a visitor goal.
 
@@ -6,4 +6,4 @@ Apply [Design with Intent](https://designwithintent.ai/) by checking each additi
 - A curious visitor should spot the entrance, choose any guest and return without losing their place. Give each interactive object a visible cue and a keyboard equivalent.
 - A personal object should have a reason to be here. Use only confirmed stories. Decorative objects need no invented backstory.
 - Test those journeys with keyboard, touch and reduced motion. Observe where people hesitate before adding instructions. Keep analytics off by default.
-- Use warm windows against midnight blue to guide attention. Reserve brass for actions and highlights. Keep navigation quiet.
+- Use warm windows against dark masonry and bottle green to guide attention. Reserve brass for actions and highlights. Keep navigation quiet.

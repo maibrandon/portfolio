@@ -24,7 +24,7 @@ export const people = [
     z: 1.98,
     shirt: '#435281',
     hair: '#e99a44',
-    body: 'The Night Owl is an interactive portfolio prototype. Its pub is built from reusable procedural shapes, with a shared map for characters and navigation.',
+    body: 'Brandon’s Pub is an interactive portfolio prototype. Its pub is built from reusable procedural shapes, with a shared map for characters and navigation.',
   },
   {
     name: 'Robin',
@@ -52,14 +52,22 @@ export const contact = {
 }
 export const views = {
   Home: {
-    eye: [9, 11.7, 18],
-    target: [0, 2.55, 0.7],
-    width: 15.9,
-    height: 15.5,
+    eye: [0, 6.58, 23.5],
+    target: [0, 2.06, 3.5],
+    width: 9.15,
+    height: 8.52,
+  },
+  Overview: {
+    eye: [10, 13, 21],
+    target: [0, 3, 1.8],
+    width: 18.8,
+    height: 17.5,
   },
   Booth: { eye: [4, 10, 21], target: [0, 2, 0], width: 13, height: 12 },
 }
+export type SceneName = 'street' | 'booth'
 export const props: {
+  scene: SceneName
   url: string
   position: [number, number, number]
   scale: number

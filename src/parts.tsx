@@ -131,11 +131,11 @@ export function glow(x: number, y: number, z: number, s: number) {
   )
 }
 export const brick = paint(1024, 512, (c) => {
-  c.fillStyle = '#563741'
+  c.fillStyle = '#392f2a'
   c.fillRect(0, 0, 1024, 512)
   for (let i = 0; i < 22; i++)
     for (let j = -1; j < 16; j++) {
-      c.fillStyle = ['#963f32', '#a4513d', '#873e35', '#733536', '#904234'][
+      c.fillStyle = ['#67463a', '#755246', '#654638', '#593d36', '#714c40'][
         Math.abs(i * 13 + j * 7 + i * j) % 5
       ]
       c.beginPath()
@@ -143,29 +143,78 @@ export const brick = paint(1024, 512, (c) => {
       c.fill()
     }
 })
-export const sign = paint(1024, 128, (c) => {
-  c.fillStyle = '#103431'
-  c.fillRect(0, 0, 1024, 128)
-  c.strokeStyle = c.fillStyle = '#ffda8b'
+export const sign = paint(1024, 192, (c) => {
+  c.fillStyle = '#102e24'
+  c.fillRect(0, 0, 1024, 192)
+  c.strokeStyle = '#bf985a'
   c.lineWidth = 3
-  c.strokeRect(8, 8, 1008, 112)
-  c.font = 'bold 69px Georgia'
+  c.strokeRect(9, 9, 1006, 174)
+  c.lineWidth = 1
+  c.strokeRect(16, 16, 992, 160)
   c.textAlign = 'center'
-  c.shadowColor = '#ff9b40'
-  c.shadowBlur = 12
-  c.fillText('✦   THE NIGHT OWL   ✦', 512, 92)
+  c.font = '118px Georgia'
+  c.fillStyle = '#f3d499'
+  c.shadowColor = '#080e09'
+  c.shadowOffsetY = 5
+  c.fillText('Brandon’s Pub', 512, 134)
+  c.font = '42px Georgia'
+  for (const x of [78, 946]) c.fillText('✦', x, 110)
 })
-export const glass = paint(128, 256, (c) => {
-  const g = c.createLinearGradient(0, 0, 0, 256)
-  g.addColorStop(0, '#ff8724')
-  g.addColorStop(0.48, '#fff3a6')
-  g.addColorStop(1, '#e25b14')
+export const glass = paint(512, 384, (c) => {
+  const g = c.createLinearGradient(0, 0, 0, 384)
+  g.addColorStop(0, '#ab6534')
+  g.addColorStop(0.28, '#ffeab3')
+  g.addColorStop(0.72, '#e99650')
+  g.addColorStop(1, '#783922')
   c.fillStyle = g
-  c.fillRect(0, 0, 128, 256)
-  c.fillStyle = '#903818'
-  for (let i = 0; i < 10; i++) {
-    const y = 240 - ((i * 13) % 38)
-    c.fillRect(i * 13, y, 10, 60)
-    c.fillRect(i * 13 + 3, y - 11, 4, 12)
+  c.fillRect(0, 0, 512, 384)
+  c.filter = 'blur(6px)'
+  for (let i = 0; i < 22; i++) {
+    const y = 355 - ((i * 37) % 86)
+    c.fillStyle = ['#6d2f20', '#413a20', '#ae5525'][i % 3]
+    c.fillRect(i * 24, y, 18, 130)
+    c.fillRect(i * 24 + 6, y - 21, 7, 28)
+  }
+  c.filter = 'none'
+  for (let i = 0; i < 24000; i++) {
+    c.fillStyle = i % 2 ? '#fff9d927' : '#461d1420'
+    c.fillRect((i * 113) % 512, (i * i * 17) % 389, 2, 2)
   }
 })
+export const neon = paint(384, 160, (c) => {
+  c.lineWidth = 6
+  c.strokeStyle = c.shadowColor = '#f06248'
+  c.shadowBlur = 14
+  c.beginPath()
+  c.ellipse(192, 80, 173, 62, 0, 0, Math.PI * 2)
+  c.stroke()
+  c.stroke()
+  c.font = 'bold 73px Arial'
+  c.textAlign = 'center'
+  c.fillStyle = '#b1ffe1'
+  c.shadowColor = '#16f5a8'
+  c.fillText('OPEN', 192, 105)
+})
+
+// Transparent light around the frame keeps the actual door geometry visible.
+export const doorLight = paint(512, 768, (c) => {
+  c.shadowColor = '#ffa51c'
+  c.strokeStyle = '#fff5ac'
+  c.lineWidth = 9
+  c.beginPath()
+  c.roundRect(52, 55, 408, 658, 10)
+  for (const blur of [52, 38, 26, 16, 8]) {
+    c.shadowBlur = blur
+    c.stroke()
+  }
+})
+export const paving = paint(512, 512, (c) => {
+  c.fillStyle = '#2c2622'
+  c.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 16; i++) {
+    c.fillStyle = ['#756456', '#756150', '#7e6b58'][(i * 7) % 3]
+    c.fillRect((i % 4) * 128, Math.floor(i / 4) * 128, 126, 126)
+  }
+})
+paving.wrapS = paving.wrapT = T.RepeatWrapping
+paving.repeat.set(16, 10)

@@ -1,0 +1,30 @@
+# portfolio
+
+## Brandon’s Pub
+
+Run with Node 22.12+ and a recent SHA-256 capable Git (2.55 tested).
+
+    npm ci
+    npm run dev
+    npm run build
+
+Vite writes a static site to dist. No API keys, backend, external assets or generation services are required. The first visit downloads the 3D renderer separately from the React navigation.
+
+## Editing the world
+
+- Edit people, copy, prop placements and orthographic views in src/world.ts. Each section is shared by Navigation and Guest. Home shows Exterior, Booth shows Interior and a section adds an HTML panel. Escape steps back.
+- For a decorative object, export a GLB from Blender with the pivot at its base. Place it in public/models and add an entry to props, for example `{scene:'booth',url:'/models/cup.glb',position:[0.5,1.88,2],scale:1}`. Y points up. Add `section:'Interests'` to make it open that existing section. Use a matching HTML action for new destinations.
+- For a neighboring building, add an entry such as `{scene:'street',url:'/models/shop.glb',position:[9,-0.07,3],scale:1}`. This example assumes a front-center pivot at ground level facing +Z. The pub spans approximately X = −6 to +6 with the storefront at Z = 3. Street models stay mounted throughout the orbit. Both sides are intentionally empty until you supply models.
+- Replace Figure inside Guest in src/Interior.tsx with a Suspense-wrapped Model using your GLB. Keep Guest for positioning, pointer events and hover feedback. Import Model from src/SceneProps.tsx. Model uses Drei useGLTF and Clone. Keep textures small, reuse materials and test on mobile. No GLB is bundled yet.
+- Before launch supply the résumé, work history, leadership and contact information. Review the sample copy in world.ts.
+- Check desktop and phone layouts. Try entering by door and scroll, skip, select each guest, return, and use keyboard navigation with reduced motion. Verify direct links in the menu while the scene loads.
+
+## Review workflow
+
+Use focused branches and commits. For stacked PRs review foundation, exterior, then booth. Retarget dependent PRs to main as their bases land. See DESIGN.md for the visitor goals.
+
+## Camera controls
+
+Start facing the highlighted door. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens drag up to approach or down to back away. Stop anywhere along the orbit. Once you reach the door, use a fresh downward scroll to enter. Scroll up inside to exit. Browser pinch zoom remains available. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
+
+Run the gesture tests with `node --experimental-strip-types --test tests/orbit.test.mjs`.
