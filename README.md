@@ -21,3 +21,7 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 ## Review workflow
 
 Use focused branches and commits. For stacked PRs review foundation, exterior, then booth. Retarget dependent PRs to main as their bases land. See DESIGN.md for the visitor goals.
+
+## Camera controls
+
+Start facing the entrance. Scroll up or press − to see the full building. Scroll down or press + to move one step closer. From the booth, scroll up or use − to exit to the street. On touch screens swipe up to approach or down to back away. The door and Enter button go directly inside. Browser pinch zoom remains available.

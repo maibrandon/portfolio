@@ -58,7 +58,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [overview, setOverview] = useState(false)
   const home = page === 'Home'
   const scene = home && overview ? 'Overview' : page
-  const lastWheel = useRef(0)
+  const wheel = useRef({ last: -Infinity, delta: 0, handled: false })
   const touch = useRef(0)
   function zoom(inward: boolean) {
     if (entering) return
@@ -109,9 +109,18 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         }}
         onWheel={(e) => {
           if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
-          const elapsed = e.timeStamp - lastWheel.current
-          lastWheel.current = e.timeStamp
-          if (elapsed > 200 && Math.abs(e.deltaY) >= 1) zoom(e.deltaY > 0)
+          // Treat trackpad momentum as part of the same camera step.
+          const gesture = wheel.current
+          if (e.timeStamp - gesture.last > 200) {
+            gesture.delta = 0
+            gesture.handled = false
+          }
+          gesture.last = e.timeStamp
+          gesture.delta += e.deltaY * (e.deltaMode === 0 ? 1 : 16)
+          if (!gesture.handled && Math.abs(gesture.delta) >= 8) {
+            gesture.handled = true
+            zoom(gesture.delta > 0)
+          }
         }}
       >
         <Canvas
