@@ -1,7 +1,7 @@
-import { useState, Suspense } from 'react'
-import { Html, Clone, useGLTF } from '@react-three/drei'
+import { useState } from 'react'
+import { Html } from '@react-three/drei'
 import { box, ball, cyl, row, glow } from './parts'
-import { people, props, type Person } from './world'
+import { people, type Person } from './world'
 
 const wood = '#5e2f22',
   brass = '#d59137',
@@ -125,9 +125,6 @@ function Figure({ p }: { p: Person }) {
     </>
   )
 }
-function Model({ url }: { url: string }) {
-  return <Clone object={useGLTF(url).scene} />
-}
 function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
   const [hover, set] = useState(false)
   return (
@@ -187,18 +184,6 @@ export function Interior({ go }: { go: (s: string) => void }) {
       <Furniture />
       {people.map((p) => (
         <Guest key={p.name} {...{ p, go }} />
-      ))}
-      {props.map(({ url, position, scale, section }, i) => (
-        <group
-          key={i}
-          position={position}
-          scale={scale}
-          onClick={section ? () => go(section) : undefined}
-        >
-          <Suspense fallback={null}>
-            <Model url={url} />
-          </Suspense>
-        </group>
       ))}
     </>
   )

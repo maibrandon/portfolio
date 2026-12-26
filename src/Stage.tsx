@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { createOrbitInput } from './orbit'
 import { gsap } from 'gsap'
 import { Exterior } from './Exterior'
+import { SceneProps } from './SceneProps'
 import { Interior } from './Interior'
 import { people, views } from './world'
 import * as T from 'three'
@@ -225,6 +226,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-bottom={-10}
           />
           {page === 'Home' ? <Building enter={enter} /> : <Interior go={go} />}
+          <SceneProps scene={home ? 'street' : 'booth'} go={go} />
         </Canvas>
       </div>
       {home && <div className="shade" />}

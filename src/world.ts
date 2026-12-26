@@ -65,7 +65,9 @@ export const views = {
   },
   Booth: { eye: [4, 10, 21], target: [0, 2, 0], width: 13, height: 12 },
 }
+export type SceneName = 'street' | 'booth'
 export const props: {
+  scene: SceneName
   url: string
   position: [number, number, number]
   scale: number
