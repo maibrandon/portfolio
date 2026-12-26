@@ -25,7 +25,7 @@ import './style.css'
 function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
   const [menu, set] = useState(false)
   return (
-    <header className="flex items-center justify-between">
+    <header>
       <button className="brand" onClick={() => go('Home')}>
         <span>☾</span> Brandon Mai
       </button>

@@ -77,7 +77,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     <>
       <div
         ref={el}
-        className="absolute inset-0"
+        className="scene"
         onWheel={(e) => {
           if (e.deltaY > 4 && page === 'Home' && !gsap.isTweening(el.current))
             enter()
