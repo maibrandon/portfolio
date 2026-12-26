@@ -33,15 +33,15 @@ export function createOrbitInput() {
 }
 
 // A half-width desktop drag (or several shorter phone drags) reveals the rear.
-export function dragAngle(dx:number,width:number){
-  return -dx * Math.PI * 2 / Math.max(640,Math.min(width,1600))
+export function dragAngle(dx: number, width: number) {
+  return (-dx * Math.PI * 2) / Math.max(640, Math.min(width, 1600))
 }
 
-export function nearestAngle(from:number,to:number){
-  return from + Math.atan2(Math.sin(to-from),Math.cos(to-from))
+export function nearestAngle(from: number, to: number) {
+  return from + Math.atan2(Math.sin(to - from), Math.cos(to - from))
 }
 
-export function dragAxis(dx:number,dy:number,touch:boolean){
-  if(Math.hypot(dx,dy)<5)return null
-  return touch && Math.abs(dy)>Math.abs(dx)?'zoom':'turn'
+export function dragAxis(dx: number, dy: number, touch: boolean) {
+  if (Math.hypot(dx, dy) < 5) return null
+  return touch && Math.abs(dy) > Math.abs(dx) ? 'zoom' : 'turn'
 }

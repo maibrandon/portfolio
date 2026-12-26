@@ -251,4 +251,7 @@ nav {
     transform: translate(-50%, -50%);
   }
 }
-.scene[data-dragging] {cursor: grabbing;user-select: none}
+.scene[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}

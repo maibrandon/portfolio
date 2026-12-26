@@ -1,6 +1,6 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
-import {useOrbitDrag} from './useOrbitDrag'
+import { useOrbitDrag } from './useOrbitDrag'
 import { createOrbitInput, nearestAngle } from './orbit'
 import { gsap } from 'gsap'
 import { Exterior } from './Exterior'
@@ -17,13 +17,14 @@ function Camera({
   page,
   entering,
   progress,
-  manual, yaw,
+  manual,
+  yaw,
 }: {
   page: string
   entering: boolean
   progress: number
   manual: boolean
-  yaw:number
+  yaw: number
 }) {
   const { camera, size, invalidate } = useThree()
   const pose = useRef({
@@ -58,8 +59,8 @@ function Camera({
       )
       target.lerp(pivot, progress)
       // Rotate both the offset focal point and the eye about the building center.
-      target.applyAxisAngle(camera.up,yaw)
-      orbit.theta = T.MathUtils.lerp(orbit.theta, angle.theta, progress)+yaw
+      target.applyAxisAngle(camera.up, yaw)
+      orbit.theta = T.MathUtils.lerp(orbit.theta, angle.theta, progress) + yaw
       orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, progress)
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, progress)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), progress)
@@ -71,7 +72,7 @@ function Camera({
       x: target.x,
       y: target.y,
       z: target.z,
-      theta: nearestAngle(current.theta,orbit.theta),
+      theta: nearestAngle(current.theta, orbit.theta),
       phi: orbit.phi,
       radius: orbit.radius,
       logZoom: logZoom + Math.log(entering ? 5 : guest ? 2 : 1),
@@ -109,7 +110,7 @@ function Camera({
     return () => {
       tween.kill()
     }
-  }, [size, page, entering, camera, invalidate, progress, manual,yaw])
+  }, [size, page, entering, camera, invalidate, progress, manual, yaw])
   return null
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
@@ -119,26 +120,26 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [input] = useState(createOrbitInput)
   const home = page === 'Home'
   const wheel = useRef(-Infinity)
-  const [yaw,setYaw]=useState(0)
-  function turn(delta:number){
-    if(!home||entering)return
+  const [yaw, setYaw] = useState(0)
+  function turn(delta: number) {
+    if (!home || entering) return
     setManual(true)
-    setYaw(previous=>previous+delta)
+    setYaw((previous) => previous + delta)
   }
-  const drag=useOrbitDrag(home,turn,move)
-  useLayoutEffect(()=>{
-    if(!home || entering)return
-    function key(e:KeyboardEvent){
-      if(e.altKey||e.ctrlKey||e.metaKey)return
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const drag = useOrbitDrag(home, turn, move)
+  useLayoutEffect(() => {
+    if (!home || entering) return
+    function key(e: KeyboardEvent) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
-        turn((e.key==='ArrowLeft'?-1:1)*Math.PI/12)
+        turn(((e.key === 'ArrowLeft' ? -1 : 1) * Math.PI) / 12)
       }
-      if(e.key==='Escape')seek(0)
+      if (e.key === 'Escape') seek(0)
     }
-    window.addEventListener('keydown',key)
-    return ()=>window.removeEventListener('keydown',key)
-  },[home,entering])
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [home, entering])
   function seek(value: number) {
     setYaw(0)
     input.reset(value)
@@ -148,11 +149,10 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   function move(delta: number, span: number, fresh: boolean) {
     if (entering) return
     const next = input.move(delta, span, home, fresh)
-    if (next === 'enter'){
-      if(Math.abs(nearestAngle(0,yaw))>.2)seek(0)
+    if (next === 'enter') {
+      if (Math.abs(nearestAngle(0, yaw)) > 0.2) seek(0)
       else enter()
-    }
-    else if (next === 'exit') go('Home')
+    } else if (next === 'exit') go('Home')
     else if (home && next !== progress) {
       setManual(true)
       setProgress(next)
@@ -243,7 +243,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         <div className="camera-keys">
           {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
-          {home && (progress > 0 || yaw!==0) ? (
+          {home && (progress > 0 || yaw !== 0) ? (
             <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
             <button onClick={() => (home ? seek(1) : go('Home'))}>
