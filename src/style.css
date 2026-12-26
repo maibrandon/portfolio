@@ -27,3 +27,10 @@ nav.open{position:absolute;right:4%;top:80px;display:grid;background:#121828;pad
 article{right:5%;top:auto;bottom:3%;transform:none;padding:22px;max-height:65%;overflow:auto}
 h1{font-size:32px}
 }
+.hint,.skip{font-size:13px;color:#e2d8ce}
+.hint{margin-top:12px}
+.skip{position:absolute;right:4%;bottom:6%;padding:12px}
+.snow{position:absolute;inset:-300px 0 0;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 2px),radial-gradient(#fffb 1.5px,transparent 2px),radial-gradient(#fff5 1px,transparent 2px);background-size:139px 193px,251px 307px,97px 127px;animation:fall 20s infinite alternate linear}
+@keyframes fall{to{transform:translateY(300px)}}
+@media(prefers-reduced-motion:reduce){.snow{animation:none}}
+@media(max-width:650px){.skip{right:50%;transform:translateX(50%);bottom:1%}.hint{display:none}footer{bottom:9%}}
