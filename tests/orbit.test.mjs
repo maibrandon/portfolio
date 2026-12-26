@@ -42,3 +42,28 @@ test('returning to the entrance after full rotations takes the shortest path', (
   const from = 6 * Math.PI + 0.1
   assert.ok(Math.abs(nearestAngle(from, 0) - from + 0.1) < 1e-9)
 })
+
+test('close rear view arcs out for clearance and stops at the door', () => {
+  const input = createOrbitInput(0.48)
+  input.turn(Math.PI)
+  const halfway = input.move(500, 1000, true, true)
+  assert.ok(halfway > 0.4 && halfway < 0.5)
+  assert.ok(input.yaw > 0 && input.yaw < Math.PI / 2)
+  assert.equal(input.move(500, 1000, true, false), 0)
+  assert.equal(input.yaw, 0)
+  assert.equal(input.move(100, 1000, true, false), 0)
+  assert.equal(input.move(100, 1000, true, true), 'enter')
+})
+
+test('rear overview takes the shorter arc and reverses continuously', () => {
+  const input = createOrbitInput(0.48)
+  input.reset(1)
+  input.turn(Math.PI)
+  const first = input.move(250, 1000, true, true)
+  const heading = input.yaw + 0.48 * first
+  assert.ok(heading < 0 && heading > -Math.PI + 0.48)
+  assert.ok(first > 0.85)
+  input.move(250, 1000, true, false)
+  assert.equal(input.move(-250, 1000, true, true), first)
+  assert.ok(Math.abs(input.yaw + 0.48 * first - heading) < 1e-10)
+})

@@ -25,7 +25,7 @@ Use focused branches and commits. For stacked PRs review foundation, exterior, t
 
 ## Camera controls
 
-Hold the left mouse button and drag horizontally to turn around the pub. Release to stay at that angle. Touch users can drag sideways. The left and right arrow keys turn in 15° steps. Escape restores the street view. If you scroll in while facing away from the entrance, the camera returns to the front first.
+Hold the left mouse button and drag horizontally to turn around the pub. Release to stay at that angle. Touch users can drag sideways. The left and right arrow keys turn in 15° steps. Escape restores the street view. After rotating, scroll inward to follow the shorter arc around the building to the front. The camera pulls back slightly for clearance from close rear views. Stop or reverse anywhere along the arc.
 
 Start facing the highlighted door. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens drag up to approach or down to back away. Stop anywhere along the orbit. Once you reach the door, use a fresh downward scroll to enter. Scroll up inside to exit. Browser pinch zoom remains available. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
 

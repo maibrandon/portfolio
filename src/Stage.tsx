@@ -10,6 +10,8 @@ import { people, views } from './world'
 import * as T from 'three'
 // Scrolling should update the camera without rebuilding hundreds of meshes.
 const Building = memo(Exterior)
+const { eye, target } = views.Overview
+const overviewAngle = Math.atan2(eye[0] - target[0], eye[2] - target[2])
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // Interpolate the point of interest and orbit angles together so the
 // building remains in frame even when a scroll reverses mid-turn.
@@ -117,14 +119,14 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [entering, setEntering] = useState(false)
   const [progress, setProgress] = useState(0)
   const [manual, setManual] = useState(false)
-  const [input] = useState(createOrbitInput)
+  const [input] = useState(() => createOrbitInput(overviewAngle))
   const home = page === 'Home'
   const wheel = useRef(-Infinity)
   const [yaw, setYaw] = useState(0)
   function turn(delta: number) {
     if (!home || entering) return
     setManual(true)
-    setYaw((previous) => previous + delta)
+    setYaw(input.turn(delta))
   }
   const drag = useOrbitDrag(home, turn, move)
   useLayoutEffect(() => {
@@ -149,13 +151,12 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   function move(delta: number, span: number, fresh: boolean) {
     if (entering) return
     const next = input.move(delta, span, home, fresh)
-    if (next === 'enter') {
-      if (Math.abs(nearestAngle(0, yaw)) > 0.2) seek(0)
-      else enter()
-    } else if (next === 'exit') go('Home')
-    else if (home && next !== progress) {
+    if (next === 'enter') enter()
+    else if (next === 'exit') go('Home')
+    else if (home) {
       setManual(true)
       setProgress(next)
+      setYaw(input.yaw)
     }
   }
   const el = useRef<HTMLDivElement>(null)
