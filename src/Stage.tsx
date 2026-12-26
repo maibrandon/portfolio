@@ -1,53 +1,73 @@
-import { useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { Exterior } from './Exterior'
 import { Interior } from './Interior'
 import { people, views } from './world'
 import * as T from 'three'
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+// Interpolate the point of interest and orbit angles together so the
+// building remains in frame even when a scroll reverses mid-turn.
 function Camera({ page, entering }: { page: string; entering: boolean }) {
   const { camera, size, invalidate } = useThree()
+  const pose = useRef({
+    x: 0,
+    y: 0,
+    z: 0,
+    theta: 0,
+    phi: 0,
+    radius: 1,
+    logZoom: 0,
+  })
+  const previous = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
-    const view =
-      page === 'Home' || page === 'Overview' ? views[page] : views.Booth
+    const outside = page === 'Home' || page === 'Overview'
+    const view = outside ? views[page] : views.Booth
     const guest = people.find((p) => p.section === page)
     const wide = size.width > 880
     const zoom = Math.min(size.width / view.width, size.height / view.height)
     const target = new T.Vector3(...view.target)
-    const offset = new T.Vector3(...view.eye).sub(target)
+    const orbit = new T.Spherical().setFromVector3(
+      new T.Vector3(...view.eye).sub(target),
+    )
     if (page === 'Home')
       target.y += Math.min(0.8, Math.max(0, size.height / zoom - 6) * 0.14)
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
     if (entering) target.set(1.41, 1.56, 3.4)
-    const end = target.clone().add(offset)
-    const pose = {
-      progress: 0,
-      x: camera.position.x,
-      y: camera.position.y,
-      z: camera.position.z,
-      zoom: camera.zoom,
+    const current = pose.current
+    const destination = {
+      x: target.x,
+      y: target.y,
+      z: target.z,
+      theta: orbit.theta,
+      phi: orbit.phi,
+      radius: orbit.radius,
+      logZoom: Math.log(zoom * (entering ? 5 : guest ? 2 : 1)),
     }
-    const from = camera.quaternion.clone()
-    const to = new T.Quaternion().setFromRotationMatrix(
-      new T.Matrix4().lookAt(end, target, camera.up),
-    )
-    const tween = gsap.to(pose, {
-      progress: 1,
-      x: end.x,
-      y: end.y,
-      z: end.z,
-      zoom: zoom * (entering ? 5 : guest ? 2 : 1),
-      duration: reduced() || camera.zoom === 1 ? 0 : entering ? 0.84 : 0.62,
-      ease: entering ? 'power3.in' : 'power3.out',
-      onUpdate: () => {
-        camera.position.set(pose.x, pose.y, pose.z)
-        camera.quaternion.slerpQuaternions(from, to, pose.progress)
-        camera.zoom = pose.zoom
-        camera.updateProjectionMatrix()
-        invalidate()
-      },
+    function renderPose() {
+      target.set(current.x, current.y, current.z)
+      camera.position
+        .setFromSphericalCoords(current.radius, current.phi, current.theta)
+        .add(target)
+      camera.lookAt(target)
+      camera.zoom = Math.exp(current.logZoom)
+      camera.updateProjectionMatrix()
+      invalidate()
+    }
+    const last = previous.current
+    previous.current = page
+    if (!last || reduced()) {
+      Object.assign(current, destination)
+      renderPose()
+      return
+    }
+    const turning =
+      outside && (last === 'Home' || last === 'Overview') && !entering
+    const tween = gsap.to(current, {
+      ...destination,
+      duration: turning ? 1.55 : entering ? 0.84 : 0.62,
+      ease: turning ? 'sine.inOut' : entering ? 'power3.in' : 'power3.out',
+      onUpdate: renderPose,
     })
     return () => {
       tween.kill()
@@ -150,11 +170,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-top={10}
             shadow-camera-bottom={-10}
           />
-          {page === 'Home' ? (
-            <Exterior enter={enter} street={!overview} />
-          ) : (
-            <Interior go={go} />
-          )}
+          {page === 'Home' ? <Exterior enter={enter} /> : <Interior go={go} />}
         </Canvas>
       </div>
       {home && <div className="shade" />}
