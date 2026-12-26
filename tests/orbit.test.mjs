@@ -23,3 +23,22 @@ test('small booth scrolls do not exit and exit momentum stays at the door', () =
   assert.equal(input.move(-60, 1024, false, false), 'exit')
   assert.equal(input.move(-120, 1024, true, false), 0)
 })
+
+import {dragAngle,dragAxis,nearestAngle} from '../src/orbit.ts'
+
+test('a half turn shows the rear and a reversed drag returns to the starting angle',()=>{
+ const rear=dragAngle(-600,1200)
+ assert.equal(rear,Math.PI)
+ assert.equal(rear+dragAngle(600,1200),0)
+ assert.equal(dragAngle(-800,2560),Math.PI)
+})
+test('small pointer jitter stays a click and vertical swipes retain zoom',()=>{
+ assert.equal(dragAxis(2,2,false),null)
+ assert.equal(dragAxis(20,3,true),'turn')
+ assert.equal(dragAxis(2,20,true),'zoom')
+ assert.equal(dragAxis(20,3,false),'turn')
+})
+test('returning to the entrance after full rotations takes the shortest path',()=>{
+ const from=6*Math.PI+.1
+ assert.ok(Math.abs(nearestAngle(from,0)-from+.1)<1e-9)
+})
