@@ -6,7 +6,6 @@ export const people = [
  {name:'Lily',section:'Leadership',x:-1.95,z:0,shirt:'#64804a',hair:'#a43822',body:'Community work and leadership stories will go here.'}
 ]
 export type Person = typeof people[number]
-export const door = {origin:'42% 64%'}
 export const contact = {section:'Contact',body:'Contact details will be added before launch.'}
 export const views={
  Home:{eye:[9,11.7,18],target:[0,2.55,.7],width:15.9,height:15.5},
