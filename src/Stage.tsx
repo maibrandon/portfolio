@@ -1,14 +1,27 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
+import { createOrbitInput } from './orbit'
 import { gsap } from 'gsap'
 import { Exterior } from './Exterior'
 import { Interior } from './Interior'
 import { people, views } from './world'
 import * as T from 'three'
+// Scrolling should update the camera without rebuilding hundreds of meshes.
+const Building = memo(Exterior)
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // Interpolate the point of interest and orbit angles together so the
 // building remains in frame even when a scroll reverses mid-turn.
-function Camera({ page, entering }: { page: string; entering: boolean }) {
+function Camera({
+  page,
+  entering,
+  progress,
+  manual,
+}: {
+  page: string
+  entering: boolean
+  progress: number
+  manual: boolean
+}) {
   const { camera, size, invalidate } = useThree()
   const pose = useRef({
     x: 0,
@@ -21,17 +34,31 @@ function Camera({ page, entering }: { page: string; entering: boolean }) {
   })
   const previous = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
-    const outside = page === 'Home' || page === 'Overview'
-    const view = outside ? views[page] : views.Booth
+    const outside = page === 'Home'
+    const view = outside ? views.Home : views.Booth
     const guest = people.find((p) => p.section === page)
     const wide = size.width > 880
-    const zoom = Math.min(size.width / view.width, size.height / view.height)
+    const fit = (v: typeof view) =>
+      Math.min(size.width / v.width, size.height / v.height)
+    const zoom = fit(view)
+    let logZoom = Math.log(zoom)
     const target = new T.Vector3(...view.target)
     const orbit = new T.Spherical().setFromVector3(
       new T.Vector3(...view.eye).sub(target),
     )
-    if (page === 'Home')
+    if (outside && !entering) {
       target.y += Math.min(0.8, Math.max(0, size.height / zoom - 6) * 0.14)
+      const far = views.Overview
+      const pivot = new T.Vector3(...far.target)
+      const angle = new T.Spherical().setFromVector3(
+        new T.Vector3(...far.eye).sub(pivot),
+      )
+      target.lerp(pivot, progress)
+      orbit.theta = T.MathUtils.lerp(orbit.theta, angle.theta, progress)
+      orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, progress)
+      orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, progress)
+      logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), progress)
+    }
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
     if (entering) target.set(1.41, 1.56, 3.4)
     const current = pose.current
@@ -42,7 +69,7 @@ function Camera({ page, entering }: { page: string; entering: boolean }) {
       theta: orbit.theta,
       phi: orbit.phi,
       radius: orbit.radius,
-      logZoom: Math.log(zoom * (entering ? 5 : guest ? 2 : 1)),
+      logZoom: logZoom + Math.log(entering ? 5 : guest ? 2 : 1),
     }
     function renderPose() {
       target.set(current.x, current.y, current.z)
@@ -61,37 +88,50 @@ function Camera({ page, entering }: { page: string; entering: boolean }) {
       renderPose()
       return
     }
-    const turning =
-      outside && (last === 'Home' || last === 'Overview') && !entering
+    const turning = outside && last === 'Home' && !entering
     const tween = gsap.to(current, {
       ...destination,
-      duration: turning ? 1.55 : entering ? 0.84 : 0.62,
-      ease: turning ? 'sine.inOut' : entering ? 'power3.in' : 'power3.out',
+      duration: turning ? (manual ? 0.105 : 1.55) : entering ? 0.84 : 0.62,
+      ease: turning
+        ? manual
+          ? 'power2.out'
+          : 'sine.inOut'
+        : entering
+          ? 'power3.in'
+          : 'power3.out',
       onUpdate: renderPose,
     })
     return () => {
       tween.kill()
     }
-  }, [size, page, entering, camera, invalidate])
+  }, [size, page, entering, camera, invalidate, progress, manual])
   return null
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [entering, setEntering] = useState(false)
-  const [overview, setOverview] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [manual, setManual] = useState(false)
+  const [input] = useState(createOrbitInput)
   const home = page === 'Home'
-  const scene = home && overview ? 'Overview' : page
-  const wheel = useRef({ last: -Infinity, delta: 0, handled: false })
-  const touch = useRef(0)
-  function zoom(inward: boolean) {
+  const wheel = useRef(-Infinity)
+  const touch = useRef<{ y: number; fresh: boolean } | null>(null)
+  function seek(value: number) {
+    input.reset(value)
+    setManual(false)
+    setProgress(value)
+  }
+  function move(delta: number, span: number, fresh: boolean) {
     if (entering) return
-    if (!home) {
-      if (!inward) go('Home')
-    } else if (!inward) setOverview(true)
-    else if (overview) setOverview(false)
-    else enter()
+    const next = input.move(delta, span, home, fresh)
+    if (next === 'enter') enter()
+    else if (next === 'exit') go('Home')
+    else if (home && next !== progress) {
+      setManual(true)
+      setProgress(next)
+    }
   }
   const el = useRef<HTMLDivElement>(null)
-  function enter() {
+  const enter = useCallback(() => {
     if (reduced()) return go('Booth')
     if (entering) return
     setEntering(true)
@@ -102,10 +142,10 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       ease: 'power3.in',
       onComplete: () => go('Booth'),
     })
-  }
+  }, [entering, go])
   useLayoutEffect(() => {
     setEntering(false)
-    setOverview(false)
+    seek(0)
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
       gsap.fromTo(
@@ -122,27 +162,36 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         ref={el}
         className="scene"
         onTouchStart={(e) => {
-          touch.current = e.touches.length === 1 ? e.touches[0].clientY : 0
+          touch.current =
+            e.touches.length === 1
+              ? { y: e.touches[0].clientY, fresh: true }
+              : null
         }}
-        onTouchEnd={(e) => {
-          const dy = touch.current - e.changedTouches[0].clientY
-          if (touch.current && Math.abs(dy) > 55) zoom(dy > 0)
-          touch.current = 0
+        onTouchMove={(e) => {
+          const drag = touch.current
+          if (!drag || e.touches.length !== 1) return
+          const y = e.touches[0].clientY
+          move(drag.y - y, e.currentTarget.clientHeight * 0.8, drag.fresh)
+          drag.y = y
+          drag.fresh = false
+        }}
+        onTouchEnd={() => {
+          touch.current = null
+        }}
+        onTouchCancel={() => {
+          touch.current = null
         }}
         onWheel={(e) => {
           if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
-          // Treat trackpad momentum as part of the same camera step.
-          const gesture = wheel.current
-          if (e.timeStamp - gesture.last > 200) {
-            gesture.delta = 0
-            gesture.handled = false
-          }
-          gesture.last = e.timeStamp
-          gesture.delta += e.deltaY * (e.deltaMode === 0 ? 1 : 16)
-          if (!gesture.handled && Math.abs(gesture.delta) >= 8) {
-            gesture.handled = true
-            zoom(gesture.delta > 0)
-          }
+          const fresh = e.timeStamp - wheel.current > 200
+          wheel.current = e.timeStamp
+          const unit =
+            e.deltaMode === 1
+              ? 16
+              : e.deltaMode === 2
+                ? e.currentTarget.clientHeight
+                : 1
+          move(e.deltaY * unit, 1100, fresh)
         }}
       >
         <Canvas
@@ -153,7 +202,12 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           dpr={[1, 1.65]}
           gl={{ toneMapping: T.NoToneMapping }}
         >
-          <Camera page={scene} entering={entering} />
+          <Camera
+            page={page}
+            entering={entering}
+            progress={progress}
+            manual={manual}
+          />
           <hemisphereLight
             args={
               home ? ['#ffefe0', '#b9a698', 0.98] : ['#ffeae5', '#bd90b2', 1.55]
@@ -170,7 +224,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-top={10}
             shadow-camera-bottom={-10}
           />
-          {page === 'Home' ? <Exterior enter={enter} /> : <Interior go={go} />}
+          {page === 'Home' ? <Building enter={enter} /> : <Interior go={go} />}
         </Canvas>
       </div>
       {home && <div className="shade" />}
@@ -178,10 +232,10 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         <div className="camera-keys">
           {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
-          {home && overview ? (
-            <button onClick={() => zoom(true)}>Approach entrance</button>
+          {home && progress > 0 ? (
+            <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
-            <button onClick={() => zoom(false)}>
+            <button onClick={() => (home ? seek(1) : go('Home'))}>
               {home ? 'View whole building' : 'Return to street'}
             </button>
           )}

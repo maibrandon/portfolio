@@ -24,4 +24,6 @@ Use focused branches and commits. For stacked PRs review foundation, exterior, t
 
 ## Camera controls
 
-Start facing the highlighted door. Click or tap it to enter. Scroll up to see the whole model or exit from the booth. Scroll down to approach or enter. On touch screens swipe up to approach or down to back away. Browser pinch zoom remains available. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
+Start facing the highlighted door. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens drag up to approach or down to back away. Stop anywhere along the orbit. Once you reach the door, use a fresh downward scroll to enter. Scroll up inside to exit. Browser pinch zoom remains available. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
+
+Run the gesture tests with `node --experimental-strip-types --test tests/orbit.test.mjs`.
