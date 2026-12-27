@@ -68,7 +68,8 @@ export function InvitationAnchor({ bubble }: Props) {
     last.width = size.width
     last.height = size.height
     last.element = el
-    const compact = camera.zoom < 48
+    const mobile = size.width <= 880 || matchMedia('(pointer: coarse)').matches
+    const compact = mobile || camera.zoom < 48
     const width = compact ? 200 : 226
     let top = Infinity,
       bottom = 0
@@ -84,7 +85,7 @@ export function InvitationAnchor({ bubble }: Props) {
       const left = Math.max(
         6,
         Math.min(
-          x - width * (camera.zoom < 75 ? 0.5 : 0.72),
+          x - width * (!mobile && camera.zoom < 75 ? 0.5 : 0.72),
           size.width - width - 6,
         ),
       )
@@ -92,9 +93,12 @@ export function InvitationAnchor({ bubble }: Props) {
       el.style.setProperty('--' + name + '-x', left + 'px')
       el.style.setProperty('--' + name + '-tail', x - left + 'px')
     }
-    const below = bottom + 105 < size.height && (compact || camera.zoom < 75)
+    const below =
+      !mobile && bottom + 105 < size.height && (compact || camera.zoom < 75)
     el.style.opacity =
-      visible && (below || top > 170) && top < size.height - 20 ? '1' : '0'
+      visible && (below || top > (mobile ? 112 : 170)) && top < size.height - 20
+        ? '1'
+        : '0'
     el.classList.toggle('compact', compact)
     el.classList.toggle('below', below)
     el.style.width = width + 'px'
