@@ -59,3 +59,26 @@ Pass multiple build directories after the mode to compare revisions. Run several
 - `draws` samples reduced-motion views. Add main and other (offscreen) for total WebGL calls. Triangle counts include instance multiplicity. Compare identical camera poses.
 - `orbit` measures 160 synthetic pointer updates with motion enabled. It reports animation frame intervals, intervals above 25 ms and Chrome main-thread task and script time per update. CPU throttling defaults to 4×. Use CPU=1 for native speed. The phone viewport shares the desktop GPU. Verify touch latency, thermals and frame pacing separately on devices.
 - Wrap only rigid, noninteractive parts in `StaticParts`. A parent can move, but animated joints and hit targets belong outside. Only the shared solid procedural shapes are eligible. Keep static comparisons separate from design changes.
+
+### What we learned in issue #21
+
+These are historical comparison points for 063d68e and 7128bd3, before subsequent design changes. Chrome on Apple Metal rendered the same reduced-motion views at the existing 1.65 DPR cap. Count main and offscreen submissions together.
+
+| View | Draws before → after | Triangles before → after |
+|---|---:|---:|
+| 390 × 844 opening | 1,378 → 777 | 346,290 → 300,030 |
+| 1440 × 900 opening | 1,530 → 857 | 386,050 → 351,130 |
+| 1440 × 900 overview | 1,875 → 1,083 | 444,484 → 438,496 |
+| Booth | 630 → 330 | 137,336 → 137,336 |
+
+Splitting every group into 16-unit cells added 139 draws in the desktop overview. Instancing by itself submitted extra triangles because a whole group stays visible when any part is in view. Combining rigid instances with 20-unit cells for sets above 500 blocks reduced both exterior counts. Recheck those cutoffs if the district grows.
+
+Frame times varied across runs. The 6× CPU trace still had a roughly 50 ms p95 interval in both versions. Keep #21 open for hardware measurements. These counts are a baseline for experiments, not a frame rate guarantee.
+
+### Scene review checklist
+
+1. Compare the same build settings, camera paths, motion preference and device before and after. Measure draw calls and triangle counts separately from timings. Report median and p95, slow intervals and variability across runs.
+2. Reuse geometry and materials. Batch rigid children in local space, preserve colour and shadows, and dispose of instance buffers on teardown. Keep animated joints and interactive targets independently addressable.
+3. Use existing light batches and ground pools for decorative lights. Keep the demand render loop. Avoid React updates per frame and stop animation work on cleanup. Verify idle behaviour, reduced motion and repeated street-to-booth transitions.
+4. Inspect close, wide, side and rear views during rotation. Adjacent surfaces should meet without competing top faces. For example, subtract tread thickness from each stair riser to avoid depth flicker.
+5. Test drag, pinch with rotation, touch targets, keyboard navigation and booth entry. Compare screenshots before accepting a speedup. Preserve the lighting, resolution, gestures and visual detail.
