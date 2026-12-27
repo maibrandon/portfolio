@@ -1,3 +1,4 @@
+import { StaticParts } from './StaticParts'
 import { useState } from 'react'
 import { Html } from '@react-three/drei'
 import { box, ball, cyl, row, glow } from './parts'
@@ -180,8 +181,10 @@ export function Interior({ go }: { go: (s: string) => void }) {
         intensity={14}
         distance={8}
       />
-      <Bar />
-      <Furniture />
+      <StaticParts>
+        <Bar />
+        <Furniture />
+      </StaticParts>
       {people.map((p) => (
         <Guest key={p.name} {...{ p, go }} />
       ))}

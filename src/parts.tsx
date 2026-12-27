@@ -1,3 +1,4 @@
+import { cube, sphere, tube } from './batch'
 import { useMemo } from 'react'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -5,9 +6,6 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 export type XYZ = [number, number, number]
 export const row = (n: number, f: (i: number) => React.ReactNode) =>
   Array.from({ length: n }, (_, i) => <group key={i}>{f(i)}</group>)
-const cube = new T.BoxGeometry(),
-  sphere = new T.SphereGeometry(1, 18, 14),
-  tube = new T.CylinderGeometry(1, 1, 1, 24)
 const mats = new Map<string, T.Material>()
 function material(c: string) {
   if (!mats.has(c))

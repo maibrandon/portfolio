@@ -43,3 +43,19 @@ The pub crossing is mid-block. Side streets intersect Dundas beyond the storefro
 - `District.tsx` batches street geometry and landscaping with `Blocks.tsx`. `Gardens.tsx` builds the illuminated conservatory and fountain. The painted path coordinates are local to the garden.
 - `Promenade.tsx` batches the holiday bulbs and halos across the walkway and storefronts. Tree and bench positions are relative to the promenade center. Bench sides are −1 for the garden and +1 for the shops.
 - The decorative people in `Neighbours.tsx` use the `neighbours` array. The wave respects reduced motion. Keep the glowing pub door clear when changing their positions.
+
+## Profiling the street
+
+Build with `npm run build`. The optional local diagnostic needs Chrome and Playwright Core. Install the latter outside the project to keep the portfolio dependencies unchanged.
+
+```sh
+npm install --prefix /tmp/portfolio-profile playwright-core@1.66.1
+NODE_PATH=/tmp/portfolio-profile/node_modules node scripts/profile.mjs draws dist
+NODE_PATH=/tmp/portfolio-profile/node_modules CPU=4 node scripts/profile.mjs orbit dist
+```
+
+Pass multiple build directories after the mode to compare revisions. Run several times in alternating order on the same power settings. The harness serves build files through Playwright routing. No server or deployment is needed.
+
+- `draws` samples reduced-motion views. Add main and other (offscreen) for total WebGL calls. Triangle counts include instance multiplicity. Compare identical camera poses.
+- `orbit` measures 160 synthetic pointer updates with motion enabled. It reports animation frame intervals, intervals above 25 ms and Chrome main-thread task and script time per update. CPU throttling defaults to 4×. Use CPU=1 for native speed. The phone viewport shares the desktop GPU. Verify touch latency, thermals and frame pacing separately on devices.
+- Wrap only rigid, noninteractive parts in `StaticParts`. A parent can move, but animated joints and hit targets belong outside. Only the shared solid procedural shapes are eligible. Keep static comparisons separate from design changes.

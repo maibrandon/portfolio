@@ -1,3 +1,4 @@
+import { StaticParts } from './StaticParts'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
@@ -52,21 +53,23 @@ export function WinterCoat({ person }: { person: Outfit }) {
           {ball(0, -0.442, 0.043, 0.124, 0.092, 0.183, '#312322')}
         </group>
       ))}
-      {ball(0, 0.8, 0, 0.334, 0.485, 0.275, coat)}
-      {cyl(0, 0.597, 0, 0.316, 0.23, coat)}
-      {ball(0, 1.47, 0, 0.383, 0.369, 0.365, skin)}
-      {row(2, (i) =>
-        ball(i ? 0.135 : -0.135, 1.48, 0.337, 0.032, 0.046, 0.029, '#261820'),
-      )}
-      <mesh position={[0, 1.399, 0.357]} rotation-z={Math.PI + 0.26}>
-        <torusGeometry args={[0.058, 0.012, 5, 10, Math.PI - 0.52]} />
-        <meshBasicMaterial color="#6e342a" />
-      </mesh>
-      {ball(0, 1.72, -0.012, 0.4, 0.31, 0.398, coat)}
-      {cyl(0, 1.705, 0, 0.415, 0.122, scarf)}
-      {ball(0, 2.04, 0, 0.119, 0.121, 0.119, scarf)}
-      {cyl(0, 1.164, 0, 0.347, 0.158, scarf)}
-      {box(-0.124, 0.979, 0.263, 0.141, 0.39, 0.09, scarf)}
+      <StaticParts>
+        {ball(0, 0.8, 0, 0.334, 0.485, 0.275, coat)}
+        {cyl(0, 0.597, 0, 0.316, 0.23, coat)}
+        {ball(0, 1.47, 0, 0.383, 0.369, 0.365, skin)}
+        {row(2, (i) =>
+          ball(i ? 0.135 : -0.135, 1.48, 0.337, 0.032, 0.046, 0.029, '#261820'),
+        )}
+        <mesh position={[0, 1.399, 0.357]} rotation-z={Math.PI + 0.26}>
+          <torusGeometry args={[0.058, 0.012, 5, 10, Math.PI - 0.52]} />
+          <meshBasicMaterial color="#6e342a" />
+        </mesh>
+        {ball(0, 1.72, -0.012, 0.4, 0.31, 0.398, coat)}
+        {cyl(0, 1.705, 0, 0.415, 0.122, scarf)}
+        {ball(0, 2.04, 0, 0.119, 0.121, 0.119, scarf)}
+        {cyl(0, 1.164, 0, 0.347, 0.158, scarf)}
+        {box(-0.124, 0.979, 0.263, 0.141, 0.39, 0.09, scarf)}
+      </StaticParts>
       {row(2, (i) => (
         <group
           position={[i ? 0.276 : -0.276, 1.026, 0]}

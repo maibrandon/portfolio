@@ -1,3 +1,4 @@
+import { StaticParts } from './StaticParts'
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as T from 'three'
@@ -218,7 +219,9 @@ export function Traffic() {
           position={[0, -0.018, tracks[s.lane]]}
           rotation-y={s.lane === 'west' ? Math.PI : 0}
         >
-          {s.kind === 'tram' ? <Tram /> : <Car color={s.color} />}
+          <StaticParts>
+            {s.kind === 'tram' ? <Tram /> : <Car color={s.color} />}
+          </StaticParts>
         </group>
       ))}
     </group>
