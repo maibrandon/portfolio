@@ -1,7 +1,8 @@
 import { Html } from '@react-three/drei'
 import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { doorLight, paving } from './parts'
+import { Street } from './Street'
+import { doorLight } from './parts'
 import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
 const green = '#193e32',
   iron = '#18241f',
@@ -308,11 +309,7 @@ function RearWall() {
 export function Exterior({ enter }: { enter: () => void }) {
   return (
     <>
-      {/* Permanent ground shared by every exterior camera angle. */}
-      <mesh position={[0, -0.07, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[82.56, 95.2]} />
-        <meshStandardMaterial map={paving} color="#958e82" />
-      </mesh>
+      <Street />
       {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
       {row(40, (i) =>
         box(

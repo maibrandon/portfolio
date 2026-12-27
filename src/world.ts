@@ -66,10 +66,10 @@ export const views = {
     height: 8.52,
   },
   Overview: {
-    eye: [10, 13, 21],
-    target: [0, 3, 1.8],
-    width: 18.8,
-    height: 17.5,
+    eye: [10, 29, 18.2],
+    target: [0, 3, -1],
+    width: 53,
+    height: 47,
   },
   Booth: { eye: [4, 10, 21], target: [0, 2, 0], width: 13, height: 12 },
 }

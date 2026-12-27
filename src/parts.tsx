@@ -96,7 +96,7 @@ export function cyl(
     />
   )
 }
-function paint(
+export function paint(
   w: number,
   h: number,
   draw: (ctx: CanvasRenderingContext2D) => void,
