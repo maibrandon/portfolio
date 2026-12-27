@@ -257,3 +257,31 @@ nav {
   cursor: grabbing;
   user-select: none;
 }
+
+.invitation {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  opacity: 0;
+  width: 170px;
+  padding: 10px 8px;
+  background: #fff1d4;
+  color: #432618;
+  text-align: center;
+  font: bold 16px/1.2 Georgia, serif;
+  border-radius: 19px;
+  filter: drop-shadow(0 3px 4px #180c0880);
+}
+.invitation::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: calc(var(--tail) - 11px);
+  border: 11px solid transparent;
+  border-top-color: #fff1d4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invitation {
+    transition: opacity 0.2s;
+  }
+}
