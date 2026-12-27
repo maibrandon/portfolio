@@ -87,7 +87,7 @@ export const neighbours = [
     pose: 'wave',
   },
   {
-    x: 5.08,
+    x: 6.95,
     z: 7.34,
     turn: -0.65,
     size: 0.86,
