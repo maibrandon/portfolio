@@ -1,3 +1,4 @@
+import { Strollers } from './Strollers'
 import { Promenade } from './Promenade'
 import { Gardens } from './Gardens'
 import { Blocks, type Block } from './Blocks'
@@ -327,6 +328,7 @@ export function District() {
     <>
       <Gardens />
       <Promenade />
+      <Strollers />
       <Blocks items={city.solid} />
       {city.lit.length > 0 && <Blocks items={city.lit} lit />}
       {city.leaves.length > 0 && <Blocks items={city.leaves} shape="leaves" />}

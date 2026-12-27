@@ -163,3 +163,38 @@ export const lampSites: [number, number][] = [
 for (const sign of [-1, 1]) {
   for (const z of [-17, -6, 4, 22, 32]) lampSites.push([sign * 30.45, z])
 }
+
+export const walkers = [
+  {
+    center: -10,
+    lane: 1,
+    phase: 3,
+    coat: '#b22d36',
+    scarf: '#fff2c8',
+    skin: '#d58a58',
+  },
+  {
+    center: -10,
+    lane: -1,
+    phase: 3,
+    coat: '#428699',
+    scarf: '#ffd367',
+    skin: '#f6bd91',
+  },
+  {
+    center: 10,
+    lane: 1,
+    phase: 10,
+    coat: '#c47929',
+    scarf: '#9f283b',
+    skin: '#8f5036',
+  },
+  {
+    center: 10,
+    lane: -1,
+    phase: 10,
+    coat: '#884778',
+    scarf: '#ffedc9',
+    skin: '#ecb184',
+  },
+] as const

@@ -12,14 +12,15 @@ type Outfit = {
   coat: string
   scarf: string
   skin: string
-  pose: 'wave' | 'gift' | 'cup'
+  pose: 'wave' | 'gift' | 'cup' | 'walk' | 'leash'
   x: number
   z: number
   turn: number
 }
 
-function WinterCoat({ person }: { person: Outfit }) {
+export function WinterCoat({ person }: { person: Outfit }) {
   const { x, z, turn, size, coat, scarf, skin, pose } = person
+  const walking = pose === 'walk' || pose === 'leash'
   const hand = useRef<Group>(null)
   const invalidate = useThree((state) => state.invalidate)
   useEffect(() => {
@@ -69,7 +70,12 @@ function WinterCoat({ person }: { person: Outfit }) {
       {row(2, (i) => (
         <group
           position={[i ? 0.276 : -0.276, 1.026, 0]}
-          rotation={[-1.23, i ? -0.43 : 0.43, 0, 'YXZ']}
+          name={i ? 'rightArm' : 'leftArm'}
+          rotation={
+            walking
+              ? [0, 0, i ? 0.22 : -0.22]
+              : [-1.23, i ? -0.43 : 0.43, 0, 'YXZ']
+          }
         >
           {!(i && pose === 'wave') && (
             <>
@@ -85,7 +91,7 @@ function WinterCoat({ person }: { person: Outfit }) {
           {ball(0, -0.509, 0, 0.113, 0.137, 0.111, scarf)}
         </group>
       )}
-      {pose === 'gift' ? (
+      {walking ? null : pose === 'gift' ? (
         <>
           {box(0, 0.932, 0.401, 0.474, 0.404, 0.365, '#a42132')}
           {box(0, 0.932, 0.401, 0.082, 0.418, 0.385, '#f5be57')}
