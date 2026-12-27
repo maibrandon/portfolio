@@ -10,7 +10,11 @@ const zones = {
 const edge = 20.7
 const clamp = (n: number, low: number, high: number) =>
   Math.max(low, Math.min(high, n))
-export function returnRoute(zone: Zone, home: Place, drop: Place) {
+export function returnRoute(
+  zone: Zone,
+  home: Place,
+  drop: Place & { y?: number },
+) {
   const { min, max, radius } = zones[zone]
   const far =
     drop.z < min ||
@@ -18,8 +22,11 @@ export function returnRoute(zone: Zone, home: Place, drop: Place) {
     Math.hypot(drop.x - home.x, drop.z - home.z) > radius
   const x = clamp(drop.x, -edge, edge)
   let z = clamp(drop.z, -9, 32)
-  // Snap roofs to the nearest pavement and the road to a curb.
-  if (z > -5 && z < 4.8) z = z < 0 ? -5 : 4.8
+  // Pick a landing on the home side when starting on the shop roofs.
+  if (z > -5 && z < 4.8) {
+    const north = (drop.y ?? 0) > 5 ? home.z < 0 : z < 0
+    z = north ? -5.5 : 5.4
+  }
   if (z > 8 && z < 18.8) z = z < 12.8 ? 8 : 18.8
   const points: Place[] = [{ x, z }]
   const southCurb = { x: 1.45, z: 18.8 }

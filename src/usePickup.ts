@@ -6,8 +6,10 @@ import {
   type RefObject,
 } from 'react'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
-import { Vector3, type Group } from 'three'
+import { Raycaster, Vector2, Vector3, type Group } from 'three'
 import { gsap } from 'gsap'
+import { streetSurfaces, type StreetSurfaces } from './surfaces'
+import { traversal } from './traversal'
 import { carryPose } from './carry'
 import { returnRoute, type Zone } from './returnRoute'
 
@@ -29,6 +31,7 @@ export function usePickup(
   const slot = useContext(PickupContext)
   const body = useRef<Group>(null!)
   const own = useRef<Group>(null!)
+  const world = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
   const regrab = useRef<((x: number, y: number) => void) | null>(null)
@@ -65,11 +68,30 @@ export function usePickup(
     const depth = new Vector3(-rightward.z, 0, rightward.x)
     let pitch = Math.max(0.2, camera.matrixWorld.elements[9])
     const point = home.clone()
+    const ground = home.clone()
+    const hit = new Vector3()
+    const ray = new Raycaster()
+    const cursor = new Vector2()
+    const bounds = (e.nativeEvent.target as HTMLElement).getBoundingClientRect()
+    let surfaces: StreetSurfaces
+    function place() {
+      point.copy(ground)
+      if (surfaces.pick(ray.ray, hit)) {
+        // The pointer grips the torso. A wall behind an otherwise clear
+        // sidewalk must not pull the feet up to the height of that grip.
+        const surface = surfaces.height(hit.x, hit.z)
+        if (hit.y > 2 || surface > 0 || surfaces.height(ground.x, ground.z) > 0)
+          point.copy(hit)
+      }
+      point.y = Math.max(point.y, surfaces.height(point.x, point.z) + 0.01)
+      model.position.copy(parent.worldToLocal(point))
+    }
     let held = false
     let pose: ReturnType<typeof carryPose>
     const lift = { amount: 0 }
     let start = 0
     const wiggle = (time: number) => {
+      place()
       pose(time - start, lift.amount)
       invalidate()
     }
@@ -85,6 +107,7 @@ export function usePickup(
       if (!held && !returning) return
       stopLift()
       pose(0, 0)
+      body.current?.rotation.set(0, 0, 0)
       model.position.copy(origin)
       model.rotation.y = yaw
       left.rotation.x = a
@@ -116,6 +139,7 @@ export function usePickup(
             if (model.name) scene?.setAttribute('data-away-' + model.name, '')
             pause?.(true)
           }
+          surfaces = streetSurfaces(world)
           held = true
           pose = carryPose(body.current, rightward)
           if (reduced) pose(0, 1, true)
@@ -125,11 +149,16 @@ export function usePickup(
             gsap.ticker.add(wiggle)
           }
         }
-        point
+        ground
           .copy(anchor)
           .addScaledVector(rightward, (x - startX) / camera.zoom)
           .addScaledVector(depth, (y - startY) / (camera.zoom * pitch))
-        model.position.copy(parent.worldToLocal(point))
+        cursor.set(
+          ((x - bounds.left) / bounds.width) * 2 - 1,
+          1 - ((y - bounds.top) / bounds.height) * 2,
+        )
+        ray.setFromCamera(cursor, camera)
+        place()
         invalidate()
       },
       end(cancel) {
@@ -140,7 +169,7 @@ export function usePickup(
         }
         if (!held || cancel || reduced) return restore()
         stopLift()
-        const drop = model.getWorldPosition(point)
+        const drop = model.getWorldPosition(new Vector3())
         const { points, speed, far } = returnRoute(zone, home, drop)
         const timeline = gsap.timeline({ onComplete: restore })
         returning = timeline
@@ -154,13 +183,17 @@ export function usePickup(
           pitch = Math.max(0.2, camera.matrixWorld.elements[9])
           slot!.current = session
         }
-        const gait = { distance: 0 }
-        let distance = 0
-        const local = (i: number) =>
-          parent.worldToLocal(new Vector3(points[i].x, home.y, points[i].z))
+        const path = traversal(drop, points, speed, (x, z, t) =>
+          surfaces.height(x, z, t),
+        )
+        const rig = body.current
+        rig.rotation.set(0, 0, 0)
         const heldTime = gsap.ticker.time - start
         const settle = () => {
           pose(heldTime, lift.amount)
+          model.position.y =
+            origin.y +
+            Math.max(drop.y - home.y, surfaces.height(drop.x, drop.z))
           invalidate()
         }
         // Even a flick released before the first animation frame gets a short hop.
@@ -178,47 +211,27 @@ export function usePickup(
           ease: 'bounce.out',
           onUpdate: settle,
         })
-        timeline.to(
-          model.position,
-          {
-            ...local(0),
-            duration: 0.14,
-            ease: 'power2.out',
-            onUpdate: () => invalidate(),
+        const progress = { time: 0 }
+        timeline.to(progress, {
+          time: path.duration,
+          duration: path.duration,
+          ease: 'none',
+          onUpdate: () => {
+            const frame = path.sample(progress.time)
+            const air = Math.max(0, frame.y - frame.floor)
+            const tuck = Math.min(1, air / 0.55)
+            const swing = Math.sin(frame.distance * (far ? 3 : 6)) * (1 - tuck)
+            model.rotation.y = frame.yaw
+            left.rotation.x = swing * (far ? 0.72 : 0.44) - tuck * 0.95
+            right.rotation.x = -swing * (far ? 0.72 : 0.44) + tuck * 0.54
+            // The ground shadow stays on the surface while the body vaults.
+            point.set(frame.x, home.y + frame.floor, frame.z)
+            model.position.copy(parent.worldToLocal(point))
+            rig.position.y = (air + Math.abs(swing) * 0.055) / model.scale.y
+            rig.rotation.x = tuck * 0.36
+            invalidate()
           },
-          '<',
-        )
-        for (let i = 1; i < points.length; i++) {
-          const from = local(i - 1),
-            to = local(i)
-          const length = from.distanceTo(to)
-          if (length < 0.01) continue
-          distance += length
-          const heading = Math.atan2(to.x - from.x, to.z - from.z)
-          timeline.set(model.rotation, { y: heading })
-          timeline.to(model.position, {
-            x: to.x,
-            z: to.z,
-            duration: length / speed,
-            ease: 'none',
-          })
-          timeline.to(
-            gait,
-            {
-              distance,
-              duration: length / speed,
-              ease: 'none',
-              onUpdate: () => {
-                const swing = Math.sin(gait.distance * (far ? 3 : 6))
-                left.rotation.x = swing * (far ? 0.72 : 0.44)
-                right.rotation.x = -left.rotation.x
-                model.position.y = origin.y + Math.abs(swing) * 0.055
-                invalidate()
-              },
-            },
-            '<',
-          )
-        }
+        })
       },
     }
     slot.current = session

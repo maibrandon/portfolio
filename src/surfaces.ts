@@ -28,10 +28,7 @@ export function streetSurfaces(scene: Object3D) {
 export class StreetSurfaces {
   private heights = new Float32Array(width * width)
   private vehicles: Object3D[]
-  constructor(
-    scene: Object3D,
-    vehicles: Object3D[] = [],
-  ) {
+  constructor(scene: Object3D, vehicles: Object3D[] = []) {
     this.vehicles = vehicles
     const matrix = new Matrix4(),
       box = new Box3(),
