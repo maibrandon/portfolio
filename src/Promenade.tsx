@@ -127,7 +127,7 @@ function lantern(x: number, z: number) {
     [x, 4.55, z, 0.33, 0.14, 0.33, gold],
     [x, 5.15, z, 0.5, 0.09, 0.5, iron],
   )
-  lights.push([x, 4.88, z, 0.31, 0.46, 0.31, '#ffdf96'])
+  lights.push([x, 4.88, z, 0.4, 0.51, 0.4, '#ffdf96'])
 }
 // World-space light pools share one transparent draw across the district.
 const pools: [number, number, number][] = []
@@ -140,7 +140,7 @@ parkLights.columns.forEach((x, i) => {
   const previous = parkLights.columns[i - 1]
   for (const z of [near, far]) {
     lantern(x, z)
-    pools.push([x, z + promenade.z, 8])
+    pools.push([x, z + promenade.z, 10])
     if (i) strand(previous, z, x, z, Math.round((x - previous) * 1.6), 0.64)
   }
   if (i) strand(previous, i % 2 ? near : far, x, i % 2 ? far : near, 14, 1)
@@ -234,7 +234,8 @@ const halos = new T.ShaderMaterial({
    vUv=uv;
    vec4 p=modelViewMatrix*vec4(bulb.xyz,1.);
    p.xy+=position.xy*bulb.w;
-   p.z+=.1;
+   // Bring the halo in front of its own lantern housing.
+   p.z+=bulb.w > 2.8 ? .42 : .1;
    gl_Position=projectionMatrix*p;
  }`,
   fragmentShader: `uniform sampler2D halo;
@@ -251,7 +252,7 @@ const poolMesh = new T.InstancedMesh(
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    opacity: 0.55,
+    opacity: 0.68,
   }),
   pools.length,
 )
