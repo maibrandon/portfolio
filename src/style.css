@@ -291,24 +291,16 @@ p {
 }
 .invitation.compact {
   font:
-    bold 14px/1.25 Arial,
+    bold 14px/1.16 Arial,
     sans-serif;
   text-wrap: balance;
-  padding: 8px 4px;
+  padding: 6px 4px;
   border-radius: 14px;
 }
 
-.invitation.below::after {
-  top: auto;
-  bottom: calc(100% - 1px);
-  transform: rotate(180deg);
-}
 .invitation[data-speaker='Ted'] {
   --tail: var(--Ted-tail);
   --x: var(--Ted-x);
-}
-.invitation.below {
-  transform: translate(var(--x), var(--y));
 }
 .pause {
   display: inline-flex;
