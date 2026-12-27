@@ -32,11 +32,11 @@ test('a half turn shows the rear and a reversed drag returns to the starting ang
   assert.equal(rear + dragAngle(600, 1200), 0)
   assert.equal(dragAngle(-800, 2560), Math.PI)
 })
-test('small pointer jitter stays a click and vertical swipes retain zoom', () => {
+test('small pointer jitter stays a click and touch drags lock their dominant axis', () => {
   assert.equal(dragAxis(2, 2, false), null)
-  assert.equal(dragAxis(20, 3, true), 'turn')
-  assert.equal(dragAxis(2, 20, true), 'zoom')
-  assert.equal(dragAxis(20, 3, false), 'turn')
+  assert.equal(dragAxis(20, 3, true), 'horizontal')
+  assert.equal(dragAxis(2, 20, true), 'vertical')
+  assert.equal(dragAxis(20, 3, false), 'horizontal')
 })
 test('returning to the entrance after full rotations takes the shortest path', () => {
   const from = 6 * Math.PI + 0.1
@@ -74,6 +74,69 @@ test('the opening view allows a small first scroll in either direction', () => {
   const input = createOrbitInput()
   for (const delta of [-10, 10]) {
     input.reset(openingProgress)
-    assert.equal(input.move(delta, 1000, true, true), openingProgress - delta / 1000)
+    assert.equal(
+      input.move(delta, 1000, true, true),
+      openingProgress - delta / 1000,
+    )
   }
+})
+
+import { createTwoFingerGesture } from '../src/orbit.ts'
+
+const left = (x, y = 0) => ({ identifier: 1, clientX: x, clientY: y })
+const right = (x, y = 0) => ({ identifier: 2, clientX: x, clientY: y })
+
+test('bringing fingers together pulls back, spreading approaches and release stops tracking', () => {
+  const gesture = createTwoFingerGesture()
+  gesture.start(left(0), right(100))
+  assert.equal(gesture.move(left(0), right(103), 390), undefined)
+  const close = gesture.move(left(15), right(85), 390)
+  const far = gesture.move(left(0), right(100), 390)
+  assert.equal(close.type, 'zoom')
+  assert.ok(close.delta < 0)
+  assert.ok(far.delta > 0)
+  assert.equal(close.fresh, true)
+  assert.equal(far.fresh, false)
+  assert.ok(Math.abs(close.delta + far.delta) < 1e-8)
+  gesture.end()
+  assert.equal(gesture.move(left(0), right(150), 390), undefined)
+})
+
+test('left finger up and right down turns despite widening separation and reversed touch order', () => {
+  const gesture = createTwoFingerGesture()
+  gesture.start(left(0), right(100))
+  const first = gesture.move(right(100, 15), left(0, -15), 390)
+  const more = gesture.move(left(0, -170), right(100, 170), 390)
+  const back = gesture.move(left(0), right(100), 390)
+  assert.deepEqual([first.type, more.type, back.type], ['turn', 'turn', 'turn'])
+  assert.ok(first.delta > 0 && more.delta > 0 && back.delta < 0)
+  assert.ok(Math.abs(first.delta + more.delta + back.delta) < 1e-8)
+})
+
+test('twist stays continuous across the angle boundary', () => {
+  const gesture = createTwoFingerGesture()
+  gesture.start(left(100), right(0, 10))
+  const step = gesture.move(left(100), right(0, -10), 390)
+  assert.equal(step.type, 'turn')
+  assert.ok(step.delta > 0 && step.delta < 0.21)
+})
+
+test('parallel finger drags turn and never zoom', () => {
+  const gesture = createTwoFingerGesture()
+  gesture.start(left(0), right(100))
+  assert.equal(gesture.move(left(20), right(120), 390).type, 'turn')
+  assert.equal(gesture.move(left(30), right(135), 390).type, 'turn')
+})
+test('pinch can reverse at the door without accidentally entering', () => {
+  const input = createOrbitInput()
+  input.reset(0.5)
+  assert.equal(input.move(180, 200, true, true, true), 0)
+  assert.equal(input.move(90, 200, true, false, true), 0)
+  assert.equal(input.move(-60, 200, true, false, true), 0.3)
+})
+test('a deliberate pinch exits the booth once and consumes the remaining motion', () => {
+  const input = createOrbitInput()
+  assert.equal(input.move(-30, 200, false, true, true), 0)
+  assert.equal(input.move(-40, 200, false, false, true), 'exit')
+  assert.equal(input.move(-30, 200, true, false, true), 0)
 })

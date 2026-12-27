@@ -21,7 +21,13 @@ export function createOrbitInput(overviewAngle = 0) {
       progress = value
       blocked = true
     },
-    move(pixels: number, span: number, outside: boolean, fresh: boolean) {
+    move(
+      pixels: number,
+      span: number,
+      outside: boolean,
+      fresh: boolean,
+      pinch = false,
+    ) {
       if (fresh) {
         crossing = 0
         blocked = false
@@ -35,13 +41,13 @@ export function createOrbitInput(overviewAngle = 0) {
           const pose = arc(pixels / span)
           progress = pose.progress
           yaw = pose.yaw
-          if (pose.atDoor) blocked = true
+          if (pose.atDoor && !pinch) blocked = true
           if (pose.atDoor || pose.atStart) arc = undefined
         } else if (outside && (progress > 0 || pixels < 0)) {
           crossing = 0
           progress = Math.max(0, Math.min(1, progress - pixels / span))
-          if (progress === 0) blocked = true
-        } else {
+          if (progress === 0 && !pinch) blocked = true
+        } else if (!pinch || !outside) {
           crossing = Math.max(0, crossing + (outside ? pixels : -pixels))
           if (crossing >= 64) {
             blocked = true
@@ -65,7 +71,7 @@ export function nearestAngle(from: number, to: number) {
 
 export function dragAxis(dx: number, dy: number, touch: boolean) {
   if (Math.hypot(dx, dy) < 5) return null
-  return touch && Math.abs(dy) > Math.abs(dx) ? 'zoom' : 'turn'
+  return touch && Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal'
 }
 
 // Capture the actual viewing angle, including the built-in overview rotation.
@@ -89,5 +95,68 @@ function returnArc(start: number, offset: number, overviewAngle: number) {
       atDoor: t === 1,
       atStart: t === 0,
     }
+  }
+}
+
+type Contact = Pick<Touch, 'identifier' | 'clientX' | 'clientY'>
+
+function pair(a: Contact, b: Contact) {
+  // TouchList order is not guaranteed. Keep the vector direction stable.
+  if (a.identifier > b.identifier) [a, b] = [b, a]
+  const dx = b.clientX - a.clientX
+  const dy = b.clientY - a.clientY
+  return {
+    angle: Math.atan2(dy, dx),
+    gap: Math.max(24, Math.hypot(dx, dy)),
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+  }
+}
+
+export const pinchSpan = 200
+export function createTwoFingerGesture() {
+  let last: ReturnType<typeof pair> | undefined
+  let mode: 'pinch' | 'twist' | 'horizontal' | 'vertical' | undefined
+  return {
+    start(a: Contact, b: Contact) {
+      last = pair(a, b)
+      mode = undefined
+    },
+    move(a: Contact, b: Contact, width: number) {
+      if (!last) return
+      const next = pair(a, b)
+      const angle = nearestAngle(last.angle, next.angle) - last.angle
+      const dx = next.x - last.x
+      const dy = next.y - last.y
+      const fresh = !mode
+      if (!mode) {
+        // Compare travel in pixels. Opposing vertical swipes also widen the
+        // gap, so lock the dominant motion until either finger lifts.
+        const twist = Math.abs(angle) * last.gap
+        const pinch = Math.abs(next.gap - last.gap)
+        const pan = Math.hypot(dx, dy)
+        if (Math.max(twist, pinch, pan) < 8) return
+        if (pan > Math.max(twist, pinch))
+          mode = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical'
+        else mode = twist >= pinch ? 'twist' : 'pinch'
+      }
+      const previous = last
+      last = next
+      if (mode === 'pinch')
+        return {
+          type: 'zoom' as const,
+          delta: Math.log(next.gap / previous.gap) * pinchSpan,
+          fresh,
+        }
+      const delta =
+        mode === 'twist'
+          ? angle
+          : dragAngle(mode === 'horizontal' ? dx : -dy, width)
+      return { type: 'turn' as const, delta }
+    },
+    end() {
+      last = undefined
+      mode = undefined
+    },
   }
 }
