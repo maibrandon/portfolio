@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
 import { createOrbitInput, nearestAngle } from './orbit'
 import { gsap } from 'gsap'
-import { Exterior } from './Exterior'
+import { DoorGlints, Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
 import { Interior } from './Interior'
 import { openingProgress, people, views } from './world'
@@ -185,6 +185,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       setYaw(input.yaw)
     }
   }
+  const aura = useRef<HTMLDivElement>(null)
   const el = useRef<HTMLDivElement>(null)
   const enter = useCallback(() => {
     if (reduced()) return go('Booth')
@@ -261,9 +262,14 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-top={10}
             shadow-camera-bottom={-10}
           />
-          {page === 'Home' ? <Building enter={enter} /> : <Interior go={go} />}
+          {page === 'Home' ? (
+            <Building enter={enter} aura={aura} />
+          ) : (
+            <Interior go={go} />
+          )}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
         </Canvas>
+        {home && <DoorGlints aura={aura} />}
       </div>
       {home && <div className="shade" />}
       {(home || page === 'Booth') && (
