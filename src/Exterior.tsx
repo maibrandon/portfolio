@@ -310,7 +310,7 @@ export function Exterior({ enter, aura }: ExteriorProps) {
           <meshStandardMaterial map={brick} />
         </mesh>
         <RearWall />
-        <Upstairs />
+        <Upstairs roof={iron} />
         <group position-x={3} rotation-y={Math.PI / 2}>
           <mesh position-y={3.55}>
             <planeGeometry args={[6, 7.1]} />

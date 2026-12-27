@@ -5,14 +5,15 @@ const iron = '#222629',
   stone = '#8c7661'
 const landing = 3.74,
   start = 4,
-  end = -0.35,
-  count = 15
+  end = 0.95,
+  count = 12
 const run = start - end
+const tread = 0.072
 const pitch = Math.atan2(landing, run)
 
 function Entry() {
   return (
-    <group position={[0, landing, -1.4]}>
+    <group position={[0, landing, 0]}>
       {box(0, 1.07, 0.05, 1.74, 2.18, 0.1, iron)}
       {box(0, 1.06, 0.12, 1.4, 2.1, 0.07, '#533123')}
       {box(0, 1.39, 0.17, 1.1, 1.09, 0.04, brass)}
@@ -91,9 +92,9 @@ function Rail({ side }: { side: number }) {
           {ball(0, 1.31, 0, 0.115, 0.13, 0.115, brass)}
         </group>
       ))}
-      {box(0, landing + 1.06, -0.86, 0.11, 0.11, 1.05, iron)}
+      {box(0, landing + 1.06, end / 2, 0.11, 0.11, end, iron)}
       {row(3, (i) =>
-        cyl(0, landing + 0.53, -0.6 - i * 0.26, 0.035, 1.06, iron),
+        cyl(0, landing + 0.53, ((i + 1) * end) / 4, 0.035, 1.06, iron),
       )}
     </group>
   )
@@ -101,37 +102,56 @@ function Rail({ side }: { side: number }) {
 
 // The right bay backs onto a shallow rear volume. Keep the front edge
 // level with the projecting left bay and leave the pavement beyond it free.
-export function Upstairs() {
+export function Upstairs({ roof }: { roof: string }) {
   return (
     <group position-x={4.5}>
-      {box(0, 3.55, -2.2, 2.98, 7.1, 1.58, iron)}
-      <mesh position={[0, 3.55, -1.4]} receiveShadow>
+      {box(0, 3.55, -1.5, 2.98, 7.1, 2.98, iron)}
+      <mesh position={[0, 3.55, 0]} receiveShadow>
         <planeGeometry args={[3, 7.1]} />
         <meshStandardMaterial map={brick} />
       </mesh>
-      <mesh position={[1.5, 3.55, -2.2]} rotation-y={Math.PI / 2}>
-        <planeGeometry args={[1.6, 7.1]} />
+      <mesh position={[1.5, 3.55, -1.5]} rotation-y={Math.PI / 2}>
+        <planeGeometry args={[3, 7.1]} />
         <meshStandardMaterial map={brick} />
       </mesh>
-      {box(0.18, 7.15, -2.2, 3, 0.28, 1.97, '#403832')}
-      {box(0.29, 7.31, -2.2, 3, 0.12, 2.23, iron)}
+      {box(0.18, 7.15, -1.5, 3, 0.28, 3.38, '#403832')}
+      {box(0.29, 7.31, -1.5, 3, 0.12, 3.63, roof)}
       <Entry />
-      {box(0, landing / 2, -0.875, 2.99, landing, 1.05, '#54453e')}
-      {box(0, landing - 0.05, -0.875, 2.99, 0.1, 1.05, stone)}
+      {box(
+        0,
+        (landing - 0.1) / 2,
+        end / 2,
+        2.97,
+        landing - 0.1,
+        end,
+        '#54453e',
+      )}
+      {box(0, landing - 0.05, end / 2, 2.99, 0.1, end, stone)}
       {row(count, (i) => {
         const h = (landing * (i + 1)) / count
+        // End the riser below the tread so the depth buffer never has to
+        // choose between two coplanar top faces as the camera moves.
+        const riser = h - tread
         const z = start - (run * (i + 0.5)) / count
         return (
           <group position-z={z}>
-            {box(0, h / 2, 0, 2.62, h, run / count, '#56463e')}
-            {box(0, h - 0.036, 0.025, 2.66, 0.072, run / count + 0.05, stone)}
+            {box(0, riser / 2, 0, 2.62, riser, run / count, '#56463e')}
+            {box(
+              0,
+              h - tread / 2,
+              0.025,
+              2.66,
+              tread,
+              run / count + 0.05,
+              stone,
+            )}
           </group>
         )
       })}
       <Rail side={-1} />
       <Rail side={1} />
       {row(2, (i) => (
-        <group position={[i ? 1.22 : -1.22, landing + 1.75, -1.17]}>
+        <group position={[i ? 1.22 : -1.22, landing + 1.75, 0.23]}>
           {cyl(0, 0, 0, 0.1, 0.32, '!#ffdf99')}
           {row(2, (j) => cyl(0, j ? 0.19 : -0.19, 0, 0.14, 0.07, iron))}
           {glow(0, 0, 0.14, 1.6)}
