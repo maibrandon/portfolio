@@ -173,6 +173,7 @@ function Storefront({ enter, aura }: ExteriorProps) {
       <Railing />
       <group position={pubDoor}>
         <mesh
+          name="pub-entrance"
           position={[0, 1.39, 0.25]}
           onClick={(e) => {
             if (e.ray.direction.z >= -0.15) return

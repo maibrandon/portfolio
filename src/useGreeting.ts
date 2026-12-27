@@ -31,6 +31,8 @@ export function useGreeting(leash: boolean) {
     // R3F can raycast hidden visitors between trips.
     for (let node: typeof e.object | null = e.object; node; node = node.parent)
       if (!node.visible) return
+    // A passing guest should not block entry through the glowing door.
+    if (e.ray.direction.z < -0.15 && e.intersections.some(hit => hit.object.name === 'pub-entrance')) return
     e.stopPropagation()
     if (tween.current || !head.current || !mitten.current || !torso.current)
       return
