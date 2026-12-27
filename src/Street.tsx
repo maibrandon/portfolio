@@ -1,3 +1,4 @@
+import { StaticParts } from './StaticParts'
 import { Neighbours } from './Neighbours'
 import { Traffic } from './Traffic'
 import { Dundas } from './Dundas'
@@ -271,9 +272,13 @@ export function Street() {
               </group>
             </Suspense>
           ) : lot.building === 'tea' ? (
-            <MaiTea />
+            <StaticParts>
+              <MaiTea />
+            </StaticParts>
           ) : (
-            <Bookshop />
+            <StaticParts>
+              <Bookshop />
+            </StaticParts>
           )}
         </group>
       ))}
