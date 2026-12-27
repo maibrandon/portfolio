@@ -111,7 +111,7 @@ const styles = {
     title: 'SECOND HAND BOOKS',
   },
   lofts: { wall: '#8c6852', trim: '#56312a', levels: 3, title: 'THE LOFTS' },
-  hotel: { wall: '#69524b', trim: '#283e48', levels: 3, title: 'HOTEL' },
+  hotel: { wall: '#69524b', trim: '#283e48', levels: 2, title: 'HOTEL' },
   bakery: { wall: '#a07a59', trim: '#774037', levels: 2, title: 'BAKERY' },
 }
 const signs = Object.fromEntries(
