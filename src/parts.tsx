@@ -217,4 +217,4 @@ export const paving = paint(512, 512, (c) => {
   }
 })
 paving.wrapS = paving.wrapT = T.RepeatWrapping
-paving.repeat.set(16, 20)
+paving.repeat.set(48, 60)

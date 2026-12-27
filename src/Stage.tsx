@@ -96,7 +96,9 @@ function Camera({
       z: target.z,
       theta: nearestAngle(current.theta, orbit.theta),
       phi: orbit.phi,
-      radius: orbit.radius,
+      // Orthographic scale is independent of distance. Allow foreground road
+      // to extend below the camera on tall screens without near clipping.
+      radius: orbit.radius + (outside ? 100 : 0),
       logZoom: logZoom + Math.log(entering ? 5 : guest ? 2 : 1),
     }
     function renderPose() {

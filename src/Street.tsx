@@ -68,7 +68,7 @@ function Lamp() {
 
 function Road() {
   const items: Block[] = []
-  for (let i = -32; i < 32; i++) {
+  for (let i = -96; i < 96; i++) {
     const x = (i + 0.5) * 1.29
     for (let j = 0; j < 4; j++)
       if (i < -5 || i >= 5)
@@ -93,10 +93,10 @@ function Road() {
   return (
     <>
       <mesh position={[0, -0.07, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[82.56, 95.2]} />
+        <planeGeometry args={[247.68, 285.6]} />
         <meshStandardMaterial map={paving} color="#827d77" />
       </mesh>
-      {box(0, -0.085, 12.8, 82.56, 0.06, 9.8, '#323339')}
+      {box(0, -0.085, 12.8, 247.68, 0.06, 9.8, '#323339')}
       <Blocks items={items} />
       <Lamp />
     </>
@@ -105,9 +105,9 @@ function Road() {
 
 const styles = {
   books: {
-    wall: '#78473a',
-    trim: '#23443e',
-    levels: 2,
+    wall: '#d9c4a1',
+    trim: '#922d39',
+    levels: 4,
     title: 'SECOND HAND BOOKS',
   },
   lofts: { wall: '#8c6852', trim: '#56312a', levels: 3, title: 'THE LOFTS' },
@@ -128,10 +128,85 @@ const signs = Object.fromEntries(
   ]),
 )
 
+const limestone = paint(768, 832, (c) => {
+  c.fillStyle = '#937f68'
+  c.fillRect(0, 0, 768, 832)
+  for (let j = 0; j < 52; j++)
+    for (let i = -1; i < 16; i++) {
+      c.fillStyle = ['#e8d3ae', '#dac6a3', '#e3cfae', '#dfc9a9'][
+        Math.abs(7 * i + j * 3 + i * j) % 4
+      ]
+      c.fillRect(i * 48 + (j % 2) * 24, 16 * j, 47, 15)
+    }
+})
+
+// Keep the railings, cast stone trim and book spines in the facade batch.
+function bookshopDetails(items: Block[], h: number) {
+  const stone = '#ead9b7',
+    rail = '#222128'
+  items.push(
+    [0, h - 0.24, 3.6, 12.4, 0.25, 0.52, stone],
+    [0, 3.77, 3.66, 12.32, 0.16, 0.55, stone],
+  )
+  for (let i = 0; i < 26; i++)
+    items.push([i * 0.46 - 5.75, h - 0.53, 3.63, 0.18, 0.35, 0.3, '#b7a17e'])
+  for (let level = 0; level < 3; level++) {
+    const y = 3.98 + level * 3.2
+    // Iron landing and roof ladder
+    items.push(
+      [3.6, y, 4.14, 4.24, 0.1, 1.22, rail],
+      [3.6, y + 0.87, 4.73, 4.25, 0.07, 0.07, rail],
+    )
+    for (let i = 0; i <= 18; i++)
+      items.push([
+        1.5 + (i * 4.2) / 18,
+        y + 0.43,
+        4.73,
+        0.038,
+        0.87,
+        0.044,
+        rail,
+      ])
+    for (const x of [1.5, 5.7]) {
+      items.push([x, y + 0.87, 4.16, 0.07, 0.07, 1.18, rail])
+      for (let i = 1; i < 5; i++)
+        items.push([x, y + 0.43, 4.73 - i * 0.22, 0.04, 0.88, 0.04, rail])
+    }
+    const x = level % 2 ? 2.25 : 5.05
+    for (const dx of [-0.32, 0.32])
+      items.push([x + dx, y + 1.68, 4.51, 0.06, 3.42, 0.06, rail])
+    for (let i = 1; i < 12; i++)
+      items.push([x, y + 0.28 * i, 4.51, 0.64, 0.046, 0.055, rail])
+  }
+  const covers = ['#c59551', '#773745', '#3f5561', '#dbc7a2', '#915a37']
+  for (const bay of [-2, -1, 1, 2]) {
+    const x = bay * 2.24
+    for (let j = 0; j < 3; j++) {
+      const y = 0.42 + j * 0.49
+      items.push([x, y, 3.89, 1.95, 0.065, 0.19, '#543229'])
+      for (let i = 0; i < 12; i++) {
+        const k = Math.abs(i * 3 + j * 7 + bay) % 5
+        const height = 0.26 + 0.045 * k
+        items.push([
+          x - 0.87 + i * 0.157,
+          y + height / 2,
+          3.88,
+          0.135,
+          height,
+          0.14,
+          covers[k],
+        ])
+      }
+    }
+  }
+}
+
 function Neighbor({ kind }: { kind: keyof typeof styles }) {
   const { wall, trim, levels } = styles[kind]
+  const books = kind === 'books'
   const h = levels * 3.2 + 0.55
   const items: Block[] = []
+  if (books) bookshopDetails(items, h)
   for (let side = 0; side < 4; side++) {
     const across = side % 2 === 0
     const span = across ? 12 : 7
@@ -167,7 +242,8 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
           0.045,
           (i * 3 + j * 2 + side + levels) % 5 < 2 ? '#ffbe71' : '#374044',
         )
-        detail(x, y, 0.2, 0.07, 1.8, 0.06, iron)
+        if (books) detail(x, y + 1.05, 0.15, 1.85, 0.17, 0.42, '#e8dbc3')
+        else detail(x, y, 0.2, 0.07, 1.8, 0.06, iron)
         detail(x, y + 0.25, 0.2, 1.32, 0.07, 0.06, iron)
         detail(x, y - 1, 0.16, 1.8, 0.14, 0.37, '#aa8b6c')
       }
@@ -179,11 +255,11 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
       <mesh position={[0, h / 2, 3.51]}>
         <planeGeometry args={[12, h]} />
         <meshStandardMaterial
-          map={brick}
-          color={kind === 'books' ? '#ededed' : '#cab6a3'}
+          map={books ? limestone : brick}
+          color={books ? '#ffffff' : '#cab6a3'}
         />
       </mesh>
-      {box(0, h, 0, 12.43, 0.31, 7.4, trim)}
+      {box(0, h, 0, 12.43, 0.31, 7.4, books ? '#e5cda8' : trim)}
       {box(0, h + 0.17, 0, 12.12, 0.11, 7.13, iron)}
       {box(-3, h + 0.58, -1, 2.3, 0.84, 1.7, '#5a554b')}
       {box(-3, h + 1, -1, 2.48, 0.11, 1.82, iron)}
@@ -203,16 +279,17 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
           {box(0, -1.25, 0.08, 2.18, 0.13, 0.28, trim)}
         </group>
       ))}
-      <mesh position={[0, 3.32, 3.8]}>
+      <mesh position={[books ? -2.1 : 0, 3.32, 3.8]}>
         <planeGeometry args={[6.4, 0.8]} />
         <meshBasicMaterial map={signs[kind]} />
       </mesh>
-      {row(2, (i) => (
-        <group position={[(i ? 1 : -1) * 3.42, 2.85, 4.16]} rotation-x={0.29}>
-          {box(0, 0, 0, 4.55, 0.14, 1.12, trim)}
-          {box(0, -0.08, 0.53, 4.55, 0.21, 0.08, '#bb965d')}
-        </group>
-      ))}
+      {!books &&
+        row(2, (i) => (
+          <group position={[(i ? 1 : -1) * 3.42, 2.85, 4.16]} rotation-x={0.29}>
+            {box(0, 0, 0, 4.55, 0.14, 1.12, trim)}
+            {box(0, -0.08, 0.53, 4.55, 0.21, 0.08, '#bb965d')}
+          </group>
+        ))}
     </>
   )
 }
