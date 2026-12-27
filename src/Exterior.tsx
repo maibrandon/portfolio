@@ -1,3 +1,4 @@
+import { pubDoor } from './districtPlan'
 import { StaticParts } from './StaticParts'
 import { PubVisit } from './Neighbours'
 import { Vector3, type Group } from 'three'
@@ -9,8 +10,7 @@ import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
 const green = '#193e32',
   iron = '#18241f',
   gold = '#a17c42',
-  stone = '#65564a',
-  oak = '#40251b'
+  stone = '#65564a'
 
 function Window({
   x,
@@ -84,43 +84,6 @@ function Railing() {
           {box(0, 0.12, 0, 0.21, 0.24, 0.21, iron)}
           {box(0, 1.34, 0, 0.18, 0.07, 0.18, gold)}
           {ball(0, 1.45, 0, 0.085, 0.085, 0.085, iron)}
-        </group>
-      ))}
-    </group>
-  )
-}
-function Stoop() {
-  return (
-    <group position={[4.34, 0, 3]}>
-      {box(0, 4.7, 0.07, 2.07, 3.1, 0.18, oak)}
-      <group position-z={0.18}>
-        <Window x={0} y={5.12} w={1.45} h={1.65} />
-      </group>
-      {row(12, (i) => (
-        <group position={[0, i * 0.265, 3.55 - i * 0.296]}>
-          {box(
-            0,
-            0.125 - i * 0.1325,
-            0,
-            2.26,
-            0.25 + i * 0.265,
-            0.33,
-            '#413938',
-          )}
-          {box(0, 0.253, 0.02, 2.31, 0.043, 0.36, stone)}
-        </group>
-      ))}
-      {row(2, (i) => (
-        <group position-x={i ? 1.25 : -1.25}>
-          <group position={[0, 1.7, 1.94]} rotation-x={0.73}>
-            {box(0, 0, 0, 0.32, 1, 4.84, '#493e34')}
-            {box(0, 0.51, 0, 0.38, 0.12, 4.96, stone, 0.04)}
-          </group>
-          {box(0, 0.65, 3.65, 0.46, 1.3, 0.46, '#443b35')}
-          {row(3, (j) =>
-            box(0, [0.17, 1, 1.29][j], 3.65, 0.55, 0.12, 0.55, stone, 0.02),
-          )}
-          {ball(0, 1.5, 3.65, 0.19, 0.19, 0.19, stone)}
         </group>
       ))}
     </group>
@@ -207,7 +170,7 @@ function Storefront({ enter, aura }: ExteriorProps) {
         <meshBasicMaterial transparent map={neon} />
       </mesh>
       <Railing />
-      <group position={[1.41, 0, 3.15]}>
+      <group position={pubDoor}>
         <mesh
           position={[0, 1.39, 0.25]}
           onClick={(e) => {
@@ -365,32 +328,33 @@ export function Exterior({ enter, aura }: ExteriorProps) {
             {box(0, 0.27, 0.04, 6, 0.48, 0.16, stone)}
           </group>
         ))}
-        {row(4, (i) => (
+        {row(5, (i) => (
           <group position-z={3}>
-            <Window x={-4.38 + i * 2.21} y={5.46} w={1.28} h={1.9} />
+            <Window x={(i - 2) * 2.21} y={5.46} w={1.28} h={1.9} />
           </group>
         ))}
         {box(0, 7.15, 0, 12.36, 0.28, 6.38, '#403832', 0.045)}
         {box(0, 7.31, 0, 12.58, 0.12, 6.63, iron)}
         {box(-3.4, 7.76, -1.1, 0.82, 1.15, 0.9, '#623c32')}
         {box(-3.4, 8.36, -1.1, 1, 0.13, 1.08, stone)}
-        <group position={[-4.45, 0, 4]}>
-          {box(0, 1.94, -0.51, 3.08, 3.88, 1.02, green)}
-          <Window x={0} y={1.64} w={2.43} h={2.11} />
-          {box(0, 3.62, 0, 3.23, 0.24, 0.56, iron)}
-          {row(8, (i) =>
-            box(
-              (i - 3.5) * 0.34,
-              3.19,
-              0.1,
-              0.28,
-              0.42,
-              0.06,
-              ['#943a28', '#c48446', '#3a6253', '#764139'][i % 4],
-            ),
-          )}
-        </group>
-        <Stoop />
+        {row(2, (side) => (
+          <group position={[side ? 4.45 : -4.45, 0, 4]}>
+            {box(0, 1.94, -0.51, 3.08, 3.88, 1.02, green)}
+            <Window x={0} y={1.64} w={2.43} h={2.11} />
+            {box(0, 3.62, 0, 3.23, 0.24, 0.56, iron)}
+            {row(8, (i) =>
+              box(
+                (i - 3.5) * 0.34,
+                3.19,
+                0.1,
+                0.28,
+                0.42,
+                0.06,
+                ['#943a28', '#c48446', '#3a6253', '#764139'][i % 4],
+              ),
+            )}
+          </group>
+        ))}
       </StaticParts>
       <Storefront enter={enter} aura={aura} />
       <pointLight

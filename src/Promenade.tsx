@@ -202,7 +202,7 @@ function garland(
 }
 garland(-5.94, -2.99, 3.89, 4.31, 1)
 garland(-2.94, 2.94, 4.24, 3.66, 2)
-garland(3.09, 5.95, 4.24, 3.45, 1)
+garland(2.99, 5.94, 3.89, 4.31, 1)
 garland(-18.86, -7.14, 2.92, 3.97, 4)
 garland(7.18, 18.82, 3.92, 4.05, 4)
 const wires = new T.BufferGeometry()

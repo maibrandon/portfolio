@@ -62,11 +62,13 @@ export const promenade = {
   ],
 } as const
 
+export const pubDoor = [1.41, 0, 3.15] as const
+
 // Sidewalk groups face slightly toward one another. Keep the pub door clear.
 export const neighbours = [
   {
-    x: -5.68,
-    z: 5.57,
+    x: -1.65,
+    z: 5.58,
     turn: 0.73,
     size: 0.99,
     coat: '#306560',
@@ -75,8 +77,8 @@ export const neighbours = [
     pose: 'cup',
   },
   {
-    x: -4.54,
-    z: 5.77,
+    x: -0.42,
+    z: 5.85,
     turn: -0.55,
     size: 0.89,
     coat: '#bd393d',
@@ -134,7 +136,7 @@ export const pubGuests = [
     skin: '#b87952',
     size: 0.93,
     offset: 0,
-    stop: -3.4,
+    stop: 3.4,
   },
   {
     coat: '#80975a',
@@ -142,7 +144,7 @@ export const pubGuests = [
     skin: '#f5c298',
     size: 0.85,
     offset: 1.3,
-    stop: -2.1,
+    stop: 2.1,
   },
 ] as const
 
