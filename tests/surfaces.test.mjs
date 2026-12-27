@@ -54,3 +54,13 @@ test('traffic clearance follows live positions and predicts approaching cars', (
   car.userData.tram = true
   assert.ok(map.height(-7, 15) > 3)
 })
+
+test('thin utility lines, poles and excluded props are not landing surfaces',()=>{
+ const world=new Group()
+ for(const dims of [[.05,.05,36],[.12,6,.12],[20,.03,.05]])world.add(new Mesh(new BoxGeometry(...dims)))
+ const fixtures=new Group()
+ fixtures.userData.noLanding=true
+ fixtures.add(new Mesh(new BoxGeometry(1,1,1)))
+ world.add(fixtures)
+ assert.equal(new StreetSurfaces(world).height(0,0),0)
+})

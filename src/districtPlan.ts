@@ -185,3 +185,24 @@ export const walkers = [
     skin: '#ecb184',
   },
 ] as const
+
+// Seats face along the Z axis toward the adjacent path.
+export const gardenBenchXs = [-14, 3, 14]
+export const parkBenchXs = [-10, -4, 6, 17]
+export const seats = [
+  ...promenade.benches.map(([x, side]) => ({
+    x,
+    z: promenade.z + side * 1.92,
+    y: 0.675,
+    facing: -side,
+    width: 2.56,
+  })),
+  ...gardenBenchXs.map((x) => ({
+    x,
+    z: -12.15,
+    y: 0.6,
+    facing: 1,
+    width: 2.34,
+  })),
+  ...parkBenchXs.map((x) => ({ x, z: 22.93, y: 0.595, facing: -1, width: 3 })),
+]

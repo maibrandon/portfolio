@@ -10,6 +10,8 @@ import { Raycaster, Vector2, Vector3, type Group } from 'three'
 import { gsap } from 'gsap'
 import { streetSurfaces, type StreetSurfaces } from './surfaces'
 import { traversal } from './traversal'
+import { pickSeat, type Seat } from './bench'
+import { seats } from './districtPlan'
 import { carryPose } from './carry'
 import { returnRoute, type Zone } from './returnRoute'
 
@@ -58,6 +60,8 @@ export function usePickup(
     const home = model.getWorldPosition(new Vector3())
     const anchor = home.clone()
     const parent = model.parent!
+    const forward = parent.getWorldDirection(new Vector3())
+    const parentYaw = Math.atan2(forward.x, forward.z)
     let yaw = model.rotation.y
     const left = model.getObjectByName('leftLeg')!,
       right = model.getObjectByName('rightLeg')!
@@ -74,6 +78,8 @@ export function usePickup(
     const ray = new Raycaster()
     const cursor = new Vector2()
     const bounds = (e.nativeEvent.target as HTMLElement).getBoundingClientRect()
+    const dog = model.getObjectByName('dog')
+    let seat: Seat | undefined
     let surfaces: StreetSurfaces
     function place() {
       point.copy(ground)
@@ -84,7 +90,8 @@ export function usePickup(
         if (hit.y > 2 || surface > 0 || surfaces.height(ground.x, ground.z) > 0)
           point.copy(hit)
       }
-      const floor = surfaces.height(point.x, point.z)
+      seat = pickSeat(seats, ray.ray, point.y, point)
+      const floor = seat?.y ?? surfaces.height(point.x, point.z)
       point.y = Math.max(point.y, floor + 0.01)
       marker.current.position.y =
         (Math.max(floor, home.y) + 0.02 - point.y) / own.current.scale.y
@@ -111,6 +118,7 @@ export function usePickup(
       cleanup.current = null
       if (!held && !returning) return
       stopLift()
+      if (dog) dog.position.y = 0
       pose(0, 0)
       body.current?.rotation.set(0, 0, 0)
       model.position.copy(origin)
@@ -144,6 +152,7 @@ export function usePickup(
             if (model.name) scene?.setAttribute('data-away-' + model.name, '')
             pause?.(true)
           }
+          if (dog) dog.position.y = 0
           surfaces = streetSurfaces(world)
           marker.current.visible = true
           held = true
@@ -173,9 +182,15 @@ export function usePickup(
           returning.resume()
           return
         }
-        if (!held || cancel || reduced) return restore()
+        if (!held || cancel || (reduced && !seat)) return restore()
         stopLift()
         const drop = model.getWorldPosition(new Vector3())
+        const bench = seat
+        const sitting = drop.clone()
+        if (bench) {
+          drop.z += bench.facing * 0.97
+          drop.y = home.y
+        }
         const { points, speed, far } = returnRoute(zone, home, drop)
         const timeline = gsap.timeline({ onComplete: restore })
         returning = timeline
@@ -203,7 +218,7 @@ export function usePickup(
           invalidate()
         }
         // Even a flick released before the first animation frame gets a short hop.
-        if (lift.amount < 0.5) {
+        if (!bench && lift.amount < 0.5) {
           timeline.to(lift, {
             amount: 0.5,
             duration: 0.08,
@@ -211,12 +226,54 @@ export function usePickup(
             onUpdate: settle,
           })
         }
-        timeline.to(lift, {
-          amount: 0,
-          duration: 0.24,
-          ease: 'bounce.out',
-          onUpdate: settle,
-        })
+        if (bench) {
+          const amount = { sit: 0 }
+          const scale = own.current.scale.y
+          const sit = (lowering = false) => {
+            const f = amount.sit
+            pose(0, 0)
+            const y = bench.y - 0.4 * scale
+            point.copy(drop).lerp(sitting, lowering ? 1 : f)
+            point.y = drop.y + (y - drop.y) * f
+            if (dog) dog.position.y = (home.y - point.y) / scale
+            model.position.copy(parent.worldToLocal(point))
+            left.rotation.x = right.rotation.x = -1.34 * f
+            rig.rotation.x = -0.08 * f
+            invalidate()
+          }
+          model.rotation.y = (bench.facing > 0 ? 0 : Math.PI) - parentYaw
+          if (reduced) {
+            amount.sit = 1
+            sit()
+          } else {
+            const height = rig.position.y
+            timeline.to(amount, {
+              sit: 1,
+              duration: 0.36,
+              ease: 'power2.out',
+              onUpdate: () => {
+                sit(true)
+                const remaining = 1 - amount.sit
+                rig.position.y = remaining * (height + 0.62)
+              },
+            })
+          }
+          timeline.to({}, { duration: 2.4 })
+          if (reduced) return
+          timeline.to(amount, {
+            sit: 0,
+            duration: 0.34,
+            ease: 'sine.inOut',
+            onUpdate: sit,
+          })
+        } else {
+          timeline.to(lift, {
+            amount: 0,
+            duration: 0.24,
+            ease: 'bounce.out',
+            onUpdate: settle,
+          })
+        }
         const progress = { time: 0 }
         timeline.to(progress, {
           time: path.duration,
@@ -227,7 +284,7 @@ export function usePickup(
             const air = Math.max(0, frame.y - frame.floor)
             const tuck = Math.min(1, air / 0.55)
             const swing = Math.sin(frame.distance * (far ? 3 : 6)) * (1 - tuck)
-            model.rotation.y = frame.yaw
+            model.rotation.y = frame.yaw - parentYaw
             left.rotation.x = swing * (far ? 0.72 : 0.44) - tuck * 0.95
             right.rotation.x = -swing * (far ? 0.72 : 0.44) + tuck * 0.54
             // Keep the motion root on the surface during the vault.

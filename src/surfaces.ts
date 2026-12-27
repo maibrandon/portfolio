@@ -34,7 +34,12 @@ export class StreetSurfaces {
       box = new Box3(),
       size = new Vector3()
     function visit(this: StreetSurfaces, node: Object3D) {
-      if (!node.visible || node.name === 'traffic' || node.userData.resident)
+      if (
+        !node.visible ||
+        node.name === 'traffic' ||
+        node.userData.resident ||
+        node.userData.noLanding
+      )
         return
       if (
         node instanceof Mesh &&
@@ -52,13 +57,7 @@ export class StreetSurfaces {
           box.copy(geometry.boundingBox).applyMatrix4(matrix)
           box.getSize(size)
           // Exclude paving, light strands, overhead wires and small trim.
-          if (
-            box.max.y < 0.25 ||
-            size.x < 0.08 ||
-            size.z < 0.08 ||
-            Math.max(size.x, size.y, size.z) < 0.48
-          )
-            continue
+          if (box.max.y < 0.25 || size.x < 0.6 || size.z < 0.6) continue
           this.stamp(
             box,
             geometry.type === 'SphereGeometry' ||
@@ -110,7 +109,7 @@ export class StreetSurfaces {
       const { tram, velocity = 0 } = vehicle.userData
       if (Math.abs(z - vehicle.position.z) > (tram ? 1.6 : 1.35)) continue
       const dx = Math.abs(x - vehicle.position.x - velocity * seconds)
-      if (tram && dx < 8.2) y = Math.max(y, dx < 1 ? 5.28 : 3.48)
+      if (tram && dx < 8.2) y = Math.max(y, 3.48)
       if (!tram && dx < 2.65) y = Math.max(y, dx < 1.95 ? 1.75 : 1.1)
     }
     return y
