@@ -50,12 +50,20 @@ export const contact = {
   section: 'Contact',
   body: 'Contact details will be added before launch.',
 }
+// The opening composition sits between the entrance and the full overview.
+export const openingProgress = 0.56
 export const views = {
+  Opening: {
+    eye: [5.6, 12.42, 22.68],
+    target: [0, 2.94, 2.44],
+    width: 15.3,
+    height: 13.72,
+  },
   Home: {
-    eye: [0, 10.93, 22.25],
-    target: [0, 2.46, 3.23],
-    width: 10.26,
-    height: 9.94,
+    eye: [0, 6.58, 23.5],
+    target: [0, 2.06, 3.5],
+    width: 9.15,
+    height: 8.52,
   },
   Overview: {
     eye: [10, 13, 21],
