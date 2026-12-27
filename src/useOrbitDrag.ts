@@ -51,8 +51,8 @@ export function useOrbitDrag(
         e.targetTouches[1],
         e.currentTarget.clientWidth,
       )
-      if (step?.type === 'zoom') zoom(step.delta, pinchSpan, step.fresh, true)
-      else if (outside && step?.type === 'turn' && step.delta) turn(step.delta)
+      if (step?.zoom) zoom(step.zoom, pinchSpan, step.fresh, true)
+      if (outside && step?.turn) turn(step.turn)
     },
     onTouchEndCapture: finishTouch,
     onTouchCancelCapture: finishTouch,

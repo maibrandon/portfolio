@@ -92,12 +92,12 @@ test('bringing fingers together pulls back, spreading approaches and release sto
   assert.equal(gesture.move(left(0), right(103), 390), undefined)
   const close = gesture.move(left(15), right(85), 390)
   const far = gesture.move(left(0), right(100), 390)
-  assert.equal(close.type, 'zoom')
-  assert.ok(close.delta < 0)
-  assert.ok(far.delta > 0)
+  assert.equal(close.turn, 0)
+  assert.ok(close.zoom < 0)
+  assert.ok(far.zoom > 0)
   assert.equal(close.fresh, true)
   assert.equal(far.fresh, false)
-  assert.ok(Math.abs(close.delta + far.delta) < 1e-8)
+  assert.ok(Math.abs(close.zoom + far.zoom) < 1e-8)
   gesture.end()
   assert.equal(gesture.move(left(0), right(150), 390), undefined)
 })
@@ -108,24 +108,24 @@ test('left finger up and right down turns despite widening separation and revers
   const first = gesture.move(right(100, 15), left(0, -15), 390)
   const more = gesture.move(left(0, -170), right(100, 170), 390)
   const back = gesture.move(left(0), right(100), 390)
-  assert.deepEqual([first.type, more.type, back.type], ['turn', 'turn', 'turn'])
-  assert.ok(first.delta > 0 && more.delta > 0 && back.delta < 0)
-  assert.ok(Math.abs(first.delta + more.delta + back.delta) < 1e-8)
+  assert.deepEqual([first.zoom, more.zoom, back.zoom], [0, 0, 0])
+  assert.ok(first.turn > 0 && more.turn > 0 && back.turn < 0)
+  assert.ok(Math.abs(first.turn + more.turn + back.turn) < 1e-8)
 })
 
 test('twist stays continuous across the angle boundary', () => {
   const gesture = createTwoFingerGesture()
   gesture.start(left(100), right(0, 10))
   const step = gesture.move(left(100), right(0, -10), 390)
-  assert.equal(step.type, 'turn')
-  assert.ok(step.delta > 0 && step.delta < 0.21)
+  assert.equal(step.zoom, 0)
+  assert.ok(step.turn > 0 && step.turn < 0.21)
 })
 
 test('parallel finger drags turn and never zoom', () => {
   const gesture = createTwoFingerGesture()
   gesture.start(left(0), right(100))
-  assert.equal(gesture.move(left(20), right(120), 390).type, 'turn')
-  assert.equal(gesture.move(left(30), right(135), 390).type, 'turn')
+  assert.equal(gesture.move(left(20), right(120), 390).zoom, 0)
+  assert.equal(gesture.move(left(30), right(135), 390).zoom, 0)
 })
 test('pinch can reverse at the door without accidentally entering', () => {
   const input = createOrbitInput()
@@ -139,4 +139,37 @@ test('a deliberate pinch exits the booth once and consumes the remaining motion'
   assert.equal(input.move(-30, 200, false, true, true), 0)
   assert.equal(input.move(-40, 200, false, false, true), 'exit')
   assert.equal(input.move(-30, 200, true, false, true), 0)
+})
+
+test('twist, combined motion and pinch reversal share one touch sequence', () => {
+  const gesture = createTwoFingerGesture()
+  gesture.start(left(0), right(100))
+  const sample = (radius, angle) =>
+    gesture.move(
+      left(0),
+      right(radius * Math.cos(angle), radius * Math.sin(angle)),
+      390,
+    )
+  assert.equal(sample(100, 0.3).zoom, 0)
+  const combined = sample(150, 0.6)
+  assert.ok(combined.fresh && combined.zoom > 0 && combined.turn > 0)
+  const reverse = sample(80, 0.4)
+  assert.ok(!reverse.fresh && reverse.zoom < 0 && reverse.turn < 0)
+  assert.ok(sample(80, 0.8).turn > 0)
+})
+
+test('pinching preserves manual heading and allows rotation at both limits', () => {
+  const input = createOrbitInput(0.7)
+  input.reset(0.5)
+  input.turn(1)
+  for (const limit of [0, 1]) {
+    const delta = limit ? -300 : 300
+    assert.equal(input.move(delta, 200, true, limit === 0, true), limit)
+    const heading = () => input.yaw + limit * 0.7
+    assert.ok(Math.abs(heading() - (1.35 + limit * 0.3)) < 1e-8)
+    const before = heading()
+    input.turn(0.3)
+    assert.equal(input.move(delta, 200, true, false, true), limit)
+    assert.ok(Math.abs(heading() - before - 0.3) < 1e-8)
+  }
 })
