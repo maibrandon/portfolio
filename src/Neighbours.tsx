@@ -1,11 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import type { Group } from 'three'
 import { ball, box, cyl, row } from './parts'
-import { neighbours } from './districtPlan'
+import { neighbours, pubGuests } from './districtPlan'
 
-function WinterCoat({ person }: { person: (typeof neighbours)[number] }) {
+import { doorAngle, visitDuration, visitPose } from './visit'
+
+type Outfit = {
+  size: number
+  coat: string
+  scarf: string
+  skin: string
+  pose: 'wave' | 'gift' | 'cup'
+  x: number
+  z: number
+  turn: number
+}
+
+function WinterCoat({ person }: { person: Outfit }) {
   const { x, z, turn, size, coat, scarf, skin, pose } = person
   const hand = useRef<Group>(null)
   const invalidate = useThree((state) => state.invalidate)
@@ -30,9 +43,12 @@ function WinterCoat({ person }: { person: (typeof neighbours)[number] }) {
     <group position={[x, 0.06, z]} rotation-y={turn} scale={size}>
       {ball(0, 0.018, 0, 0.45, 0.015, 0.3, '#44342a')}
       {row(2, (i) => (
-        <group position-x={i ? 0.145 : -0.145}>
-          {cyl(0, 0.31, 0, 0.095, 0.47, '#293041')}
-          {ball(0, 0.088, 0.043, 0.124, 0.092, 0.183, '#312322')}
+        <group
+          name={i ? 'rightLeg' : 'leftLeg'}
+          position={[i ? 0.145 : -0.145, 0.53, 0]}
+        >
+          {cyl(0, -0.22, 0, 0.095, 0.47, '#293041')}
+          {ball(0, -0.442, 0.043, 0.124, 0.092, 0.183, '#312322')}
         </group>
       ))}
       {ball(0, 0.8, 0, 0.334, 0.485, 0.275, coat)}
@@ -94,6 +110,69 @@ export function Neighbours() {
       {neighbours.map((person) => (
         <WinterCoat key={person.x} person={person} />
       ))}
+    </>
+  )
+}
+
+// One timeline moves both guests and the hinged door. During the quiet
+// interval it schedules no frames, and reduced motion leaves the door shut.
+export function PubVisit({ children }: { children: ReactNode }) {
+  const hinge = useRef<Group>(null)
+  const guests = useRef<Group>(null)
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    const door = hinge.current!
+    const models = guests.current!.children.map((model) => ({
+      model,
+      left: model.getObjectByName('leftLeg')!,
+      right: model.getObjectByName('rightLeg')!,
+    }))
+    function render(seconds: number) {
+      door.rotation.y = doorAngle(seconds)
+      models.forEach(({ model, left, right }, i) => {
+        const pose = visitPose(seconds, pubGuests[i])
+        model.visible = pose.visible
+        model.position.set(
+          pose.x,
+          pose.y - 0.06 + 0.04 * Math.abs(pose.swing),
+          pose.z,
+        )
+        model.rotation.y = pose.yaw
+        right.rotation.x = pose.swing * 0.46
+        left.rotation.x = -right.rotation.x
+      })
+      invalidate()
+    }
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const time = { seconds: 0 }
+      gsap.to(time, {
+        seconds: visitDuration,
+        ease: 'none',
+        duration: visitDuration,
+        delay: 1.2,
+        repeat: -1,
+        repeatDelay: 12,
+        onUpdate: () => render(time.seconds),
+      })
+      return () => render(0)
+    })
+    return () => media.revert()
+  }, [invalidate])
+  return (
+    <>
+      <group ref={hinge} position-x={0.69}>
+        <group position-x={-0.69}>{children}</group>
+      </group>
+      <group ref={guests}>
+        {pubGuests.map((guest) => (
+          <group key={guest.coat} visible={false}>
+            <WinterCoat
+              person={{ ...guest, x: 0, z: 0, turn: 0, pose: 'cup' }}
+            />
+          </group>
+        ))}
+      </group>
     </>
   )
 }

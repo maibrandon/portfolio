@@ -299,9 +299,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         </Canvas>
         {home && !entering && (
           <div ref={bubble} className="invitation" aria-hidden="true">
-            Shall we head into
-            <br />
-            Brandon’s Pub?
+            Shall we head into Brandon’s Pub?
           </div>
         )}
         {home && <DoorGlints aura={aura} />}

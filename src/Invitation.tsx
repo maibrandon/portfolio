@@ -29,9 +29,11 @@ export function InvitationAnchor({
       y < size.height - 16
     el.style.opacity = visible ? '1' : '0'
     if (!visible) return
-    const tail = Math.min(144, Math.max(26, x - 8))
+    const compact = camera.zoom < 40
+    el.classList.toggle('compact', compact)
+    const tail = Math.min(compact ? 84 : 144, Math.max(22, x - 6))
     el.style.setProperty('--tail', tail + 'px')
-    el.style.transform = `translate(${x - tail}px, ${y - 16}px) translateY(-100%)`
+    el.style.transform = `translate(${x - tail}px, ${y - 21}px) translateY(-100%)`
   })
   return null
 }

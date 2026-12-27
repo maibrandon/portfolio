@@ -125,3 +125,23 @@ export const neighbours = [
     pose: 'gift',
   },
 ] as const
+
+// Paths are relative to the centre of the pub entrance, facing the sidewalk.
+export const pubGuests = [
+  {
+    coat: '#41638c',
+    scarf: '#ffcd77',
+    skin: '#b87952',
+    size: 0.93,
+    offset: 0,
+    stop: -3.4,
+  },
+  {
+    coat: '#80975a',
+    scarf: '#f8dbbf',
+    skin: '#f5c298',
+    size: 0.85,
+    offset: 1.3,
+    stop: -2.1,
+  },
+] as const

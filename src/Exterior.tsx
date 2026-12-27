@@ -1,3 +1,4 @@
+import { PubVisit } from './Neighbours'
 import { Vector3, type Group } from 'three'
 import { useRef, useState, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -207,24 +208,24 @@ function Storefront({ enter, aura }: ExteriorProps) {
         <meshBasicMaterial transparent map={neon} />
       </mesh>
       <Railing />
-      <group
-        position={[1.41, 0, 3.15]}
-        onClick={(e) => {
-          if (e.ray.direction.z >= -0.15) return
-          e.stopPropagation()
-          enter()
-        }}
-        onPointerOver={(e) => {
-          if (e.ray.direction.z >= -0.15) return
-          setHot(true)
-          document.body.style.cursor = 'pointer'
-        }}
-        onPointerOut={() => {
-          setHot(false)
-          document.body.style.cursor = ''
-        }}
-      >
-        <mesh position={[0, 1.39, 0.25]}>
+      <group position={[1.41, 0, 3.15]}>
+        <mesh
+          position={[0, 1.39, 0.25]}
+          onClick={(e) => {
+            if (e.ray.direction.z >= -0.15) return
+            e.stopPropagation()
+            enter()
+          }}
+          onPointerOver={(e) => {
+            if (e.ray.direction.z >= -0.15) return
+            setHot(true)
+            document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={() => {
+            setHot(false)
+            document.body.style.cursor = ''
+          }}
+        >
           <planeGeometry args={[1.86, 2.7]} />
           <meshBasicMaterial
             map={doorLight}
@@ -236,15 +237,27 @@ function Storefront({ enter, aura }: ExteriorProps) {
         {glow(-0.48, 0.8, 0.46, hot ? 1.32 : 0.82)}
         <group position={[0, 1.39, 0.32]} ref={anchor} />
         {box(0, 1.25, 0, 1.63, 2.52, 0.2, iron)}
-        {box(0, 1.26, 0.12, 1.37, 2.36, 0.1, green)}
-        <group position-z={0.17}>
-          <Window x={0} y={1.68} w={1.04} h={1.09} />
-        </group>
-        {row(2, (i) =>
-          box((i - 0.5) * 0.55, 0.58, 0.18, 0.45, 0.61, 0.075, '#245240', 0.03),
-        )}
-        {box(-0.48, 0.75, 0.26, 0.095, 0.3, 0.12, gold, 0.025)}
-        {ball(-0.48, 0.8, 0.36, 0.071, 0.071, 0.071, '#e8bd70')}
+        {box(0, 1.26, 0.105, 1.36, 2.35, 0.008, '!#ffcb7a')}
+        <PubVisit>
+          {box(0, 1.26, 0.12, 1.37, 2.36, 0.1, green)}
+          <group position-z={0.17}>
+            <Window x={0} y={1.68} w={1.04} h={1.09} />
+          </group>
+          {row(2, (i) =>
+            box(
+              (i - 0.5) * 0.55,
+              0.58,
+              0.18,
+              0.45,
+              0.61,
+              0.075,
+              '#245240',
+              0.03,
+            ),
+          )}
+          {box(-0.48, 0.75, 0.26, 0.095, 0.3, 0.12, gold, 0.025)}
+          {ball(-0.48, 0.8, 0.36, 0.071, 0.071, 0.071, '#e8bd70')}
+        </PubVisit>
         {box(0, 0.11, 0.57, 1.9, 0.18, 1.07, stone, 0.03)}
         <pointLight
           position={[0, 1.12, 1.2]}
