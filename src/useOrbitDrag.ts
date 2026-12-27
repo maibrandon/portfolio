@@ -23,6 +23,7 @@ export function useOrbitDrag(
   return {
     onPointerDownCapture(e: PointerEvent<HTMLDivElement>) {
       if (!e.isPrimary) {
+        suppressClick.current = true
         active.current = null
         delete e.currentTarget.dataset.dragging
         return

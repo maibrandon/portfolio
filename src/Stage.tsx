@@ -187,6 +187,23 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   }
   const aura = useRef<HTMLDivElement>(null)
   const el = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // WebKit can elastically shrink the page before reporting a zoom change.
+    // Limit cancellation to the canvas container so HTML panels remain zoomable.
+    const scene = el.current!
+    const cancel = (event: Event) => event.preventDefault()
+    const multiTouch = (event: TouchEvent) => {
+      if (event.touches.length > 1) event.preventDefault()
+    }
+    scene.addEventListener('gesturestart', cancel, { passive: false })
+    scene.addEventListener('gesturechange', cancel, { passive: false })
+    scene.addEventListener('touchmove', multiTouch, { passive: false })
+    return () => {
+      scene.removeEventListener('gesturestart', cancel)
+      scene.removeEventListener('gesturechange', cancel)
+      scene.removeEventListener('touchmove', multiTouch)
+    }
+  }, [])
   const enter = useCallback(() => {
     if (reduced()) return go('Booth')
     if (entering) return

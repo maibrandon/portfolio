@@ -39,6 +39,7 @@ header {
   z-index: 5;
 }
 .scene {
+  touch-action: none;
   position: absolute;
   inset: 0;
 }
@@ -180,9 +181,6 @@ nav {
       #06080596
     ),
     linear-gradient(transparent 68%, #07090565);
-}
-.scene {
-  touch-action: pinch-zoom;
 }
 
 .camera-keys {
