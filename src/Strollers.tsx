@@ -140,6 +140,7 @@ function Walker({ index }: { index: number }) {
   return (
     <group
       ref={root}
+      userData={{ resident: true }}
       position={[
         0,
         dog ? 0.12 : 0.075,

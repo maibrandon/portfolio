@@ -63,7 +63,13 @@ export function WinterCoat({
     return () => context.revert()
   }, [invalidate])
   return (
-    <group ref={root} position={[x, 0.06, z]} rotation-y={turn} scale={size}>
+    <group
+      ref={root}
+      userData={{ resident: true }}
+      position={[x, 0.06, z]}
+      rotation-y={turn}
+      scale={size}
+    >
       {ball(0, 0.018, 0, 0.45, 0.015, 0.3, '#44342a')}
       <group ref={body}>
         <mesh position-y={1.08} onPointerDown={down} onClick={greet}>

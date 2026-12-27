@@ -116,6 +116,7 @@ function Friend({ name }: { name: keyof typeof friends }) {
   return (
     <group
       ref={root}
+      userData={{ resident: true }}
       name={name}
       position={[x, 0.06, z]}
       rotation-y={turn}

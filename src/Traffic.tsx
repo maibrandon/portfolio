@@ -204,6 +204,9 @@ export function Traffic() {
       model.position.x = reduced
         ? [19, -12, -16, 17][i]
         : vehicleX(service, time)
+      model.userData.velocity = reduced
+        ? 0
+        : service.speed * (service.lane === 'west' ? -1 : 1)
       const sphere = bounds.current
       sphere.center.copy(model.position)
       sphere.radius = service.kind === 'tram' ? 12 : 6
@@ -212,10 +215,11 @@ export function Traffic() {
     })
   })
   return (
-    <group ref={fleet}>
+    <group ref={fleet} name="traffic">
       {services.map((s, i) => (
         <group
           key={i}
+          userData={{ tram: s.kind === 'tram' }}
           position={[0, -0.018, tracks[s.lane]]}
           rotation-y={s.lane === 'west' ? Math.PI : 0}
         >
