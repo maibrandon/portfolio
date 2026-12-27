@@ -1,4 +1,4 @@
-import { MollyTea } from './MollyTea'
+import { MaiTea } from './MaiTea'
 import { Suspense, useLayoutEffect, useRef } from 'react'
 import * as T from 'three'
 import { lots, streetLamp } from './block'
@@ -307,7 +307,7 @@ export function Street() {
               </group>
             </Suspense>
           ) : lot.building === 'tea' ? (
-            <MollyTea />
+            <MaiTea />
           ) : (
             <Neighbor kind={lot.building} />
           )}

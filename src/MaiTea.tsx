@@ -9,17 +9,24 @@ const lettering = paint(1024, 192, (c) => {
   c.shadowColor = '#482c19'
   c.fillStyle = '#fff9e6'
   c.textAlign = 'center'
-  c.font = 'bold 98px Georgia, serif'
-  c.fillText('Molly Tea', 721, 129, 470)
-  c.font = 'bold 80px "Songti SC", "PingFang SC", serif'
-  c.fillText('茉莉奶白', 203, 125)
-  c.translate(428, 96)
-  for (let i = 0; i < 4; i++) {
-    c.rotate(Math.PI / 2)
+  c.font = 'bold 127px Georgia, serif'
+  c.fillText('Mai Tea', 528, 137)
+  // A pair of curved tea leaves and a blush bud.
+  c.translate(185, 89)
+  for (const side of [-1, 1]) {
+    c.save()
+    c.scale(side, 1)
     c.beginPath()
-    c.ellipse(0, 23, 10, 20, 0, 0, Math.PI * 2)
+    c.moveTo(5, 45)
+    c.bezierCurveTo(7, 3, 29, -13, 74, -18)
+    c.bezierCurveTo(63, 22, 45, 44, 5, 45)
     c.fill()
+    c.restore()
   }
+  c.fillStyle = '#ffd2d6'
+  c.beginPath()
+  c.ellipse(0, -28, 14, 28, 0, 0, Math.PI * 2)
+  c.fill()
 })
 const menu = paint(512, 128, (c) => {
   c.fillStyle = '#ffedcf'
@@ -52,7 +59,7 @@ function Planter() {
   )
 }
 
-export function MollyTea() {
+export function MaiTea() {
   return (
     <>
       {/* The deep display window looks into an open counter and tea shelves. */}
