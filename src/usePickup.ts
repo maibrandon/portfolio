@@ -10,6 +10,7 @@ import { Raycaster, Vector2, Vector3, type Group } from 'three'
 import { gsap } from 'gsap'
 import { streetSurfaces, type StreetSurfaces } from './surfaces'
 import { landingDust } from './jumpEffects'
+import { crossingDelay, groundRoute } from './groundRoute'
 import { traversal } from './traversal'
 import { pickSeat, type Seat } from './bench'
 import { seats } from './districtPlan'
@@ -214,8 +215,8 @@ export function usePickup(
           pitch = Math.max(0.2, camera.matrixWorld.elements[9])
           slot!.current = session
         }
-        const path = traversal(drop, points, speed, (x, z, t) =>
-          surfaces.height(x, z, t),
+        const route = groundRoute(drop, points, (x, z) =>
+          surfaces.staticHeight(x, z),
         )
         const rig = body.current
         rig.rotation.set(0, 0, 0)
@@ -284,6 +285,17 @@ export function usePickup(
             onUpdate: settle,
           })
         }
+        const settleTime = timeline.duration()
+        const height = (x: number, z: number, t: number) =>
+          surfaces.height(x, z, t)
+        const path = traversal(
+          drop,
+          route,
+          speed,
+          height,
+          (from, to, start, span) =>
+            crossingDelay(from, to, start + settleTime, span, height),
+        )
         const progress = { time: 0 }
         timeline.to(progress, {
           time: path.duration,
@@ -303,7 +315,9 @@ export function usePickup(
               )
             }
             const tuck = Math.min(1, air / 0.55)
-            const swing = Math.sin(frame.distance * (far ? 3 : 6)) * (1 - tuck)
+            const swing = frame.waiting
+              ? 0
+              : Math.sin(frame.distance * (far ? 3 : 6)) * (1 - tuck)
             model.rotation.y = frame.yaw - parentYaw
             left.rotation.x = swing * (far ? 0.72 : 0.44) - tuck * 0.95
             right.rotation.x = -swing * (far ? 0.72 : 0.44) + tuck * 0.54

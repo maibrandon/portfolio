@@ -100,11 +100,13 @@ export class StreetSurfaces {
       }
     }
   }
+  staticHeight(x: number, z: number) {
+    return Math.abs(x) < extent && Math.abs(z) < extent
+      ? this.heights[cell(z) * width + cell(x)]
+      : 0
+  }
   height(x: number, z: number, seconds = 0) {
-    let y =
-      Math.abs(x) < extent && Math.abs(z) < extent
-        ? this.heights[cell(z) * width + cell(x)]
-        : 0
+    let y = this.staticHeight(x, z)
     for (const vehicle of this.vehicles) {
       const { tram, velocity = 0 } = vehicle.userData
       if (Math.abs(z - vehicle.position.z) > (tram ? 1.6 : 1.35)) continue

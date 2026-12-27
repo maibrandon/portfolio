@@ -8,6 +8,7 @@ export function traversal(
   points: XZ[],
   speed: number,
   height: Height,
+  crossingDelay?: (from: XZ, to: XZ, start: number, span: number) => number,
 ) {
   const segments: {
     from: XZ
@@ -29,6 +30,20 @@ export function traversal(
     if (length < 0.001) continue
     const pace = distance === 0 && drop.y > 0.3 ? Math.min(speed, 3.6) : speed
     const span = length / pace
+    const wait = crossingDelay?.(from, to, duration, span) ?? 0
+    if (wait > 0) {
+      segments.push({
+        from,
+        dx: 0,
+        dz: 0,
+        start: duration,
+        span: wait,
+        distance,
+        length: 0,
+        yaw: Math.atan2(dx, dz),
+      })
+      duration += wait
+    }
     segments.push({
       from,
       dx,
@@ -47,7 +62,7 @@ export function traversal(
   const end = duration
   // Allow the descent to finish even on short horizontal routes.
   duration = Math.max(duration, Math.sqrt(Math.max(0, drop.y) / gravity))
-  const pos = { x: drop.x, z: drop.z, distance: 0, yaw: 0 }
+  const pos = { x: drop.x, z: drop.z, distance: 0, yaw: 0, waiting: false }
   function locate(t: number) {
     for (let i = segments.length - 1; i >= 0; i--) {
       const segment = segments[i]
@@ -60,13 +75,14 @@ export function traversal(
       pos.z = segment.from.z + fraction * segment.dz
       pos.distance = segment.distance + fraction * segment.length
       pos.yaw = segment.yaw
+      pos.waiting = !segment.length
       break
     }
   }
   const step = Math.min(0.032, 0.14 / speed)
   function sample(t: number) {
     locate(t)
-    const { x, z, distance, yaw } = pos
+    const { x, z, distance, yaw, waiting } = pos
     const floor = height(x, z, 0)
     let y = Math.max(floor, drop.y - gravity * t * t)
     // A parabolic arc clears each lip, with a little upward push at takeoff.
@@ -85,7 +101,7 @@ export function traversal(
         previous = h
       }
     }
-    return { x, z, y, floor, distance, yaw }
+    return { x, z, y, floor, distance, yaw, waiting }
   }
   // The destination may sit right below the ledge. Keep the last X/Z
   // position until the feet have actually reached the ground.
