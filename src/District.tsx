@@ -1,9 +1,9 @@
+import { Promenade } from './Promenade'
 import { Gardens } from './Gardens'
 import { Blocks, type Block } from './Blocks'
 import {
   sideRoads,
   roadWidth,
-  laneway,
   northRoad,
   park,
   buildings,
@@ -21,8 +21,7 @@ function streets(items: Block[]) {
       const edge = x + sign * half
       for (const [start, end] of [
         [-120, northRoad - half],
-        [northRoad + half, laneway - 2.1],
-        [laneway + 2.1, 7.8],
+        [northRoad + half, 7.8],
         [17.8, 120],
       ]) {
         items.push([edge, 0, (start + end) / 2, 0.24, 0.16, end - start, stone])
@@ -55,15 +54,12 @@ function streets(items: Block[]) {
         items.push([x, -0.041, z, 0.083, 0.014, 1.8, '#c39e61'])
     }
   }
-  items.push(
-    [0, -0.073, northRoad, 240, 0.032, roadWidth, road],
-    [0, -0.071, laneway, 2 * sideRoads[1], 0.028, 4.2, '#453f3e'],
-  )
+  items.push([0, -0.073, northRoad, 240, 0.032, roadWidth, road])
   for (let i = -30; i <= 30; i++)
     if (sideRoads.every((x) => Math.abs(x - i * 4) > 6))
       items.push([i * 4, -0.041, northRoad, 1.85, 0.015, 0.09, '#c39e61'])
   for (const sign of [-1, 1])
-    for (const z of [northRoad + sign * half, laneway + sign * 2.1])
+    for (const z of [northRoad + sign * half])
       items.push([0, 0, z, 2 * sideRoads[1] - roadWidth, 0.14, 0.2, stone])
   items.push([park.x, 0, park.z, park.width, 0.12, park.depth, '#354433'])
   for (const z of [21.5, 31]) items.push([0, 0.08, z, 42, 0.08, 1.8, stone])
@@ -281,7 +277,7 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
       solid.push([x + dx, 0.35, 22.95, 0.14, 0.68, 0.54, charcoal])
   }
   for (const x of [-19.5, -12, 8, 19.5]) {
-    for (const z of [-9.86, 19]) {
+    for (const z of [19]) {
       solid.push(
         [x, 1.87, z, 0.12, 3.75, 0.12, charcoal],
         [x, 4.2, z, 0.54, 0.12, 0.54, charcoal],
@@ -332,6 +328,7 @@ export function District() {
   return (
     <>
       <Gardens />
+      <Promenade />
       <Blocks items={city.solid} />
       {city.lit.length > 0 && <Blocks items={city.lit} lit />}
       {city.leaves.length > 0 && <Blocks items={city.leaves} shape="leaves" />}

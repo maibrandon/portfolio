@@ -110,7 +110,7 @@ export function paint(
   t.anisotropy = 4
   return t
 }
-const halo = paint(128, 128, (c) => {
+export const halo = paint(128, 128, (c) => {
   const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
   g.addColorStop(0, '#ffce69')
   g.addColorStop(0.25, '#ff8a234f')

@@ -19,7 +19,7 @@ export function Blocks({
 }: {
   items: Block[]
   lit?: boolean
-  shape?: 'box' | 'leaves' | 'gable'
+  shape?: 'box' | 'leaves' | 'gable' | 'fir'
 }) {
   const ref = useRef<T.InstancedMesh>(null!)
   useLayoutEffect(() => {
@@ -41,7 +41,9 @@ export function Blocks({
       args={[undefined, undefined, items.length]}
       receiveShadow
     >
-      {shape === 'leaves' ? (
+      {shape === 'fir' ? (
+        <coneGeometry args={[0.5, 1, 9]} />
+      ) : shape === 'leaves' ? (
         <dodecahedronGeometry args={[0.5, 0]} />
       ) : shape === 'gable' ? (
         <primitive object={gable} attach="geometry" />
