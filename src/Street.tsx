@@ -1,5 +1,6 @@
+import { Traffic } from './Traffic'
 import { Dundas } from './Dundas'
-import { tracks, railGauge } from './traffic'
+import { tracks, railGauge } from './transit'
 import { MaiTea } from './MaiTea'
 import { Suspense, useLayoutEffect, useRef } from 'react'
 import * as T from 'three'
@@ -308,6 +309,7 @@ export function Street() {
   return (
     <>
       <Road />
+      <Traffic />
       {lots.map((lot) => (
         <group key={lot.x + ',' + lot.z} position={[lot.x, 0, lot.z]}>
           {'url' in lot ? (

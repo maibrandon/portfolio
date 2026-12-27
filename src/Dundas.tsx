@@ -1,5 +1,5 @@
 import { box, cyl, paint, row } from './parts'
-import { sidewalks, spans, tracks, wireHeight } from './traffic'
+import { sidewalks, spans, tracks, wireHeight } from './transit'
 
 const steel = '#404447'
 function streetName(name: string) {
@@ -13,8 +13,7 @@ function streetName(name: string) {
     c.fillText(name, 21, 81, 451)
   })
 }
-const dundas = streetName('Dundas St W'),
-  yonge = streetName('Yonge St')
+const dundas = streetName('Dundas St W')
 const stop = paint(160, 224, (c) => {
   c.fillStyle = '#fff9e8'
   c.fillRect(0, 0, 160, 224)
@@ -30,20 +29,16 @@ const stop = paint(160, 224, (c) => {
   c.font = 'bold 25px Arial'
   c.fillText('DUNDAS', 80, 192)
 })
-function Signs() {
+function StreetSign() {
   return (
-    <group position={[-9, 0, sidewalks[0]]}>
+    <group position={[-9, 4.27, sidewalks[0]]}>
+      {box(1.59, 0, 0, 3.04, 0.65, 0.08, steel)}
       {row(2, (i) => (
-        <group position-y={4.27 - i * 0.67} rotation-y={(i * Math.PI) / 2}>
-          {box(0, 0, 0, 3.04, 0.65, 0.08, steel)}
-          {row(2, (j) => (
-            <group rotation-y={j * Math.PI}>
-              <mesh position-z={0.05}>
-                <planeGeometry args={[3, 0.64]} />
-                <meshBasicMaterial map={i ? yonge : dundas} />
-              </mesh>
-            </group>
-          ))}
+        <group position-x={1.59} rotation-y={i * Math.PI}>
+          <mesh position-z={0.05}>
+            <planeGeometry args={[3, 0.64]} />
+            <meshBasicMaterial map={dundas} />
+          </mesh>
         </group>
       ))}
     </group>
@@ -80,17 +75,25 @@ export function Dundas() {
       ))}
       {Object.values(tracks).map((z) => (
         <group key={z}>
-          {box(0, wireHeight, z, 247.68, 0.027, 0.027, '#343432')}
+          <mesh position={[0, wireHeight, z]}>
+            <boxGeometry args={[247.68, 0.022, 0.022]} />
+            <meshBasicMaterial
+              color="#252328"
+              transparent
+              opacity={0.6}
+              depthWrite={false}
+            />
+          </mesh>
         </group>
       ))}
-      <Signs />
+      <StreetSign />
       <group position={[6.2, 0, sidewalks[0]]}>
         {cyl(0, 1.7, 0, 0.049, 3.4, '#b2ae9e')}
         {cyl(0, 2.96, 0, 0.058, 1.22, '#ae2726')}
         {box(0, 2.93, 0, 0.69, 0.98, 0.09, '#a72924')}
         {row(2, (i) => (
-          <group rotation-y={i * Math.PI}>
-            <mesh position-z={0.05}>
+          <group position-y={2.93} rotation-y={i * Math.PI}>
+            <mesh position-z={0.065}>
               <planeGeometry args={[0.65, 0.92]} />
               <meshBasicMaterial map={stop} />
             </mesh>
