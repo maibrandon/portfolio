@@ -68,10 +68,11 @@ export function InvitationAnchor({ bubble }: Props) {
     last.width = size.width
     last.height = size.height
     last.element = el
-    const compact = camera.zoom < 48
+    const mobile = size.width <= 880 || matchMedia('(pointer: coarse)').matches
+    const compact = mobile || camera.zoom < 75
     const width = compact ? 200 : 226
-    let top = Infinity,
-      bottom = 0
+    // Stay above both heads while the speaker changes. The tail tracks the speaker.
+    let top = Infinity
     let visible =
       camera.matrixWorld.elements[10] > 0.81 &&
       camera.zoom > Math.min(size.width / 23, size.height / 19)
@@ -79,26 +80,19 @@ export function InvitationAnchor({ bubble }: Props) {
       point.set(host.x, 0.06 + 2.15 * host.size, host.z).project(camera)
       const x = ((1 + point.x) * size.width) / 2
       top = Math.min(top, ((1 - point.y) * size.height) / 2)
-      point.set(host.x, 0.06, host.z).project(camera)
-      bottom = Math.max(bottom, ((1 - point.y) * size.height) / 2)
       const left = Math.max(
         6,
-        Math.min(
-          x - width * (camera.zoom < 75 ? 0.5 : 0.72),
-          size.width - width - 6,
-        ),
+        Math.min(x - width * (compact ? 0.84 : 0.72), size.width - width - 6),
       )
       visible = visible && x > left + 12 && x < left + width - 12
       el.style.setProperty('--' + name + '-x', left + 'px')
       el.style.setProperty('--' + name + '-tail', x - left + 'px')
     }
-    const below = bottom + 105 < size.height && (compact || camera.zoom < 75)
     el.style.opacity =
-      visible && (below || top > 170) && top < size.height - 20 ? '1' : '0'
+      visible && top > 112 && top < size.height - 20 ? '1' : '0'
     el.classList.toggle('compact', compact)
-    el.classList.toggle('below', below)
     el.style.width = width + 'px'
-    el.style.setProperty('--y', (below ? bottom + 20 : top - 17) + 'px')
+    el.style.setProperty('--y', top - 17 + 'px')
   })
   return null
 }
