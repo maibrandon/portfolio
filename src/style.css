@@ -345,3 +345,7 @@ p {
     }
   }
 }
+
+.scene:is([data-away-barney], [data-away-ted]) .invitation {
+  visibility: hidden;
+}

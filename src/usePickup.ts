@@ -1,0 +1,154 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type RefObject,
+} from 'react'
+import { useThree, type ThreeEvent } from '@react-three/fiber'
+import { Vector3, type Group } from 'three'
+import { gsap } from 'gsap'
+import { returnRoute, type Zone } from './returnRoute'
+
+export type Pickup = {
+  move: (x: number, y: number) => void
+  end: (cancel: boolean) => void
+}
+export const PickupContext = createContext<RefObject<Pickup | null> | null>(
+  null,
+)
+
+// Give the camera and residents a single owner for each drag. The canvas
+// captures the pointer, so leaving the small hit box does not lose the person.
+export function usePickup(
+  zone: Zone,
+  walker?: RefObject<Group>,
+  pause?: (value: boolean) => void,
+) {
+  const slot = useContext(PickupContext)
+  const own = useRef<Group>(null!)
+  const camera = useThree((s) => s.camera)
+  const invalidate = useThree((s) => s.invalidate)
+  const animation = useRef<gsap.core.Timeline | null>(null)
+  const cleanup = useRef<(() => void) | null>(null)
+  useEffect(() => () => cleanup.current?.(), [])
+  function down(e: ThreeEvent<PointerEvent>) {
+    if (!slot || slot.current || !e.isPrimary || e.button !== 0) return
+    const model = walker?.current ?? own.current
+    for (let node: typeof e.object | null = e.object; node; node = node.parent)
+      if (!node.visible) return
+    if (
+      e.ray.direction.z < -0.15 &&
+      e.intersections.some((hit) => hit.object.name === 'pub-entrance')
+    )
+      return
+    e.stopPropagation()
+    if (animation.current) return
+    const startX = e.clientX,
+      startY = e.clientY
+    const origin = model.position.clone()
+    const home = model.getWorldPosition(new Vector3())
+    const parent = model.parent!
+    let yaw = model.rotation.y
+    const left = model.getObjectByName('leftLeg')!,
+      right = model.getObjectByName('rightLeg')!
+    let a = left.rotation.x,
+      b = right.rotation.x
+    const scene = (e.nativeEvent.target as HTMLElement).closest('.scene')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const rightward = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
+    const depth = new Vector3(-rightward.z, 0, rightward.x)
+    const pitch = Math.max(0.2, camera.matrixWorld.elements[9])
+    const point = home.clone()
+    let held = false
+    function restore() {
+      if (slot?.current === session) slot.current = null
+      animation.current?.kill()
+      animation.current = null
+      cleanup.current = null
+      if (!held) return
+      model.position.copy(origin)
+      model.rotation.y = yaw
+      left.rotation.x = a
+      right.rotation.x = b
+      delete model.userData.held
+      if (model.name) scene?.removeAttribute('data-away-' + model.name)
+      pause?.(false)
+      invalidate()
+    }
+    const session: Pickup = {
+      move(x, y) {
+        if (!held) {
+          // A walker may have moved while the pointer was still a tap.
+          origin.copy(model.position)
+          model.getWorldPosition(home)
+          yaw = model.rotation.y
+          a = left.rotation.x
+          b = right.rotation.x
+          held = true
+          model.userData.held = true
+          if (model.name) scene?.setAttribute('data-away-' + model.name, '')
+          pause?.(true)
+        }
+        point
+          .copy(home)
+          .addScaledVector(rightward, (x - startX) / camera.zoom)
+          .addScaledVector(depth, (y - startY) / (camera.zoom * pitch))
+        point.y += 0.22
+        model.position.copy(parent.worldToLocal(point))
+        invalidate()
+      },
+      end(cancel) {
+        if (!held || cancel || reduced) return restore()
+        const drop = model.getWorldPosition(point)
+        const { points, speed, far } = returnRoute(zone, home, drop)
+        const timeline = gsap.timeline({ onComplete: restore })
+        animation.current = timeline
+        const gait = { distance: 0 }
+        let distance = 0
+        const local = (i: number) =>
+          parent.worldToLocal(new Vector3(points[i].x, home.y, points[i].z))
+        timeline.to(model.position, {
+          ...local(0),
+          duration: 0.14,
+          ease: 'power2.out',
+          onUpdate: () => invalidate(),
+        })
+        for (let i = 1; i < points.length; i++) {
+          const from = local(i - 1),
+            to = local(i)
+          const length = from.distanceTo(to)
+          if (length < 0.01) continue
+          distance += length
+          const heading = Math.atan2(to.x - from.x, to.z - from.z)
+          timeline.set(model.rotation, { y: heading })
+          timeline.to(model.position, {
+            x: to.x,
+            z: to.z,
+            duration: length / speed,
+            ease: 'none',
+          })
+          timeline.to(
+            gait,
+            {
+              distance,
+              duration: length / speed,
+              ease: 'none',
+              onUpdate: () => {
+                const swing = Math.sin(gait.distance * (far ? 3 : 6))
+                left.rotation.x = swing * (far ? 0.72 : 0.44)
+                right.rotation.x = -left.rotation.x
+                model.position.y = origin.y + Math.abs(swing) * 0.055
+                invalidate()
+              },
+            },
+            '<',
+          )
+        }
+      },
+    }
+    slot.current = session
+    cleanup.current = restore
+  }
+  return { root: own, down }
+}

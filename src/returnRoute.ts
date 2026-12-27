@@ -20,16 +20,26 @@ export function returnRoute(zone: Zone, home: Place, drop: Place) {
   let z = clamp(drop.z, -9, 32)
   // Snap roofs to the nearest pavement and the road to a curb.
   if (z > -5 && z < 4.8) z = z < 0 ? -5 : 4.8
-  if (z > 8 && z < 18.8) z = z < 13.4 ? 8 : 18.8
+  if (z > 8 && z < 18.8) z = z < 12.8 ? 8 : 18.8
   const points: Place[] = [{ x, z }]
-  if (z < 0 !== home.z < 0) {
+  const southCurb = { x: 1.45, z: 18.8 }
+  const northCurb = { x: 1.45, z: 7.6 }
+  const fromPark = z >= 18
+  const toPark = home.z >= 18
+  if (fromPark && !toPark) points.push(southCurb, northCurb)
+  const fromLane = z < 0
+  const toLane = home.z < 0
+  if (fromLane !== toLane) {
     // Route around the nearer end of the continuous shopfront.
-    const side = (home.x + x < 0 ? -1 : 1) * edge
+    const start = fromPark ? northCurb.x : x
+    const end = toPark ? northCurb.x : home.x
+    const side = (start + end < 0 ? -1 : 1) * edge
     points.push(
       { x: side, z: z < 0 ? -7 : 5.8 },
       { x: side, z: home.z < 0 ? -7 : 5.8 },
     )
   }
+  if (!fromPark && toPark) points.push(northCurb, southCurb)
   points.push(home)
   const distance = points
     .slice(1)

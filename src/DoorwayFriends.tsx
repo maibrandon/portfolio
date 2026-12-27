@@ -1,3 +1,4 @@
+import { usePickup } from './usePickup'
 import { friends } from './districtPlan'
 import { ball, cyl, row } from './parts'
 import { StaticParts } from './StaticParts'
@@ -108,33 +109,41 @@ function Face({ barney }: { barney: boolean }) {
 }
 
 function Friend({ name }: { name: keyof typeof friends }) {
+  const { root, down } = usePickup('shops')
   const barney = name === 'Barney'
   const { x, z, turn, size } = friends[name]
   const { torso, head, mitten, greet } = useGreeting(false)
   return (
-    <group position={[x, 0.06, z]} rotation-y={turn} scale={size}>
-      <mesh position-y={1.12} onClick={greet}>
+    <group
+      ref={root}
+      name={name}
+      position={[x, 0.06, z]}
+      rotation-y={turn}
+      scale={size}
+    >
+      <mesh position-y={1.12} onPointerDown={down} onClick={greet}>
         <boxGeometry args={[1.04, 2.24, 0.85]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      <StaticParts>
-        {ball(0, 0.018, 0, 0.444, 0.015, 0.31, '#46352b')}
-        {row(2, (i) => (
-          <group position-x={i ? 0.143 : -0.143}>
-            {ball(0, 0.048, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
-            {cyl(0, 0.341, 0, 0.124, 0.53, barney ? '#35353e' : '#354963')}
-            {ball(
-              0,
-              0.091,
-              0.053,
-              0.133,
-              0.1,
-              0.202,
-              barney ? '#28201c' : '#49332a',
-            )}
-          </group>
-        ))}
-      </StaticParts>
+      {ball(0, 0.018, 0, 0.444, 0.015, 0.31, '#46352b')}
+      {row(2, (i) => (
+        <group
+          name={i ? 'rightLeg' : 'leftLeg'}
+          position={[i ? 0.143 : -0.143, 0.53, 0]}
+        >
+          {ball(0, -0.482, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
+          {cyl(0, -0.189, 0, 0.124, 0.53, barney ? '#35353e' : '#354963')}
+          {ball(
+            0,
+            -0.439,
+            0.053,
+            0.133,
+            0.1,
+            0.202,
+            barney ? '#28201c' : '#49332a',
+          )}
+        </group>
+      ))}
       <group ref={torso}>
         <Outfit barney={barney} />
         <group position-y={1.573} rotation-y={barney ? 0.52 : -0.36}>

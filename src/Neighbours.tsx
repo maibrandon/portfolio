@@ -1,3 +1,5 @@
+import { usePickup } from './usePickup'
+import type { RefObject } from 'react'
 import { DoorwayFriends } from './DoorwayFriends'
 import { useGreeting } from './useGreeting'
 import { StaticParts } from './StaticParts'
@@ -21,9 +23,22 @@ type Outfit = {
   turn: number
 }
 
-export function WinterCoat({ person }: { person: Outfit }) {
+export function WinterCoat({
+  person,
+  walker,
+  pause,
+}: {
+  person: Outfit
+  walker?: RefObject<Group>
+  pause?: (value: boolean) => void
+}) {
   const { x, z, turn, size, coat, scarf, skin, pose } = person
   const walking = pose === 'walk' || pose === 'leash'
+  const { root, down } = usePickup(
+    pose === 'leash' ? 'park' : walking ? 'promenade' : 'shops',
+    walker,
+    pause,
+  )
   const leftHand = pose === 'leash'
   const { torso, head, mitten, greet } = useGreeting(leftHand)
   const hand = useRef<Group>(null)
@@ -46,8 +61,8 @@ export function WinterCoat({ person }: { person: Outfit }) {
     return () => context.revert()
   }, [invalidate])
   return (
-    <group position={[x, 0.06, z]} rotation-y={turn} scale={size}>
-      <mesh position-y={1.08} onClick={greet}>
+    <group ref={root} position={[x, 0.06, z]} rotation-y={turn} scale={size}>
+      <mesh position-y={1.08} onPointerDown={down} onClick={greet}>
         <boxGeometry args={[1.02, 2.16, 0.82]} />
         <meshBasicMaterial visible={false} />
       </mesh>
@@ -161,6 +176,12 @@ export function Neighbours() {
 // One timeline moves both guests and the hinged door. During the quiet
 // interval it schedules no frames, and reduced motion leaves the door shut.
 export function PubVisit({ children }: { children: ReactNode }) {
+  const trip = useRef<gsap.core.Tween | null>(null)
+  const busy = useRef(0)
+  function pause(value: boolean) {
+    busy.current += value ? 1 : -1
+    trip.current?.paused(busy.current > 0)
+  }
   const hinge = useRef<Group>(null)
   const guests = useRef<Group>(null)
   const invalidate = useThree((state) => state.invalidate)
@@ -190,7 +211,7 @@ export function PubVisit({ children }: { children: ReactNode }) {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const time = { seconds: 0 }
-      gsap.to(time, {
+      trip.current = gsap.to(time, {
         seconds: visitDuration,
         ease: 'none',
         duration: visitDuration,
@@ -212,6 +233,7 @@ export function PubVisit({ children }: { children: ReactNode }) {
         {pubGuests.map((guest) => (
           <group key={guest.coat} visible={false}>
             <WinterCoat
+              pause={pause}
               person={{ ...guest, x: 0, z: 0, turn: 0, pose: 'cup' }}
             />
           </group>

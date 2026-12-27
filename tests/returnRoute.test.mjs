@@ -29,3 +29,17 @@ test('return from the opposite side routes around the nearer end of the shops', 
     assert.equal(points.at(-1), home)
   }
 })
+
+test('trips between the promenade and park use the Dundas crosswalk in both directions', () => {
+  const north = { x: -10, z: -7 },
+    south = { x: 4, z: 22 }
+  const trip = returnRoute('promenade', north, south)
+  assert.deepEqual(trip.points.slice(1, 3), [
+    { x: 1.45, z: 18.8 },
+    { x: 1.45, z: 7.6 },
+  ])
+  assert.deepEqual(
+    returnRoute('park', south, north).points,
+    trip.points.reverse(),
+  )
+})
