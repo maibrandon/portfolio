@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Blocks, type Block } from './Blocks'
 import { paint, halo } from './parts'
-import { promenade } from './districtPlan'
+import { promenade, parkLights, lampSites } from './districtPlan'
 
 const { length, width, posts, trees, benches } = promenade
 const paving = paint(2048, 256, (c) => {
@@ -56,7 +56,7 @@ for (const [x, side] of benches) {
     )
   }
 }
-for (const [x, z, s] of trees) {
+function fir(x: number, z: number, s: number) {
   trim.push(
     [x, 0.34, z, 1.24, 0.55, 1.24, '#642f26'],
     [x, 0.56, z, 1.31, 0.09, 1.31, gold],
@@ -88,6 +88,9 @@ for (const [x, z, s] of trees) {
   }
   lights.push([x, 4.45 * s + 0.05, z, 0.27, 0.36, 0.27, '#ffda72'])
 }
+for (const tree of trees) fir(tree[0], tree[1], tree[2])
+for (const [x, z, s] of parkLights.firs) fir(x, z - promenade.z, s)
+
 function strand(
   x1: number,
   z1: number,
@@ -117,16 +120,36 @@ function strand(
     ])
   }
 }
+function lantern(x: number, z: number) {
+  trim.push(
+    [x, 2.32, z, 0.112, 4.6, 0.112, iron],
+    [x, 0.47, z, 0.26, 0.88, 0.26, iron],
+    [x, 4.55, z, 0.33, 0.14, 0.33, gold],
+    [x, 5.15, z, 0.5, 0.09, 0.5, iron],
+  )
+  lights.push([x, 4.88, z, 0.31, 0.46, 0.31, '#ffdf96'])
+}
+// World-space light pools share one transparent draw across the district.
+const pools: [number, number, number][] = []
+for (const [x, worldZ] of lampSites) {
+  lantern(x, worldZ - promenade.z)
+  pools.push([x, worldZ, 9])
+}
+const [near, far] = parkLights.rows.map((z) => z - promenade.z)
+parkLights.columns.forEach((x, i) => {
+  const previous = parkLights.columns[i - 1]
+  for (const z of [near, far]) {
+    lantern(x, z)
+    pools.push([x, z + promenade.z, 8])
+    if (i) strand(previous, z, x, z, Math.round((x - previous) * 1.6), 0.64)
+  }
+  if (i) strand(previous, i % 2 ? near : far, x, i % 2 ? far : near, 14, 1)
+})
+for (const [x, z] of parkLights.firs) pools.push([x, z, 9])
 posts.forEach((x, i) => {
   for (const sign of [-1, 1]) {
     const z = 2.33 * sign
-    trim.push(
-      [x, 2.32, z, 0.112, 4.6, 0.112, iron],
-      [x, 0.47, z, 0.26, 0.88, 0.26, iron],
-      [x, 4.55, z, 0.33, 0.14, 0.33, gold],
-      [x, 5.15, z, 0.5, 0.09, 0.5, iron],
-    )
-    lights.push([x, 4.88, z, 0.31, 0.46, 0.31, '#ffdf96'])
+    lantern(x, z)
     if (i) strand(posts[i - 1], z, x, z, 10, 0.65)
   }
   if (i)
@@ -221,6 +244,25 @@ const halos = new T.ShaderMaterial({
    #include <colorspace_fragment>
  }`,
 })
+const poolMesh = new T.InstancedMesh(
+  new T.PlaneGeometry().rotateX(-Math.PI / 2),
+  new T.MeshBasicMaterial({
+    map: halo,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    opacity: 0.55,
+  }),
+  pools.length,
+)
+pools.forEach(([x, z, diameter], i) => {
+  poolMesh.setMatrixAt(
+    i,
+    new T.Matrix4()
+      .makeScale(diameter, 1, diameter)
+      .setPosition(x, 0.155, z - promenade.z),
+  )
+})
 export function Promenade() {
   return (
     <group position-z={promenade.z}>
@@ -228,6 +270,7 @@ export function Promenade() {
         <planeGeometry args={[length, width]} />
         <meshBasicMaterial map={paving} />
       </mesh>
+      <primitive object={poolMesh} />
       <Blocks items={trim} />
       <Blocks items={greenery} shape="leaves" />
       <Blocks items={boughs} shape="fir" />

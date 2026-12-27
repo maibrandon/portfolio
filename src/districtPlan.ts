@@ -145,3 +145,21 @@ export const pubGuests = [
     stop: -2.1,
   },
 ] as const
+
+export const parkLights = {
+  columns: [-15, -7, -0.6, 3.6, 10.8, 16],
+  rows: [23.9, 29.6],
+  firs: [
+    [-5.1, 26.6, 1.42],
+    [6.5, 26.4, 1.24],
+  ],
+} as const
+
+export const lampSites: [number, number][] = [
+  ...[-19.5, -12, 8, 19.5].map((x): [number, number] => [x, 19]),
+  ...[-43, -33, -15, 14, 34, 44].map((x): [number, number] => [x, 7.4]),
+  ...[-18, -9, 0, 9, 18].map((x): [number, number] => [x, -28.7]),
+]
+for (const sign of [-1, 1]) {
+  for (const z of [-17, -6, 4, 22, 32]) lampSites.push([sign * 30.45, z])
+}

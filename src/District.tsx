@@ -143,9 +143,9 @@ function architecture(solid: Block[], lit: Block[], roofs: Block[]) {
           const a = span * ((i + 0.5) / n - 0.5)
           const width = ((glass ? 0.9 : j === 0 ? 0.8 : 0.54) * span) / n
           const seed = (i * 37 + j * 17 + side * 23 + id * 7 + j * i * 9) % 31
-          const on = seed < 10
+          const on = seed < (j === 0 ? 23 : 16)
           const pane = on
-            ? ['#c1844e', '#995635', '#d3a16c'][seed % 3]
+            ? ['#ffbd75', '#d68c53', '#ffda9a'][seed % 3]
             : glass
               ? '#283948'
               : '#252d34'
@@ -180,7 +180,7 @@ function architecture(solid: Block[], lit: Block[], roofs: Block[]) {
               0.75,
               1.73,
               0.055,
-              i === 1 ? '#be9054' : '#23303a',
+              i === 1 ? '#fac577' : '#23303a',
               i === 1,
             )
           face(a, 0.6 + j * 2.93, 1.33, 3.18, 0.19, 0.35, '#d9bd98')
@@ -282,14 +282,6 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
     )
     for (const dx of [-1, 1])
       solid.push([x + dx, 0.35, 22.95, 0.14, 0.68, 0.54, charcoal])
-  }
-  for (const x of [-19.5, -12, 8, 19.5]) {
-    const z = 19
-    solid.push(
-      [x, 1.87, z, 0.12, 3.75, 0.12, charcoal],
-      [x, 4.2, z, 0.54, 0.12, 0.54, charcoal],
-    )
-    lit.push([x, 3.92, z, 0.37, 0.54, 0.37, '#ffda91'])
   }
   // Suspended yellow traffic signals at the actual side streets.
   for (const center of sideRoads)
