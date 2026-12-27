@@ -3,7 +3,7 @@ export const tracks = { west: 10.45, east: 15.15 }
 export const wireHeight = 5.25
 export const railGauge = 1.5
 export const sidewalks = [7.45, 18.15]
-export const spans = [-42, -24, -9, 9, 24, 42]
+export const spans = [-42, -21, -9, 9, 21, 42]
 
 export const services = [
   { kind: 'tram', lane: 'west', speed: 6, period: 40, crossing: 7 },

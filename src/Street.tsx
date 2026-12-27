@@ -2,40 +2,13 @@ import { Traffic } from './Traffic'
 import { Dundas } from './Dundas'
 import { tracks, railGauge } from './transit'
 import { MaiTea } from './MaiTea'
-import { Suspense, useLayoutEffect, useRef } from 'react'
-import * as T from 'three'
+import { Suspense } from 'react'
+import { Blocks,type Block } from './Blocks'
+import { District } from './District'
+import {sideRoads,roadWidth} from './districtPlan'
 import { lots, streetLamp } from './block'
 import { box, ball, cyl, glow, row, paint, paving, brick, glass } from './parts'
 import { Model } from './SceneProps'
-
-// Batch repeated masonry, trim and street markings into one draw per group.
-type Block = [number, number, number, number, number, number, string]
-function Blocks({ items }: { items: Block[] }) {
-  const ref = useRef<T.InstancedMesh>(null!)
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    items.forEach(([x, y, z, w, h, d, color], i) => {
-      mesh.setMatrixAt(
-        i,
-        new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
-      )
-      mesh.setColorAt(i, new T.Color(color))
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-    mesh.computeBoundingSphere()
-  }, [items])
-  return (
-    <instancedMesh
-      ref={ref}
-      args={[undefined, undefined, items.length]}
-      receiveShadow
-    >
-      <boxGeometry />
-      <meshStandardMaterial />
-    </instancedMesh>
-  )
-}
 
 const iron = '#202928',
   brass = '#b0874e'
@@ -73,6 +46,7 @@ function Road() {
   const items: Block[] = []
   for (let i = -96; i < 96; i++) {
     const x = (i + 0.5) * 1.29
+    if(sideRoads.some(center=>Math.abs(x-center)<roadWidth/2))continue
     for (let j = 0; j < 4; j++)
       if (i < -5 || i >= 5)
         items.push([
@@ -308,6 +282,7 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
 export function Street() {
   return (
     <>
+      <District />
       <Road />
       <Traffic />
       {lots.map((lot) => (
