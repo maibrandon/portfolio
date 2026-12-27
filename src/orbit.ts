@@ -71,7 +71,7 @@ export function nearestAngle(from: number, to: number) {
 
 export function dragAxis(dx: number, dy: number, touch: boolean) {
   if (Math.hypot(dx, dy) < 5) return null
-  return touch && Math.abs(dy) > Math.abs(dx) ? 'zoom' : 'turn'
+  return touch && Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal'
 }
 
 // Capture the actual viewing angle, including the built-in overview rotation.
@@ -98,27 +98,65 @@ function returnArc(start: number, offset: number, overviewAngle: number) {
   }
 }
 
-// Scale by the ratio between fingers so the gesture has the same sensitivity
-// on different phones. Ignore small two-finger placement adjustments.
-export function createPinch() {
-  let distance = 0
-  let fresh = true
+type Contact = Pick<Touch, 'identifier' | 'clientX' | 'clientY'>
+
+function pair(a: Contact, b: Contact) {
+  // TouchList order is not guaranteed. Keep the vector direction stable.
+  if (a.identifier > b.identifier) [a, b] = [b, a]
+  const dx = b.clientX - a.clientX
+  const dy = b.clientY - a.clientY
   return {
-    start(gap: number) {
-      distance = gap
-      fresh = true
+    angle: Math.atan2(dy, dx),
+    gap: Math.max(24, Math.hypot(dx, dy)),
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+  }
+}
+
+export const pinchSpan = 200
+export function createTwoFingerGesture() {
+  let last: ReturnType<typeof pair> | undefined
+  let mode: 'pinch' | 'twist' | 'horizontal' | 'vertical' | undefined
+  return {
+    start(a: Contact, b: Contact) {
+      last = pair(a, b)
+      mode = undefined
     },
-    move(gap: number) {
-      if (!distance || (fresh && Math.abs(gap - distance) < 5)) return
-      const delta = Math.log(Math.max(24, gap) / Math.max(24, distance)) * 200
-      distance = gap
-      if (!delta) return
-      const step = { delta, fresh }
-      fresh = false
-      return step
+    move(a: Contact, b: Contact, width: number) {
+      if (!last) return
+      const next = pair(a, b)
+      const angle = nearestAngle(last.angle, next.angle) - last.angle
+      const dx = next.x - last.x
+      const dy = next.y - last.y
+      const fresh = !mode
+      if (!mode) {
+        // Compare travel in pixels. Opposing vertical swipes also widen the
+        // gap, so lock the dominant motion until either finger lifts.
+        const twist = Math.abs(angle) * last.gap
+        const pinch = Math.abs(next.gap - last.gap)
+        const pan = Math.hypot(dx, dy)
+        if (Math.max(twist, pinch, pan) < 8) return
+        if (pan > Math.max(twist, pinch))
+          mode = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical'
+        else mode = twist >= pinch ? 'twist' : 'pinch'
+      }
+      const previous = last
+      last = next
+      if (mode === 'pinch')
+        return {
+          type: 'zoom' as const,
+          delta: Math.log(previous.gap / next.gap) * pinchSpan,
+          fresh,
+        }
+      const delta =
+        mode === 'twist'
+          ? angle
+          : dragAngle(mode === 'horizontal' ? dx : -dy, width)
+      return { type: 'turn' as const, delta }
     },
     end() {
-      distance = 0
+      last = undefined
+      mode = undefined
     },
   }
 }
