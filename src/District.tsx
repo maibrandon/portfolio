@@ -1,3 +1,4 @@
+import { Gardens } from './Gardens'
 import { Blocks, type Block } from './Blocks'
 import {
   sideRoads,
@@ -258,6 +259,19 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
     tree(side * 8, -29, 1.23, 0)
     tree(side * 33, 19.5, 1.22, 2)
   }
+  tree(-16, -11.9, 1.12, 0)
+  tree(-12.92, -17.06, 0.91, 2)
+  tree(3.35, -17.45, 0.99, 0)
+  tree(5.52, -11.31, 0.78, 3)
+  tree(16.6, -16.48, 1.18, 2)
+  for (const x of [-14, 3, 14]) {
+    solid.push(
+      [x, 0.52, -12.15, 2.34, 0.16, 0.59, '#aa7548'],
+      [x, 0.88, -12.44, 2.34, 0.6, 0.14, '#b78349'],
+    )
+    for (const dx of [-0.9, 0.9])
+      solid.push([x + dx, 0.35, -12.15, 0.1, 0.58, 0.52, charcoal])
+  }
   for (const x of [-10, -4, 6, 17]) {
     solid.push(
       [x, 0.51, 22.93, 3, 0.17, 0.68, '#a06b42'],
@@ -317,6 +331,7 @@ const city = district()
 export function District() {
   return (
     <>
+      <Gardens />
       <Blocks items={city.solid} />
       {city.lit.length > 0 && <Blocks items={city.lit} lit />}
       {city.leaves.length > 0 && <Blocks items={city.leaves} shape="leaves" />}

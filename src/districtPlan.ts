@@ -3,6 +3,7 @@ export const roadWidth = 6 * 1.29
 export const sideRoads = [-20 * 1.29, 20 * 1.29]
 export const northRoad = -24
 export const laneway = -7.35
+export const gardens = { x: 0, z: -14.8, width: 41, depth: 10.2 }
 export const park = { x: 0, z: 27, width: 41, depth: 13 }
 
 export const buildings: [
@@ -21,7 +22,7 @@ export const buildings: [
   [35, -1, 6, 10, 3, 'bay'],
   [42, -1, 7, 10, 2, 'brick'],
   [51, -3, 10, 13, 5, 'glass'],
-  [39, -14, 14, 10, 3, 'bay'],
+  [39, -14, 14, 10, 4, 'brick'],
   [53, -15, 10, 8, 7, 'glass'],
   [-42, -36, 17, 13, 8, 'glass'],
   [-15, -35, 11, 10, 5, 'brick'],
@@ -30,9 +31,9 @@ export const buildings: [
   [40, -38, 16, 16, 8, 'glass'],
   [-39, 28, 14, 11, 4, 'brick'],
   [38, 28, 12, 10, 3, 'brick'],
-  [-15, 42, 12, 9, 2, 'brick'],
-  [0, 43, 16, 10, 2, 'brick'],
-  [15, 42, 12, 9, 2, 'brick'],
+  [-15, 47, 12, 9, 2, 'brick'],
+  [0, 48, 16, 10, 2, 'brick'],
+  [15, 47, 12, 9, 2, 'brick'],
 ]
 for (let i = 0; i < 5; i++)
   buildings.push([-16 + i * 7.65, -54 + (i % 2), 7.2, 10, 3, 'bay'])
