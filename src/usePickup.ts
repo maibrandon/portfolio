@@ -9,6 +9,7 @@ import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { Raycaster, Vector2, Vector3, type Group } from 'three'
 import { gsap } from 'gsap'
 import { streetSurfaces, type StreetSurfaces } from './surfaces'
+import { jumpEffects } from './jumpEffects'
 import { traversal } from './traversal'
 import { pickSeat, type Seat } from './bench'
 import { seats } from './districtPlan'
@@ -53,6 +54,7 @@ export function usePickup(
       return
     e.stopPropagation()
     if (regrab.current) return regrab.current(e.clientX, e.clientY)
+    let effects: ReturnType<typeof jumpEffects> | undefined
     let returning: gsap.core.Timeline | null = null
     let startX = e.clientX,
       startY = e.clientY
@@ -113,6 +115,7 @@ export function usePickup(
     }
     function restore() {
       if (slot?.current === session) slot.current = null
+      effects?.cancel()
       returning?.kill()
       regrab.current = null
       cleanup.current = null
@@ -135,6 +138,8 @@ export function usePickup(
         if (!held) {
           if (returning) {
             // Interrupt in place. Keep the original home and route pause.
+            effects?.cancel()
+            effects = undefined
             returning.kill()
             returning = null
             regrab.current = null
@@ -192,7 +197,13 @@ export function usePickup(
           drop.y = home.y
         }
         const { points, speed, far } = returnRoute(zone, home, drop)
-        const timeline = gsap.timeline({ onComplete: restore })
+        const timeline = gsap.timeline({
+          onComplete: () => {
+            effects?.finish()
+            effects = undefined
+            restore()
+          },
+        })
         returning = timeline
         regrab.current = (x, y) => {
           timeline.pause()
@@ -282,6 +293,14 @@ export function usePickup(
           onUpdate: () => {
             const frame = path.sample(progress.time)
             const air = Math.max(0, frame.y - frame.floor)
+            if (air > 0.18 && !reduced)
+              effects ??= jumpEffects(world, camera, invalidate)
+            if (effects)
+              effects.update(
+                point.set(frame.x, home.y + frame.y, frame.z),
+                air,
+                progress.time,
+              )
             const tuck = Math.min(1, air / 0.55)
             const swing = Math.sin(frame.distance * (far ? 3 : 6)) * (1 - tuck)
             model.rotation.y = frame.yaw - parentYaw
