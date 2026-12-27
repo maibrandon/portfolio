@@ -1,3 +1,4 @@
+import { Neighbours } from './Neighbours'
 import { Traffic } from './Traffic'
 import { Dundas } from './Dundas'
 import { tracks, railGauge } from './transit'
@@ -260,6 +261,7 @@ export function Street() {
       <District />
       <Road />
       <Traffic />
+      <Neighbours />
       {lots.map((lot) => (
         <group key={lot.x + ',' + lot.z} position={[lot.x, 0, lot.z]}>
           {'url' in lot ? (

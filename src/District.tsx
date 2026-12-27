@@ -59,8 +59,15 @@ function streets(items: Block[]) {
     if (sideRoads.every((x) => Math.abs(x - i * 4) > 6))
       items.push([i * 4, -0.041, northRoad, 1.85, 0.015, 0.09, '#c39e61'])
   for (const sign of [-1, 1])
-    for (const z of [northRoad + sign * half])
-      items.push([0, 0, z, 2 * sideRoads[1] - roadWidth, 0.14, 0.2, stone])
+    items.push([
+      0,
+      0,
+      northRoad + sign * half,
+      2 * sideRoads[1] - roadWidth,
+      0.14,
+      0.2,
+      stone,
+    ])
   items.push([park.x, 0, park.z, park.width, 0.12, park.depth, '#354433'])
   for (const z of [21.5, 31]) items.push([0, 0.08, z, 42, 0.08, 1.8, stone])
   for (const x of [-13, 1.5, 14])
@@ -277,13 +284,12 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
       solid.push([x + dx, 0.35, 22.95, 0.14, 0.68, 0.54, charcoal])
   }
   for (const x of [-19.5, -12, 8, 19.5]) {
-    for (const z of [19]) {
-      solid.push(
-        [x, 1.87, z, 0.12, 3.75, 0.12, charcoal],
-        [x, 4.2, z, 0.54, 0.12, 0.54, charcoal],
-      )
-      lit.push([x, 3.92, z, 0.37, 0.54, 0.37, '#ffda91'])
-    }
+    const z = 19
+    solid.push(
+      [x, 1.87, z, 0.12, 3.75, 0.12, charcoal],
+      [x, 4.2, z, 0.54, 0.12, 0.54, charcoal],
+    )
+    lit.push([x, 3.92, z, 0.37, 0.54, 0.37, '#ffda91'])
   }
   // Suspended yellow traffic signals at the actual side streets.
   for (const center of sideRoads)
@@ -300,12 +306,12 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
           for (let i = 0; i < 3; i++) {
             const active = dz === 0 ? i === 0 : i === 2
             ;(active ? lit : solid).push([
-              x + dir * 0.307,
+              x + (dz ? dir * 0.307 : 0),
               6.2 - i * 0.48,
-              z - side * dz,
-              0.085,
+              z - side * dz + (dz ? 0 : dir * 0.395),
+              dz ? 0.085 : 0.32,
               0.31,
-              0.32,
+              dz ? 0.32 : 0.085,
               active ? (dz === 0 ? '#ff6047' : '#6dd8ac') : charcoal,
             ])
           }

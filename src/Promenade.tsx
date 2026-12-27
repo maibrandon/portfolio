@@ -139,6 +139,49 @@ posts.forEach((x, i) => {
       1.01,
     )
 })
+// Use the same light batch for the garlands above the storefronts.
+const greenery: Block[] = []
+function garland(
+  left: number,
+  right: number,
+  y: number,
+  depth: number,
+  swags: number,
+) {
+  const count = swags * 13
+  for (let i = 0; i <= count; i++) {
+    const t = i / count
+    const x = left + t * (right - left)
+    const height = y - 0.31 * Math.sin(Math.PI * swags * t) ** 2
+    const z = depth - promenade.z
+    greenery.push([
+      x,
+      height,
+      z,
+      ((right - left) / count) * 1.76,
+      0.24,
+      0.23,
+      i % 2 ? '#24543c' : '#183e30',
+    ])
+    if (i % 13 === 0)
+      greenery.push([x, height - 0.047, z + 0.14, 0.24, 0.24, 0.19, '#ad2631'])
+    else
+      lights.push([
+        x,
+        height - 0.078,
+        z + 0.134,
+        0.088,
+        0.117,
+        0.088,
+        i % 4 ? '#ffe1a3' : '#ff6451',
+      ])
+  }
+}
+garland(-5.94, -2.99, 3.89, 4.31, 1)
+garland(-2.94, 2.94, 4.24, 3.66, 2)
+garland(3.09, 5.95, 4.24, 3.45, 1)
+garland(-18.86, -7.14, 2.92, 3.97, 4)
+garland(7.18, 18.82, 3.92, 4.05, 4)
 const wires = new T.BufferGeometry()
 wires.setAttribute('position', new T.Float32BufferAttribute(cable, 3))
 
@@ -186,6 +229,7 @@ export function Promenade() {
         <meshBasicMaterial map={paving} />
       </mesh>
       <Blocks items={trim} />
+      <Blocks items={greenery} shape="leaves" />
       <Blocks items={boughs} shape="fir" />
       <Blocks items={lights} shape="leaves" lit />
       <lineSegments geometry={wires} dispose={null}>

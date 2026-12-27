@@ -201,7 +201,7 @@ export function Traffic() {
     services.forEach((service, i) => {
       const model = fleet.current!.children[i]
       model.position.x = reduced
-        ? [12, -12, -16, 17][i]
+        ? [19, -12, -16, 17][i]
         : vehicleX(service, time)
       const sphere = bounds.current
       sphere.center.copy(model.position)
