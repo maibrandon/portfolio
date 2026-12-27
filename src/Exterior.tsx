@@ -1,3 +1,4 @@
+import { Upstairs } from './Upstairs'
 import { pubDoor } from './districtPlan'
 import { StaticParts } from './StaticParts'
 import { PubVisit } from './Neighbours'
@@ -303,58 +304,58 @@ export function Exterior({ enter, aura }: ExteriorProps) {
             0.018,
           ),
         )}
-        {box(0, 3.55, 0, 11.98, 7.1, 5.98, iron)}
-        <mesh position={[0, 3.55, 3]} receiveShadow>
-          <planeGeometry args={[12, 7.1]} />
+        {box(-1.5, 3.55, 0, 8.98, 7.1, 5.98, iron)}
+        <mesh position={[-1.5, 3.55, 3]} receiveShadow>
+          <planeGeometry args={[9, 7.1]} />
           <meshStandardMaterial map={brick} />
         </mesh>
         <RearWall />
-        {row(2, (side) => (
-          <group
-            position-x={side ? 6 : -6}
-            rotation-y={side ? Math.PI / 2 : -Math.PI / 2}
-          >
-            <mesh position-y={3.55}>
-              <planeGeometry args={[6, 7.1]} />
-              <meshStandardMaterial map={brick} />
-            </mesh>
-            {row(3, (i) => (
-              <Window x={(i - 1) * 1.89} y={5.43} w={1.14} h={1.9} />
-            ))}
-            {row(2, (i) => (
-              <Window x={i ? 1.35 : -1.35} y={1.94} w={1.5} h={1.4} />
-            ))}
-            {box(0, 3.75, 0.04, 6, 0.13, 0.18, stone)}
-            {box(0, 0.27, 0.04, 6, 0.48, 0.16, stone)}
-          </group>
-        ))}
-        {row(5, (i) => (
+        <Upstairs />
+        <group position-x={3} rotation-y={Math.PI / 2}>
+          <mesh position-y={3.55}>
+            <planeGeometry args={[6, 7.1]} />
+            <meshStandardMaterial map={brick} />
+          </mesh>
+        </group>
+        <group position-x={-6} rotation-y={-Math.PI / 2}>
+          <mesh position-y={3.55}>
+            <planeGeometry args={[6, 7.1]} />
+            <meshStandardMaterial map={brick} />
+          </mesh>
+          {row(3, (i) => (
+            <Window x={(i - 1) * 1.89} y={5.43} w={1.14} h={1.9} />
+          ))}
+          {row(2, (i) => (
+            <Window x={i ? 1.35 : -1.35} y={1.94} w={1.5} h={1.4} />
+          ))}
+          {box(0, 3.75, 0.04, 6, 0.13, 0.18, stone)}
+          {box(0, 0.27, 0.04, 6, 0.48, 0.16, stone)}
+        </group>
+        {row(4, (i) => (
           <group position-z={3}>
             <Window x={(i - 2) * 2.21} y={5.46} w={1.28} h={1.9} />
           </group>
         ))}
-        {box(0, 7.15, 0, 12.36, 0.28, 6.38, '#403832', 0.045)}
-        {box(0, 7.31, 0, 12.58, 0.12, 6.63, iron)}
+        {box(-1.5, 7.15, 0, 9.36, 0.28, 6.38, '#403832', 0.045)}
+        {box(-1.5, 7.31, 0, 9.58, 0.12, 6.63, iron)}
         {box(-3.4, 7.76, -1.1, 0.82, 1.15, 0.9, '#623c32')}
         {box(-3.4, 8.36, -1.1, 1, 0.13, 1.08, stone)}
-        {row(2, (side) => (
-          <group position={[side ? 4.45 : -4.45, 0, 4]}>
-            {box(0, 1.94, -0.51, 3.08, 3.88, 1.02, green)}
-            <Window x={0} y={1.64} w={2.43} h={2.11} />
-            {box(0, 3.62, 0, 3.23, 0.24, 0.56, iron)}
-            {row(8, (i) =>
-              box(
-                (i - 3.5) * 0.34,
-                3.19,
-                0.1,
-                0.28,
-                0.42,
-                0.06,
-                ['#943a28', '#c48446', '#3a6253', '#764139'][i % 4],
-              ),
-            )}
-          </group>
-        ))}
+        <group position={[-4.45, 0, 4]}>
+          {box(0, 1.94, -0.51, 3.08, 3.88, 1.02, green)}
+          <Window x={0} y={1.64} w={2.43} h={2.11} />
+          {box(0, 3.62, 0, 3.23, 0.24, 0.56, iron)}
+          {row(8, (i) =>
+            box(
+              (i - 3.5) * 0.34,
+              3.19,
+              0.1,
+              0.28,
+              0.42,
+              0.06,
+              ['#943a28', '#c48446', '#3a6253', '#764139'][i % 4],
+            ),
+          )}
+        </group>
       </StaticParts>
       <Storefront enter={enter} aura={aura} />
       <pointLight
