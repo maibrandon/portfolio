@@ -17,32 +17,69 @@ class SceneBoundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { people, contact } from './world'
 import './style.css'
 
 function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
   const [menu, set] = useState(false)
+  const root = useRef<HTMLElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    const outside = (e: Event) => {
+      if (!root.current?.contains(e.target as Node)) set(false)
+    }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      set(false)
+      toggle.current?.focus()
+    }
+    document.addEventListener('pointerdown', outside, true)
+    document.addEventListener('focusin', outside)
+    window.addEventListener('keydown', escape, true)
+    return () => {
+      document.removeEventListener('pointerdown', outside, true)
+      document.removeEventListener('focusin', outside)
+      window.removeEventListener('keydown', escape, true)
+    }
+  }, [menu])
   return (
-    <header>
-      <button className="brand" onClick={() => go('Home')}>
-        <span>☾</span> Brandon Mai
-      </button>
+    <header ref={root}>
       <button
+        ref={toggle}
         className="toggle"
+        aria-controls="portfolio"
         aria-expanded={menu}
         onClick={() => set(!menu)}
       >
-        Menu {menu ? '×' : '☰'}
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d={menu ? 'M4 4L16 16M4 16L16 4' : 'M2 4H18M2 10H14M2 16H18'} />
+        </svg>
+        Menu
       </button>
-      <nav className={menu ? 'open' : ''}>
+      <nav id="portfolio" aria-label="Portfolio" hidden={!menu}>
+        <strong>
+          Brandon Mai <span aria-hidden="true">✦</span>
+        </strong>
         {['Home', ...people.map((p) => p.section), 'Contact'].map((s) => (
           <button
             key={s}
             aria-current={s === page ? 'page' : undefined}
             onClick={() => {
               set(false)
+              toggle.current?.focus()
               go(s)
             }}
           >
