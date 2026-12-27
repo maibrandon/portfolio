@@ -6,7 +6,7 @@ import { gsap } from 'gsap'
 import { Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
 import { Interior } from './Interior'
-import { people, views } from './world'
+import { openingProgress, people, views } from './world'
 import * as T from 'three'
 // Scrolling should update the camera without rebuilding hundreds of meshes.
 const Building = memo(Exterior)
@@ -41,7 +41,8 @@ function Camera({
   const previous = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     const outside = page === 'Home'
-    const view = outside ? views.Home : views.Booth
+    const pastOpening = outside && !entering && progress > openingProgress
+    const view = !outside ? views.Booth : pastOpening ? views.Opening : views.Home
     const guest = people.find((p) => p.section === page)
     const wide = size.width > 880
     const fit = (v: typeof view) =>
@@ -53,19 +54,23 @@ function Camera({
       new T.Vector3(...view.eye).sub(target),
     )
     if (outside && !entering) {
-      target.y += Math.min(0.8, Math.max(0, size.height / zoom - 6) * 0.14)
-      const far = views.Overview
+      if (!pastOpening)
+        target.y += Math.min(0.8, Math.max(0, size.height / zoom - 6) * 0.14)
+      const t = pastOpening
+        ? (progress - openingProgress) / (1 - openingProgress)
+        : progress / openingProgress
+      const far = pastOpening ? views.Overview : views.Opening
       const pivot = new T.Vector3(...far.target)
       const angle = new T.Spherical().setFromVector3(
         new T.Vector3(...far.eye).sub(pivot),
       )
-      target.lerp(pivot, progress)
+      target.lerp(pivot, t)
       // Rotate both the offset focal point and the eye about the building center.
       target.applyAxisAngle(camera.up, yaw)
-      orbit.theta = T.MathUtils.lerp(orbit.theta, angle.theta, progress) + yaw
-      orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, progress)
-      orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, progress)
-      logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), progress)
+      orbit.theta = overviewAngle * progress + yaw
+      orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, t)
+      orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, t)
+      logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
     if (entering) target.set(1.41, 1.56, 3.4)
@@ -117,9 +122,13 @@ function Camera({
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const [entering, setEntering] = useState(false)
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(openingProgress)
   const [manual, setManual] = useState(false)
-  const [input] = useState(() => createOrbitInput(overviewAngle))
+  const [input] = useState(() => {
+    const controls = createOrbitInput(overviewAngle)
+    controls.reset(openingProgress)
+    return controls
+  })
   const home = page === 'Home'
   const wheel = useRef(-Infinity)
   const [yaw, setYaw] = useState(0)
@@ -174,7 +183,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   }, [entering, go])
   useLayoutEffect(() => {
     setEntering(false)
-    seek(0)
+    if (page !== 'Home') seek(0)
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
       gsap.fromTo(

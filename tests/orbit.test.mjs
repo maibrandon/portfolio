@@ -67,3 +67,13 @@ test('rear overview takes the shorter arc and reverses continuously', () => {
   assert.equal(input.move(-250, 1000, true, true), first)
   assert.ok(Math.abs(input.yaw + 0.48 * first - heading) < 1e-10)
 })
+
+import { openingProgress } from '../src/world.ts'
+
+test('the opening view allows a small first scroll in either direction', () => {
+  const input = createOrbitInput()
+  for (const delta of [-10, 10]) {
+    input.reset(openingProgress)
+    assert.equal(input.move(delta, 1000, true, true), openingProgress - delta / 1000)
+  }
+})
