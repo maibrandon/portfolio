@@ -1,0 +1,31 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { returnRoute } from '../src/returnRoute.ts'
+for (const [zone, z] of [
+  ['shops', 5.8],
+  ['promenade', -7],
+  ['park', 21.5],
+]) {
+  test(zone + ' residents walk locally and run after a distant drop', () => {
+    const home = { x: 2, z }
+    const near = returnRoute(zone, home, { x: 5, z })
+    assert.equal(near.speed, 1.6)
+    assert.equal(near.points.at(-1), home)
+    assert.ok(returnRoute(zone, home, { x: 16, z }).speed > near.speed)
+  })
+}
+test('crossing the promenade boundary triggers a run even very close to home', () => {
+  const home = { x: 4, z: -6.5 }
+  assert.equal(returnRoute('promenade', home, { x: 4, z: -4.4 }).far, false)
+  assert.equal(returnRoute('promenade', home, { x: 4, z: -4.2 }).far, true)
+})
+test('return from the opposite side routes around the nearer end of the shops', () => {
+  for (const sign of [-1, 1]) {
+    const home = { x: sign * 10, z: -7 }
+    const { points } = returnRoute('promenade', home, { x: 0, z: 11 })
+    assert.equal(points[0].z, 8)
+    assert.ok(points[1].x * sign > 19)
+    assert.equal(points[1].x, points[2].x)
+    assert.equal(points.at(-1), home)
+  }
+})
