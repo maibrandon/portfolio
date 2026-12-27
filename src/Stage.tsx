@@ -1,3 +1,4 @@
+import { InvitationAnchor } from './Invitation'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
@@ -185,6 +186,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       setYaw(input.yaw)
     }
   }
+  const bubble = useRef<HTMLDivElement>(null)
   const aura = useRef<HTMLDivElement>(null)
   const el = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -292,8 +294,14 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           ) : (
             <Interior go={go} />
           )}
+          {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
         </Canvas>
+        {home && !entering && (
+          <div ref={bubble} className="invitation" aria-hidden="true">
+            Shall we head into Brandon’s Pub?
+          </div>
+        )}
         {home && <DoorGlints aura={aura} />}
       </div>
       {home && <div className="shade" />}
