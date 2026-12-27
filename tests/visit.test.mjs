@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { doorAngle, visitDuration, visitPose } from '../src/visit.ts'
-import { neighbours, pubDoor, pubGuests } from '../src/districtPlan.ts'
+import { friends, neighbours, pubDoor, pubGuests } from '../src/districtPlan.ts'
 
 test('guests cross the open threshold once each way and finish indoors', () => {
   for (const guest of pubGuests) {
@@ -36,7 +36,7 @@ test('the entire visit clears the invitation pair, bystanders and the other gues
       .map((guest) => visitPose(frame / 60, guest))
       .filter((p) => p.visible)
     for (const [i, p] of positions.entries()) {
-      for (const person of neighbours) {
+      for (const person of [...Object.values(friends), ...neighbours]) {
         assert.ok(
           Math.hypot(pubDoor[0] + p.x - person.x, pubDoor[2] + p.z - person.z) >
             1.05,

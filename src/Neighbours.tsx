@@ -1,3 +1,4 @@
+import { DoorwayFriends } from './DoorwayFriends'
 import { useGreeting } from './useGreeting'
 import { StaticParts } from './StaticParts'
 import { useEffect, useRef, type ReactNode } from 'react'
@@ -149,6 +150,7 @@ export function WinterCoat({ person }: { person: Outfit }) {
 export function Neighbours() {
   return (
     <>
+      <DoorwayFriends />
       {neighbours.map((person) => (
         <WinterCoat key={person.x} person={person} />
       ))}
