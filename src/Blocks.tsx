@@ -1,8 +1,26 @@
-import {useLayoutEffect,useRef} from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import * as T from 'three'
+const triangle = new T.Shape()
+triangle.moveTo(-0.5, -0.5)
+triangle.lineTo(0.5, -0.5)
+triangle.lineTo(0, 0.5)
+triangle.closePath()
+const gable = new T.ExtrudeGeometry(triangle, {
+  depth: 1,
+  bevelEnabled: false,
+}).translate(0, 0, -0.5)
+
 // Batch repeated masonry, trim and street markings into one draw per group.
 export type Block = [number, number, number, number, number, number, string]
-export function Blocks({ items,lit=false,shape="box" }: { items: Block[];lit?:boolean;shape?:"box"|"leaves"|"gable" }) {
+export function Blocks({
+  items,
+  lit = false,
+  shape = 'box',
+}: {
+  items: Block[]
+  lit?: boolean
+  shape?: 'box' | 'leaves' | 'gable'
+}) {
   const ref = useRef<T.InstancedMesh>(null!)
   useLayoutEffect(() => {
     const mesh = ref.current
@@ -23,9 +41,14 @@ export function Blocks({ items,lit=false,shape="box" }: { items: Block[];lit?:bo
       args={[undefined, undefined, items.length]}
       receiveShadow
     >
-      {shape==='leaves'?<dodecahedronGeometry args={[.5,0]}/>:shape==='gable'?<coneGeometry args={[.5,1,4]}/>:<boxGeometry />}
-      {lit?<meshBasicMaterial/>:<meshStandardMaterial/>}
+      {shape === 'leaves' ? (
+        <dodecahedronGeometry args={[0.5, 0]} />
+      ) : shape === 'gable' ? (
+        <primitive object={gable} attach="geometry" />
+      ) : (
+        <boxGeometry />
+      )}
+      {lit ? <meshBasicMaterial /> : <meshStandardMaterial />}
     </instancedMesh>
   )
 }
-

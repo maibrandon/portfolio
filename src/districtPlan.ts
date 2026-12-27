@@ -5,15 +5,34 @@ export const northRoad = -24
 export const laneway = -7.35
 export const park = { x: 0, z: 27, width: 41, depth: 13 }
 
-export const buildings: [number,number,number,number,number,'glass'|'brick'|'bay'][] = [
- // x, z, street frontage, depth, storeys, style
- [-36, -.5, 7.8, 9, 3,'brick'],[-44, -1,7.5,10,4,'brick'],
- [-53,-3,9,13,6,'glass'],[-40,-14,15,9,5,'glass'],
- [35,-1,6,10,3,'brick'],[42,-1,7,10,2,'brick'],[51,-3,10,13,5,'glass'],
- [39,-14,14,10,4,'brick'],[53,-15,10,8,7,'glass'],
- [-42,-36,17,13,8,'glass'],[-15,-35,11,10,5,'brick'],
- [0,-38,15,16,9,'glass'],[15,-36,12,12,4,'brick'],[40,-38,16,16,8,'glass'],
- [-39,28,14,11,4,'brick'],[38,28,12,10,3,'brick'],
- [-15,42,12,9,2,'brick'],[0,43,16,10,2,'brick'],[15,42,12,9,2,'brick'],
+export const buildings: [
+  number,
+  number,
+  number,
+  number,
+  number,
+  'glass' | 'brick' | 'bay',
+][] = [
+  // x, z, street frontage, depth, storeys, style
+  [-36, -0.5, 7.8, 9, 3, 'bay'],
+  [-44, -1, 7.5, 10, 3, 'bay'],
+  [-53, -3, 9, 13, 6, 'glass'],
+  [-40, -14, 15, 9, 5, 'glass'],
+  [35, -1, 6, 10, 3, 'bay'],
+  [42, -1, 7, 10, 2, 'brick'],
+  [51, -3, 10, 13, 5, 'glass'],
+  [39, -14, 14, 10, 3, 'bay'],
+  [53, -15, 10, 8, 7, 'glass'],
+  [-42, -36, 17, 13, 8, 'glass'],
+  [-15, -35, 11, 10, 5, 'brick'],
+  [0, -38, 15, 16, 9, 'glass'],
+  [15, -36, 12, 12, 4, 'brick'],
+  [40, -38, 16, 16, 8, 'glass'],
+  [-39, 28, 14, 11, 4, 'brick'],
+  [38, 28, 12, 10, 3, 'brick'],
+  [-15, 42, 12, 9, 2, 'brick'],
+  [0, 43, 16, 10, 2, 'brick'],
+  [15, 42, 12, 9, 2, 'brick'],
 ]
-for(let i=0;i<5;i++)buildings.push([-16+i*7.65,-54+i%2,7.2,10,3,'bay'])
+for (let i = 0; i < 5; i++)
+  buildings.push([-16 + i * 7.65, -54 + (i % 2), 7.2, 10, 3, 'bay'])

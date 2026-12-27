@@ -3,9 +3,9 @@ import { Dundas } from './Dundas'
 import { tracks, railGauge } from './transit'
 import { MaiTea } from './MaiTea'
 import { Suspense } from 'react'
-import { Blocks,type Block } from './Blocks'
+import { Blocks, type Block } from './Blocks'
 import { District } from './District'
-import {sideRoads,roadWidth} from './districtPlan'
+import { sideRoads, roadWidth } from './districtPlan'
 import { lots, streetLamp } from './block'
 import { box, ball, cyl, glow, row, paint, paving, brick, glass } from './parts'
 import { Model } from './SceneProps'
@@ -46,7 +46,8 @@ function Road() {
   const items: Block[] = []
   for (let i = -96; i < 96; i++) {
     const x = (i + 0.5) * 1.29
-    if(sideRoads.some(center=>Math.abs(x-center)<roadWidth/2))continue
+    if (sideRoads.some((center) => Math.abs(x - center) < roadWidth / 2))
+      continue
     for (let j = 0; j < 4; j++)
       if (i < -5 || i >= 5)
         items.push([
