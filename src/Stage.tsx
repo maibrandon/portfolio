@@ -154,7 +154,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     setManual(true)
     setYaw(input.turn(delta))
   }
-  const drag = useOrbitDrag(home, turn, move)
+  const { touching, ...drag } = useOrbitDrag(home, turn, move)
   useLayoutEffect(() => {
     if (!home || entering) return
     function key(e: KeyboardEvent) {
@@ -191,9 +191,12 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     // WebKit can elastically shrink the page before reporting a zoom change.
     // Limit cancellation to the canvas container so HTML panels remain zoomable.
     const scene = el.current!
-    const cancel = (event: Event) => event.preventDefault()
+    // Trackpads can emit WebKit gesture events without any screen touches.
+    const cancel = (event: Event) => {
+      if (touching.current) event.preventDefault()
+    }
     const multiTouch = (event: TouchEvent) => {
-      if (event.touches.length > 1) event.preventDefault()
+      if (event.targetTouches.length > 1) event.preventDefault()
     }
     scene.addEventListener('gesturestart', cancel, { passive: false })
     scene.addEventListener('gesturechange', cancel, { passive: false })
@@ -203,7 +206,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       scene.removeEventListener('gesturechange', cancel)
       scene.removeEventListener('touchmove', multiTouch)
     }
-  }, [])
+  }, [touching])
   const enter = useCallback(() => {
     if (reduced()) return go('Booth')
     if (entering) return
@@ -236,7 +239,12 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         className="scene"
         {...drag}
         onWheel={(e) => {
-          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+          if (
+            touching.current ||
+            e.ctrlKey ||
+            Math.abs(e.deltaX) > Math.abs(e.deltaY)
+          )
+            return
           const fresh = e.timeStamp - wheel.current > 200
           wheel.current = e.timeStamp
           const unit =

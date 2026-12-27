@@ -20,6 +20,7 @@ export function useOrbitDrag(
   zoom: (delta: number, span: number, fresh: boolean, pinch?: boolean) => void,
 ) {
   const [gesture] = useState(createTwoFingerGesture)
+  const touching = useRef(false)
   const active = useRef<Drag | null>(null)
   const suppressClick = useRef(false)
   function end(e: PointerEvent<HTMLDivElement>) {
@@ -27,29 +28,36 @@ export function useOrbitDrag(
     active.current = null
     delete e.currentTarget.dataset.dragging
   }
+  function finishTouch(e: TouchEvent<HTMLDivElement>) {
+    touching.current = e.targetTouches.length > 0
+    gesture.end()
+  }
   return {
+    touching,
     // Touch events give both positions together, avoiding a zoom wobble
     // when two fingers move in parallel. Pointer events handle single drags.
     onTouchStartCapture(e: TouchEvent<HTMLDivElement>) {
-      if (e.touches.length !== 2) return gesture.end()
+      touching.current = true
+      if (e.targetTouches.length !== 2) return gesture.end()
       active.current = null
       suppressClick.current = true
       delete e.currentTarget.dataset.dragging
-      gesture.start(e.touches[0], e.touches[1])
+      gesture.start(e.targetTouches[0], e.targetTouches[1])
     },
     onTouchMoveCapture(e: TouchEvent<HTMLDivElement>) {
-      if (e.touches.length !== 2) return
+      if (e.targetTouches.length !== 2) return
       const step = gesture.move(
-        e.touches[0],
-        e.touches[1],
+        e.targetTouches[0],
+        e.targetTouches[1],
         e.currentTarget.clientWidth,
       )
       if (step?.type === 'zoom') zoom(step.delta, pinchSpan, step.fresh, true)
       else if (outside && step?.type === 'turn' && step.delta) turn(step.delta)
     },
-    onTouchEndCapture: gesture.end,
-    onTouchCancelCapture: gesture.end,
+    onTouchEndCapture: finishTouch,
+    onTouchCancelCapture: finishTouch,
     onPointerDownCapture(e: PointerEvent<HTMLDivElement>) {
+      if (touching.current && e.pointerType !== 'touch') return
       if (!e.isPrimary) {
         suppressClick.current = true
         active.current = null
