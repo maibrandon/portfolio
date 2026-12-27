@@ -1,3 +1,5 @@
+import { Dundas } from './Dundas'
+import { tracks, railGauge } from './traffic'
 import { MaiTea } from './MaiTea'
 import { Suspense, useLayoutEffect, useRef } from 'react'
 import * as T from 'three'
@@ -86,6 +88,13 @@ function Road() {
     if (i % 3 === 0 && Math.abs(x - 1.5) > 3)
       items.push([x, -0.045, 12.8, 2, 0.012, 0.09, '#d7a75b'])
   }
+  for (const center of Object.values(tracks)) {
+    for (const sign of [-1, 1]) {
+      const z = center + (sign * railGauge) / 2
+      items.push([0, -0.033, z, 247.68, 0.016, 0.17, '#181b21'])
+      items.push([0, -0.021, z + sign * 0.033, 247.68, 0.014, 0.072, '#aaa597'])
+    }
+  }
   for (let i = 0; i < 10; i++)
     items.push([1.45, -0.044, 8.53 + i * 0.95, 3.8, 0.014, 0.5, '#d8cfc0'])
   for (const x of [-1.3, 4.2])
@@ -99,6 +108,7 @@ function Road() {
       {box(0, -0.085, 12.8, 247.68, 0.06, 9.8, '#323339')}
       <Blocks items={items} />
       <Lamp />
+      <Dundas />
     </>
   )
 }
