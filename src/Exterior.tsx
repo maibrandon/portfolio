@@ -16,13 +16,11 @@ function Window({
   y,
   w,
   h,
-  lit = true,
 }: {
   x: number
   y: number
   w: number
   h: number
-  lit?: boolean
 }) {
   const cols = Math.ceil(w / 0.54)
   return (
@@ -30,7 +28,7 @@ function Window({
       {box(0, 0, 0, w + 0.16, h + 0.18, 0.16, iron)}
       <mesh position-z={0.09}>
         <planeGeometry args={[w, h]} />
-        <meshBasicMaterial map={glass} color={lit ? '#ffefd9' : '#514e4c'} />
+        <meshBasicMaterial map={glass} color="#ffefd9" />
       </mesh>
       {row(cols - 1, (i) =>
         box(((i + 1) * w) / cols - w / 2, 0, 0.105, 0.041, h, 0.05, iron),
@@ -95,7 +93,7 @@ function Stoop() {
     <group position={[4.34, 0, 3]}>
       {box(0, 4.7, 0.07, 2.07, 3.1, 0.18, oak)}
       <group position-z={0.18}>
-        <Window x={0} y={5.12} w={1.45} h={1.65} lit={false} />
+        <Window x={0} y={5.12} w={1.45} h={1.65} />
       </group>
       {row(12, (i) => (
         <group position={[0, i * 0.265, 3.55 - i * 0.296]}>
@@ -277,12 +275,12 @@ function RearWall() {
         <meshStandardMaterial map={brick} />
       </mesh>
       {row(4, (i) => (
-        <Window x={(i - 1.5) * 2.74} y={5.36} w={1.28} h={1.89} lit={i === 1} />
+        <Window x={(i - 1.5) * 2.74} y={5.36} w={1.28} h={1.89} />
       ))}
       {box(0, 3.75, 0.04, 12, 0.13, 0.18, stone)}
       {box(0, 0.27, 0.04, 12, 0.48, 0.16, stone)}
       {row(2, (i) => (
-        <Window x={-4.15 + 2.72 * i} y={1.96} w={1.62} h={1.32} lit={i === 0} />
+        <Window x={-4.15 + 2.72 * i} y={1.96} w={1.62} h={1.32} />
       ))}
       <group position={[1.38, 0, 0.13]}>
         {box(0, 1.43, 0, 1.84, 2.86, 0.19, iron)}
@@ -356,22 +354,10 @@ export function Exterior({ enter, aura }: ExteriorProps) {
             <meshStandardMaterial map={brick} />
           </mesh>
           {row(3, (i) => (
-            <Window
-              x={(i - 1) * 1.89}
-              y={5.43}
-              w={1.14}
-              h={1.9}
-              lit={i === 0}
-            />
+            <Window x={(i - 1) * 1.89} y={5.43} w={1.14} h={1.9} />
           ))}
           {row(2, (i) => (
-            <Window
-              x={i ? 1.35 : -1.35}
-              y={1.94}
-              w={1.5}
-              h={1.4}
-              lit={i === side}
-            />
+            <Window x={i ? 1.35 : -1.35} y={1.94} w={1.5} h={1.4} />
           ))}
           {box(0, 3.75, 0.04, 6, 0.13, 0.18, stone)}
           {box(0, 0.27, 0.04, 6, 0.48, 0.16, stone)}
@@ -379,13 +365,7 @@ export function Exterior({ enter, aura }: ExteriorProps) {
       ))}
       {row(4, (i) => (
         <group position-z={3}>
-          <Window
-            x={-4.38 + i * 2.21}
-            y={5.46}
-            w={1.28}
-            h={1.9}
-            lit={i === 0}
-          />
+          <Window x={-4.38 + i * 2.21} y={5.46} w={1.28} h={1.9} />
         </group>
       ))}
       {box(0, 7.15, 0, 12.36, 0.28, 6.38, '#403832', 0.045)}

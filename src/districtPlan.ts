@@ -145,3 +145,56 @@ export const pubGuests = [
     stop: -2.1,
   },
 ] as const
+
+export const parkLights = {
+  columns: [-15, -7, -0.6, 3.6, 10.8, 16],
+  rows: [23.9, 29.6],
+  firs: [
+    [-5.1, 26.6, 1.42],
+    [6.5, 26.4, 1.24],
+  ],
+} as const
+
+export const lampSites: [number, number][] = [
+  ...[-19.5, -12, 8, 19.5].map((x): [number, number] => [x, 19]),
+  ...[-43, -33, -15, 14, 34, 44].map((x): [number, number] => [x, 7.4]),
+  ...[-18, -9, 0, 9, 18].map((x): [number, number] => [x, -28.7]),
+]
+for (const sign of [-1, 1]) {
+  for (const z of [-17, -6, 4, 22, 32]) lampSites.push([sign * 30.45, z])
+}
+
+export const walkers = [
+  {
+    center: -10,
+    lane: 1,
+    phase: 3,
+    coat: '#b22d36',
+    scarf: '#fff2c8',
+    skin: '#d58a58',
+  },
+  {
+    center: -10,
+    lane: -1,
+    phase: 3,
+    coat: '#428699',
+    scarf: '#ffd367',
+    skin: '#f6bd91',
+  },
+  {
+    center: 10,
+    lane: 1,
+    phase: 10,
+    coat: '#c47929',
+    scarf: '#9f283b',
+    skin: '#8f5036',
+  },
+  {
+    center: 10,
+    lane: -1,
+    phase: 10,
+    coat: '#884778',
+    scarf: '#ffedc9',
+    skin: '#ecb184',
+  },
+] as const
