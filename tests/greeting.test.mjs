@@ -15,7 +15,10 @@ for (const leash of [false, true]) {
         shoulder = new Group(),
         hand = new Group()
       route.add(torso)
-      torso.add(head, shoulder)
+      const restingTurn = new Group()
+      restingTurn.rotation.y = leash ? 0 : 0.52
+      torso.add(restingTurn, shoulder)
+      restingTurn.add(head)
       shoulder.add(hand)
       shoulder.rotation.set(-1.23, -0.43, 0, 'YXZ')
       const original = shoulder.quaternion.clone()

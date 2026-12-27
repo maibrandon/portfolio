@@ -1,4 +1,4 @@
-import { InvitationAnchor } from './Invitation'
+import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
@@ -297,11 +297,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
         </Canvas>
-        {home && !entering && (
-          <div ref={bubble} className="invitation" aria-hidden="true">
-            Shall we head into Brandon’s Pub?
-          </div>
-        )}
+        {home && !entering && <Invitation bubble={bubble} />}
         {home && <DoorGlints aura={aura} />}
       </div>
       {home && <div className="shade" />}

@@ -21,7 +21,8 @@ export function greetingPose(
     torso.quaternion.setFromAxisAngle(vertical, leash ? 0 : yaw * amount)
     // Remove the torso turn before applying the remaining head tilt.
     target.copy(torso.quaternion).invert().multiply(facing)
-    head.quaternion.identity().slerp(target, amount)
+    head.parent!.getWorldQuaternion(facing).invert().multiply(view)
+    head.quaternion.identity().slerp(facing, amount)
     // Swing the free mitten across the viewer's plane, even in side views.
     target.multiply(facing.setFromAxisAngle(forward, leash ? -angle : angle))
     target.premultiply(facing.copy(hand.parent!.quaternion).invert())

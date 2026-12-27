@@ -1,44 +1,104 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, type RefObject } from 'react'
-import { Vector3 } from 'three'
-import { neighbours } from './districtPlan'
+import { useEffect, useMemo, useState, type RefObject } from 'react'
+import { Matrix4, Vector3 } from 'three'
+import { friends } from './districtPlan'
+import { dialogue } from './dialogue'
 
-const host = neighbours.find((person) => person.pose === 'wave')!
-const feet = new Vector3(host.x, 0.06, host.z)
-const hat = new Vector3(host.x, 0.06 + 2.16 * host.size, host.z)
+const hosts = Object.entries(friends)
+type Props = { bubble: RefObject<HTMLDivElement | null> }
 
-// Project only the speech tail. Keep the lettering at a readable CSS size.
-export function InvitationAnchor({
-  bubble,
-}: {
-  bubble: RefObject<HTMLDivElement | null>
-}) {
+// The text clock is independent of the demand-rendered canvas.
+export function Invitation({ bubble }: Props) {
+  const [index, setIndex] = useState(0)
+  const line = dialogue[index]
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setIndex((i) => (i + 1) % dialogue.length),
+      line.duration,
+    )
+    return () => clearTimeout(timer)
+  }, [line])
+  return (
+    <div
+      ref={bubble}
+      className="invitation"
+      data-speaker={line.speaker}
+      aria-hidden="true"
+    >
+      <span key={index}>
+        {line.text}
+        {'pause' in line && (
+          <i className="pause">
+            <b />
+            <b />
+            <b />
+          </i>
+        )}
+      </span>
+    </div>
+  )
+}
+
+export function InvitationAnchor({ bubble }: Props) {
   const point = useMemo(() => new Vector3(), [])
+  const last = useMemo(
+    () => ({
+      matrix: new Matrix4(),
+      zoom: 0,
+      width: 0,
+      height: 0,
+      element: null as HTMLDivElement | null,
+    }),
+    [],
+  )
   useFrame(({ camera, size }) => {
     const el = bubble.current
     if (!el) return
     camera.updateMatrixWorld()
-    point.copy(hat).project(camera)
-    const x = ((1 + point.x) * size.width) / 2
-    const y = ((1 - point.y) * size.height) / 2
-    point.copy(feet).project(camera)
-    const bottom = ((1 - point.y) * size.height) / 2
-    const compact = camera.zoom < 46 && bottom + 100 < size.height
-    const visible =
+    if (
+      last.element === el &&
+      last.zoom === camera.zoom &&
+      last.width === size.width &&
+      last.height === size.height &&
+      last.matrix.equals(camera.matrixWorld)
+    )
+      return
+    last.matrix.copy(camera.matrixWorld)
+    last.zoom = camera.zoom
+    last.width = size.width
+    last.height = size.height
+    last.element = el
+    const compact = camera.zoom < 48
+    const width = compact ? 200 : 226
+    let top = Infinity,
+      bottom = 0
+    let visible =
       camera.matrixWorld.elements[10] > 0.81 &&
-      camera.zoom > Math.min(size.width / 23, size.height / 19) &&
-      x > 22 &&
-      x < size.width - 22 &&
-      y > 148 &&
-      y < size.height - 16
-    el.style.opacity = visible ? '1' : '0'
-    if (!visible) return
+      camera.zoom > Math.min(size.width / 23, size.height / 19)
+    for (const [name, host] of hosts) {
+      point.set(host.x, 0.06 + 2.15 * host.size, host.z).project(camera)
+      const x = ((1 + point.x) * size.width) / 2
+      top = Math.min(top, ((1 - point.y) * size.height) / 2)
+      point.set(host.x, 0.06, host.z).project(camera)
+      bottom = Math.max(bottom, ((1 - point.y) * size.height) / 2)
+      const left = Math.max(
+        6,
+        Math.min(
+          x - width * (camera.zoom < 75 ? 0.5 : 0.72),
+          size.width - width - 6,
+        ),
+      )
+      visible = visible && x > left + 12 && x < left + width - 12
+      el.style.setProperty('--' + name + '-x', left + 'px')
+      el.style.setProperty('--' + name + '-tail', x - left + 'px')
+    }
+    const below = bottom + 105 < size.height && (compact || camera.zoom < 75)
+    el.style.opacity =
+      visible && (below || top > 170) && top < size.height - 20 ? '1' : '0'
     el.classList.toggle('compact', compact)
-    const tail = Math.min(compact ? 73 : 144, Math.max(22, x - 6))
-    el.style.setProperty('--tail', tail + 'px')
-    el.style.transform = compact
-      ? `translate(${x - tail}px, ${bottom + 18}px)`
-      : `translate(${x - tail}px, ${y - 21}px) translateY(-100%)`
+    el.classList.toggle('below', below)
+    el.style.width = width + 'px'
+    el.style.setProperty('--y', (below ? bottom + 20 : top - 17) + 'px')
   })
   return null
 }

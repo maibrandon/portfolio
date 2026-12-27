@@ -259,16 +259,22 @@ nav {
 }
 
 .invitation {
+  z-index: 1;
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;
   opacity: 0;
-  width: 170px;
-  padding: 10px 8px;
+  --tail: var(--Barney-tail);
+  --x: var(--Barney-x);
+  transform: translate(var(--x), var(--y)) translateY(-100%);
+  text-wrap: balance;
+  padding: 10px 12px;
   background: #fff1d4;
   color: #432618;
   text-align: center;
-  font: bold 16px/1.2 Georgia, serif;
+  font:
+    bold 16px/1.2 Georgia,
+    serif;
   border-radius: 19px;
   filter: drop-shadow(0 3px 4px #180c0880);
 }
@@ -286,15 +292,58 @@ nav {
   }
 }
 .invitation.compact {
-  width: 146px;
-  font: bold 14px/1.25 Arial, sans-serif;
+  font:
+    bold 14px/1.25 Arial,
+    sans-serif;
   text-wrap: balance;
   padding: 8px 4px;
   border-radius: 14px;
 }
 
-.invitation.compact::after {
+.invitation.below::after {
   top: auto;
   bottom: calc(100% - 1px);
   transform: rotate(180deg);
+}
+.invitation[data-speaker='Ted'] {
+  --tail: var(--Ted-tail);
+  --x: var(--Ted-x);
+}
+.invitation.below {
+  transform: translate(var(--x), var(--y));
+}
+.pause {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+.pause b {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9c5627;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pause b {
+    animation: hesitation 0.24s ease-in-out;
+  }
+  .pause b:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .pause b:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  @keyframes hesitation {
+    0%,
+    75%,
+    100% {
+      opacity: 0.28;
+      transform: translateY(0);
+    }
+    36% {
+      opacity: 1;
+      transform: translateY(-5px);
+    }
+  }
 }
