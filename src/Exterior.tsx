@@ -1,7 +1,8 @@
-import { Html } from '@react-three/drei'
-import { useRef, useState } from 'react'
+import { Vector3, type Group } from 'three'
+import { useRef, useState, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { doorLight, paving } from './parts'
+import { Street } from './Street'
+import { doorLight } from './parts'
 import { box, ball, cyl, glow, row, sign, glass, brick, neon } from './parts'
 const green = '#193e32',
   iron = '#18241f',
@@ -125,16 +126,54 @@ function Stoop() {
     </group>
   )
 }
-function Storefront({ enter }: { enter: () => void }) {
+type Aura = RefObject<HTMLDivElement | null>
+type ExteriorProps = { enter: () => void; aura: Aura }
+
+// Keep the glints in the existing DOM tree through scene changes.
+export function DoorGlints({ aura }: { aura: Aura }) {
+  return (
+    <div ref={aura} aria-hidden className="door-aura">
+      {[
+        [2, 8, 17],
+        [95, 2, 10],
+        [103, 34, 15],
+        [-5, 49, 9],
+        [18, 73, 14],
+        [98, 89, 10],
+        [6, 98, 8],
+      ].map(([x, y, size], i) => (
+        <i
+          key={i}
+          style={{
+            left: x + '%',
+            top: y + '%',
+            fontSize: size,
+            animationDelay: -i * 0.87 + 's',
+          }}
+        >
+          ✦
+        </i>
+      ))}
+    </div>
+  )
+}
+
+function Storefront({ enter, aura }: ExteriorProps) {
   const [hot, setHot] = useState(false)
-  const aura = useRef<HTMLDivElement>(null)
-  // The decorative HTML glints have no depth buffer. Hide them as the
-  // storefront turns edge-on, leaving the physical gold trim in the scene.
-  useFrame(({ camera }) => {
-    if (aura.current)
-      aura.current.style.opacity = String(
-        Math.max(0, Math.min(1, (camera.matrixWorld.elements[10] - 0.68) * 4)),
-      )
+  const anchor = useRef<Group>(null)
+  const [point] = useState(() => new Vector3())
+  useFrame(({ camera, size }) => {
+    const el = aura.current
+    if (!el || !anchor.current) return
+    camera.updateMatrixWorld()
+    anchor.current.getWorldPosition(point).project(camera)
+    const x = ((1 + point.x) * size.width) / 2
+    const y = ((1 - point.y) * size.height) / 2
+    el.style.transform = `translate(${x}px,${y}px) translate(-50%, -50%) scale(${camera.zoom * 0.01})`
+    el.style.opacity = String(
+      Math.max(0, Math.min(1, (camera.matrixWorld.elements[10] - 0.68) * 4)),
+    )
+    el.classList.toggle('lit', hot)
   })
   return (
     <>
@@ -195,41 +234,7 @@ function Storefront({ enter }: { enter: () => void }) {
           />
         </mesh>
         {glow(-0.48, 0.8, 0.46, hot ? 1.32 : 0.82)}
-        <Html
-          center
-          position={[0, 1.39, 0.32]}
-          distanceFactor={0.01}
-          zIndexRange={[1, 0]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div
-            ref={aura}
-            aria-hidden
-            className={hot ? 'door-aura lit' : 'door-aura'}
-          >
-            {[
-              [2, 8, 17],
-              [95, 2, 10],
-              [103, 34, 15],
-              [-5, 49, 9],
-              [18, 73, 14],
-              [98, 89, 10],
-              [6, 98, 8],
-            ].map(([x, y, size], i) => (
-              <i
-                key={i}
-                style={{
-                  left: x + '%',
-                  top: y + '%',
-                  fontSize: size,
-                  animationDelay: -i * 0.87 + 's',
-                }}
-              >
-                ✦
-              </i>
-            ))}
-          </div>
-        </Html>
+        <group position={[0, 1.39, 0.32]} ref={anchor} />
         {box(0, 1.25, 0, 1.63, 2.52, 0.2, iron)}
         {box(0, 1.26, 0.12, 1.37, 2.36, 0.1, green)}
         <group position-z={0.17}>
@@ -305,14 +310,10 @@ function RearWall() {
   )
 }
 
-export function Exterior({ enter }: { enter: () => void }) {
+export function Exterior({ enter, aura }: ExteriorProps) {
   return (
     <>
-      {/* Permanent ground shared by every exterior camera angle. */}
-      <mesh position={[0, -0.07, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[82.56, 95.2]} />
-        <meshStandardMaterial map={paving} color="#958e82" />
-      </mesh>
+      <Street />
       {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
       {row(40, (i) =>
         box(
@@ -394,7 +395,7 @@ export function Exterior({ enter }: { enter: () => void }) {
           ),
         )}
       </group>
-      <Storefront enter={enter} />
+      <Storefront enter={enter} aura={aura} />
       <Stoop />
       <pointLight
         position={[-2.5, 2, 5.4]}

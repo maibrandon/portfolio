@@ -96,7 +96,7 @@ export function cyl(
     />
   )
 }
-function paint(
+export function paint(
   w: number,
   h: number,
   draw: (ctx: CanvasRenderingContext2D) => void,
@@ -217,4 +217,4 @@ export const paving = paint(512, 512, (c) => {
   }
 })
 paving.wrapS = paving.wrapT = T.RepeatWrapping
-paving.repeat.set(16, 20)
+paving.repeat.set(48, 60)

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
 import { createOrbitInput, nearestAngle } from './orbit'
 import { gsap } from 'gsap'
-import { Exterior } from './Exterior'
+import { DoorGlints, Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
 import { Interior } from './Interior'
 import { openingProgress, people, views } from './world'
@@ -42,7 +42,11 @@ function Camera({
   useLayoutEffect(() => {
     const outside = page === 'Home'
     const pastOpening = outside && !entering && progress > openingProgress
-    const view = !outside ? views.Booth : pastOpening ? views.Opening : views.Home
+    const view = !outside
+      ? views.Booth
+      : pastOpening
+        ? views.Opening
+        : views.Home
     const guest = people.find((p) => p.section === page)
     const wide = size.width > 880
     const fit = (v: typeof view) =>
@@ -69,6 +73,17 @@ function Camera({
       target.applyAxisAngle(camera.up, yaw)
       orbit.theta = overviewAngle * progress + yaw
       orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, t)
+      // Look over neighboring roofs when orbiting beside or behind the pub.
+      const clearance = T.MathUtils.smoothstep(
+        Math.abs(nearestAngle(0, orbit.theta)),
+        0.5,
+        1.45,
+      )
+      orbit.phi = T.MathUtils.lerp(
+        orbit.phi,
+        Math.min(orbit.phi, 0.68),
+        clearance,
+      )
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, t)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
@@ -81,7 +96,9 @@ function Camera({
       z: target.z,
       theta: nearestAngle(current.theta, orbit.theta),
       phi: orbit.phi,
-      radius: orbit.radius,
+      // Orthographic scale is independent of distance. Allow foreground road
+      // to extend below the camera on tall screens without near clipping.
+      radius: orbit.radius + (outside ? 100 : 0),
       logZoom: logZoom + Math.log(entering ? 5 : guest ? 2 : 1),
     }
     function renderPose() {
@@ -168,6 +185,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
       setYaw(input.yaw)
     }
   }
+  const aura = useRef<HTMLDivElement>(null)
   const el = useRef<HTMLDivElement>(null)
   const enter = useCallback(() => {
     if (reduced()) return go('Booth')
@@ -244,9 +262,14 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-top={10}
             shadow-camera-bottom={-10}
           />
-          {page === 'Home' ? <Building enter={enter} /> : <Interior go={go} />}
+          {page === 'Home' ? (
+            <Building enter={enter} aura={aura} />
+          ) : (
+            <Interior go={go} />
+          )}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
         </Canvas>
+        {home && <DoorGlints aura={aura} />}
       </div>
       {home && <div className="shade" />}
       {(home || page === 'Booth') && (
