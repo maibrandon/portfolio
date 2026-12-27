@@ -1,5 +1,11 @@
-import { useRef, type PointerEvent, type MouseEvent } from 'react'
-import { dragAngle, dragAxis } from './orbit'
+import {
+  useRef,
+  useState,
+  type TouchEvent,
+  type PointerEvent,
+  type MouseEvent,
+} from 'react'
+import { createPinch, dragAngle, dragAxis } from './orbit'
 
 type Drag = {
   id: number
@@ -11,8 +17,13 @@ type Drag = {
 export function useOrbitDrag(
   outside: boolean,
   turn: (angle: number) => void,
-  zoom: (delta: number, span: number, fresh: boolean) => void,
+  zoom: (delta: number, span: number, fresh: boolean, pinch?: boolean) => void,
 ) {
+  const [pinch] = useState(createPinch)
+  function gap(e: TouchEvent<HTMLDivElement>) {
+    const [a, b] = Array.from(e.touches)
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+  }
   const active = useRef<Drag | null>(null)
   const suppressClick = useRef(false)
   function end(e: PointerEvent<HTMLDivElement>) {
@@ -21,6 +32,22 @@ export function useOrbitDrag(
     delete e.currentTarget.dataset.dragging
   }
   return {
+    // Touch events give both positions together, avoiding a zoom wobble
+    // when two fingers move in parallel. Pointer events handle single drags.
+    onTouchStartCapture(e: TouchEvent<HTMLDivElement>) {
+      if (e.touches.length !== 2) return pinch.end()
+      active.current = null
+      suppressClick.current = true
+      delete e.currentTarget.dataset.dragging
+      pinch.start(gap(e))
+    },
+    onTouchMoveCapture(e: TouchEvent<HTMLDivElement>) {
+      if (e.touches.length !== 2) return
+      const step = pinch.move(gap(e))
+      if (step) zoom(step.delta, 200, step.fresh, true)
+    },
+    onTouchEndCapture: pinch.end,
+    onTouchCancelCapture: pinch.end,
     onPointerDownCapture(e: PointerEvent<HTMLDivElement>) {
       if (!e.isPrimary) {
         suppressClick.current = true

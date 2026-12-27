@@ -74,6 +74,37 @@ test('the opening view allows a small first scroll in either direction', () => {
   const input = createOrbitInput()
   for (const delta of [-10, 10]) {
     input.reset(openingProgress)
-    assert.equal(input.move(delta, 1000, true, true), openingProgress - delta / 1000)
+    assert.equal(
+      input.move(delta, 1000, true, true),
+      openingProgress - delta / 1000,
+    )
   }
+})
+
+import { createPinch } from '../src/orbit.ts'
+
+test('pinch ignores jitter, reverses proportionally and stops after release', () => {
+  const gesture = createPinch()
+  gesture.start(100)
+  assert.equal(gesture.move(103), undefined)
+  const out = gesture.move(70)
+  const back = gesture.move(100)
+  assert.equal(out.fresh, true)
+  assert.equal(back.fresh, false)
+  assert.ok(Math.abs(out.delta + back.delta) < 1e-8)
+  gesture.end()
+  assert.equal(gesture.move(150), undefined)
+})
+test('pinch can reverse at the door without accidentally entering', () => {
+  const input = createOrbitInput()
+  input.reset(0.5)
+  assert.equal(input.move(180, 200, true, true, true), 0)
+  assert.equal(input.move(90, 200, true, false, true), 0)
+  assert.equal(input.move(-60, 200, true, false, true), 0.3)
+})
+test('a deliberate pinch exits the booth once and consumes the remaining motion', () => {
+  const input = createOrbitInput()
+  assert.equal(input.move(-30, 200, false, true, true), 0)
+  assert.equal(input.move(-40, 200, false, false, true), 'exit')
+  assert.equal(input.move(-30, 200, true, false, true), 0)
 })

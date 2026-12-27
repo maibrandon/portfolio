@@ -174,9 +174,9 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     setManual(false)
     setProgress(value)
   }
-  function move(delta: number, span: number, fresh: boolean) {
+  function move(delta: number, span: number, fresh: boolean, pinch = false) {
     if (entering) return
-    const next = input.move(delta, span, home, fresh)
+    const next = input.move(delta, span, home, fresh, pinch)
     if (next === 'enter') enter()
     else if (next === 'exit') go('Home')
     else if (home) {

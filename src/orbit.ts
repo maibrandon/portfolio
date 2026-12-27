@@ -21,7 +21,13 @@ export function createOrbitInput(overviewAngle = 0) {
       progress = value
       blocked = true
     },
-    move(pixels: number, span: number, outside: boolean, fresh: boolean) {
+    move(
+      pixels: number,
+      span: number,
+      outside: boolean,
+      fresh: boolean,
+      pinch = false,
+    ) {
       if (fresh) {
         crossing = 0
         blocked = false
@@ -35,13 +41,13 @@ export function createOrbitInput(overviewAngle = 0) {
           const pose = arc(pixels / span)
           progress = pose.progress
           yaw = pose.yaw
-          if (pose.atDoor) blocked = true
+          if (pose.atDoor && !pinch) blocked = true
           if (pose.atDoor || pose.atStart) arc = undefined
         } else if (outside && (progress > 0 || pixels < 0)) {
           crossing = 0
           progress = Math.max(0, Math.min(1, progress - pixels / span))
-          if (progress === 0) blocked = true
-        } else {
+          if (progress === 0 && !pinch) blocked = true
+        } else if (!pinch || !outside) {
           crossing = Math.max(0, crossing + (outside ? pixels : -pixels))
           if (crossing >= 64) {
             blocked = true
@@ -89,5 +95,30 @@ function returnArc(start: number, offset: number, overviewAngle: number) {
       atDoor: t === 1,
       atStart: t === 0,
     }
+  }
+}
+
+// Scale by the ratio between fingers so the gesture has the same sensitivity
+// on different phones. Ignore small two-finger placement adjustments.
+export function createPinch() {
+  let distance = 0
+  let fresh = true
+  return {
+    start(gap: number) {
+      distance = gap
+      fresh = true
+    },
+    move(gap: number) {
+      if (!distance || (fresh && Math.abs(gap - distance) < 5)) return
+      const delta = Math.log(Math.max(24, gap) / Math.max(24, distance)) * 200
+      distance = gap
+      if (!delta) return
+      const step = { delta, fresh }
+      fresh = false
+      return step
+    },
+    end() {
+      distance = 0
+    },
   }
 }
