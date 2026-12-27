@@ -33,6 +33,16 @@ export function createOrbitInput(overviewAngle = 0) {
         blocked = false
       }
       if (!blocked) {
+        // Only desktop approach follows the return arc. A pinch changes
+        // distance while the fingers independently control the heading.
+        if (outside && pinch) {
+          arc = undefined
+          crossing = 0
+          const next = Math.max(0, Math.min(1, progress - pixels / span))
+          yaw = nearestAngle(0, yaw + overviewAngle * (progress - next))
+          progress = next
+          return progress
+        }
         if (outside && pixels > 0 && !arc && Math.abs(yaw) > 0.001) {
           arc = returnArc(progress, yaw, overviewAngle)
         }
@@ -41,13 +51,13 @@ export function createOrbitInput(overviewAngle = 0) {
           const pose = arc(pixels / span)
           progress = pose.progress
           yaw = pose.yaw
-          if (pose.atDoor && !pinch) blocked = true
+          if (pose.atDoor) blocked = true
           if (pose.atDoor || pose.atStart) arc = undefined
         } else if (outside && (progress > 0 || pixels < 0)) {
           crossing = 0
           progress = Math.max(0, Math.min(1, progress - pixels / span))
-          if (progress === 0 && !pinch) blocked = true
-        } else if (!pinch || !outside) {
+          if (progress === 0) blocked = true
+        } else {
           crossing = Math.max(0, crossing + (outside ? pixels : -pixels))
           if (crossing >= 64) {
             blocked = true
@@ -106,6 +116,8 @@ function pair(a: Contact, b: Contact) {
   const dx = b.clientX - a.clientX
   const dy = b.clientY - a.clientY
   return {
+    dx,
+    dy,
     angle: Math.atan2(dy, dx),
     gap: Math.max(24, Math.hypot(dx, dy)),
     x: (a.clientX + b.clientX) / 2,
@@ -116,11 +128,14 @@ function pair(a: Contact, b: Contact) {
 export const pinchSpan = 200
 export function createTwoFingerGesture() {
   let last: ReturnType<typeof pair> | undefined
-  let mode: 'pinch' | 'twist' | 'horizontal' | 'vertical' | undefined
+  let axis = 0
+  let zoomed = false
+  let moving = false
   return {
     start(a: Contact, b: Contact) {
       last = pair(a, b)
-      mode = undefined
+      axis = last.angle
+      zoomed = moving = false
     },
     move(a: Contact, b: Contact, width: number) {
       if (!last) return
@@ -128,35 +143,40 @@ export function createTwoFingerGesture() {
       const angle = nearestAngle(last.angle, next.angle) - last.angle
       const dx = next.x - last.x
       const dy = next.y - last.y
-      const fresh = !mode
-      if (!mode) {
-        // Compare travel in pixels. Opposing vertical swipes also widen the
-        // gap, so lock the dominant motion until either finger lifts.
-        const twist = Math.abs(angle) * last.gap
-        const pinch = Math.abs(next.gap - last.gap)
-        const pan = Math.hypot(dx, dy)
-        if (Math.max(twist, pinch, pan) < 8) return
-        if (pan > Math.max(twist, pinch))
-          mode = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical'
-        else mode = twist >= pinch ? 'twist' : 'pinch'
-      }
-      const previous = last
-      last = next
-      if (mode === 'pinch')
-        return {
-          type: 'zoom' as const,
-          delta: Math.log(next.gap / previous.gap) * pinchSpan,
-          fresh,
-        }
-      const delta =
-        mode === 'twist'
+      const pan = Math.hypot(dx, dy)
+      const twist = Math.abs(angle) * last.gap
+      const pinch = Math.abs(next.gap - last.gap)
+      if (Math.max(twist, pinch, pan) < (moving ? 1 : 8)) return
+      moving = true
+
+      // Re-evaluate each sample so parallel drags can become twists or pinches.
+      const parallel = pan > Math.max(twist, pinch)
+      const turn = parallel
+        ? dragAngle(Math.abs(dx) > Math.abs(dy) ? dx : -dy, width)
+        : twist > pinch * 0.08
           ? angle
-          : dragAngle(mode === 'horizontal' ? dx : -dy, width)
-      return { type: 'turn' as const, delta }
+          : 0
+
+      // Straight opposing swipes widen the diagonal even without a pinch.
+      // Measure travel along the finger axis at the start of the twist.
+      const vx = next.dx - last.dx
+      const vy = next.dy - last.dy
+      const along = vx * Math.cos(axis) + vy * Math.sin(axis)
+      const sideways = Math.abs(along) < Math.hypot(vx, vy) * 0.1
+      const zoom =
+        !parallel && pinch > twist * 0.08 && !(sideways && twist > 0.01)
+          ? Math.log(next.gap / last.gap) * pinchSpan
+          : 0
+      const fresh = !zoomed
+      if (zoom) {
+        zoomed = true
+        axis = next.angle
+      }
+      last = next
+      return { turn, zoom, fresh }
     },
     end() {
       last = undefined
-      mode = undefined
     },
   }
 }
