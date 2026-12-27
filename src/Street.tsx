@@ -1,41 +1,15 @@
+import { Neighbours } from './Neighbours'
 import { Traffic } from './Traffic'
 import { Dundas } from './Dundas'
 import { tracks, railGauge } from './transit'
 import { MaiTea } from './MaiTea'
-import { Suspense, useLayoutEffect, useRef } from 'react'
-import * as T from 'three'
+import { Suspense } from 'react'
+import { Blocks, type Block } from './Blocks'
+import { District } from './District'
+import { sideRoads, roadWidth } from './districtPlan'
 import { lots, streetLamp } from './block'
-import { box, ball, cyl, glow, row, paint, paving, brick, glass } from './parts'
+import { box, ball, cyl, glow, row, paint, paving, glass } from './parts'
 import { Model } from './SceneProps'
-
-// Batch repeated masonry, trim and street markings into one draw per group.
-type Block = [number, number, number, number, number, number, string]
-function Blocks({ items }: { items: Block[] }) {
-  const ref = useRef<T.InstancedMesh>(null!)
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    items.forEach(([x, y, z, w, h, d, color], i) => {
-      mesh.setMatrixAt(
-        i,
-        new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
-      )
-      mesh.setColorAt(i, new T.Color(color))
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-    mesh.computeBoundingSphere()
-  }, [items])
-  return (
-    <instancedMesh
-      ref={ref}
-      args={[undefined, undefined, items.length]}
-      receiveShadow
-    >
-      <boxGeometry />
-      <meshStandardMaterial />
-    </instancedMesh>
-  )
-}
 
 const iron = '#202928',
   brass = '#b0874e'
@@ -73,6 +47,8 @@ function Road() {
   const items: Block[] = []
   for (let i = -96; i < 96; i++) {
     const x = (i + 0.5) * 1.29
+    if (sideRoads.some((center) => Math.abs(x - center) < roadWidth / 2))
+      continue
     for (let j = 0; j < 4; j++)
       if (i < -5 || i >= 5)
         items.push([
@@ -114,30 +90,15 @@ function Road() {
   )
 }
 
-const styles = {
-  books: {
-    wall: '#d9c4a1',
-    trim: '#922d39',
-    levels: 4,
-    title: 'SECOND HAND BOOKS',
-  },
-  lofts: { wall: '#8c6852', trim: '#56312a', levels: 3, title: 'THE LOFTS' },
-  hotel: { wall: '#69524b', trim: '#283e48', levels: 2, title: 'HOTEL' },
-  bakery: { wall: '#a07a59', trim: '#774037', levels: 2, title: 'BAKERY' },
-}
-const signs = Object.fromEntries(
-  Object.entries(styles).map(([id, s]) => [
-    id,
-    paint(512, 64, (c) => {
-      c.fillStyle = s.trim
-      c.fillRect(0, 0, 512, 64)
-      c.fillStyle = '#f2ca91'
-      c.font = 'bold 34px Georgia'
-      c.textAlign = 'center'
-      c.fillText(s.title, 256, 44, 470)
-    }),
-  ]),
-)
+const trim = '#922d39'
+const bookSign = paint(512, 64, (c) => {
+  c.fillStyle = trim
+  c.fillRect(0, 0, 512, 64)
+  c.fillStyle = '#f2ca91'
+  c.font = 'bold 34px Georgia'
+  c.textAlign = 'center'
+  c.fillText('SECOND HAND BOOKS', 256, 44, 470)
+})
 
 const limestone = paint(768, 832, (c) => {
   c.fillStyle = '#937f68'
@@ -212,12 +173,12 @@ function bookshopDetails(items: Block[], h: number) {
   }
 }
 
-function Neighbor({ kind }: { kind: keyof typeof styles }) {
-  const { wall, trim, levels } = styles[kind]
-  const books = kind === 'books'
+function Bookshop() {
+  const wall = '#d9c4a1',
+    levels = 4
   const h = levels * 3.2 + 0.55
   const items: Block[] = []
-  if (books) bookshopDetails(items, h)
+  bookshopDetails(items, h)
   for (let side = 0; side < 4; side++) {
     const across = side % 2 === 0
     const span = across ? 12 : 7
@@ -253,8 +214,7 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
           0.045,
           (i * 3 + j * 2 + side + levels) % 5 < 2 ? '#ffbe71' : '#374044',
         )
-        if (books) detail(x, y + 1.05, 0.15, 1.85, 0.17, 0.42, '#e8dbc3')
-        else detail(x, y, 0.2, 0.07, 1.8, 0.06, iron)
+        detail(x, y + 1.05, 0.15, 1.85, 0.17, 0.42, '#e8dbc3')
         detail(x, y + 0.25, 0.2, 1.32, 0.07, 0.06, iron)
         detail(x, y - 1, 0.16, 1.8, 0.14, 0.37, '#aa8b6c')
       }
@@ -265,12 +225,9 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
       {box(0, h / 2, 0, 12, h, 7, wall)}
       <mesh position={[0, h / 2, 3.51]}>
         <planeGeometry args={[12, h]} />
-        <meshStandardMaterial
-          map={books ? limestone : brick}
-          color={books ? '#ffffff' : '#cab6a3'}
-        />
+        <meshStandardMaterial map={limestone} />
       </mesh>
-      {box(0, h, 0, 12.43, 0.31, 7.4, books ? '#e5cda8' : trim)}
+      {box(0, h, 0, 12.43, 0.31, 7.4, '#e5cda8')}
       {box(0, h + 0.17, 0, 12.12, 0.11, 7.13, iron)}
       {box(-3, h + 0.58, -1, 2.3, 0.84, 1.7, '#5a554b')}
       {box(-3, h + 1, -1, 2.48, 0.11, 1.82, iron)}
@@ -290,17 +247,10 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
           {box(0, -1.25, 0.08, 2.18, 0.13, 0.28, trim)}
         </group>
       ))}
-      <mesh position={[books ? -2.1 : 0, 3.32, 3.8]}>
+      <mesh position={[-2.1, 3.32, 3.8]}>
         <planeGeometry args={[6.4, 0.8]} />
-        <meshBasicMaterial map={signs[kind]} />
+        <meshBasicMaterial map={bookSign} />
       </mesh>
-      {!books &&
-        row(2, (i) => (
-          <group position={[(i ? 1 : -1) * 3.42, 2.85, 4.16]} rotation-x={0.29}>
-            {box(0, 0, 0, 4.55, 0.14, 1.12, trim)}
-            {box(0, -0.08, 0.53, 4.55, 0.21, 0.08, '#bb965d')}
-          </group>
-        ))}
     </>
   )
 }
@@ -308,8 +258,10 @@ function Neighbor({ kind }: { kind: keyof typeof styles }) {
 export function Street() {
   return (
     <>
+      <District />
       <Road />
       <Traffic />
+      <Neighbours />
       {lots.map((lot) => (
         <group key={lot.x + ',' + lot.z} position={[lot.x, 0, lot.z]}>
           {'url' in lot ? (
@@ -321,7 +273,7 @@ export function Street() {
           ) : lot.building === 'tea' ? (
             <MaiTea />
           ) : (
-            <Neighbor kind={lot.building} />
+            <Bookshop />
           )}
         </group>
       ))}

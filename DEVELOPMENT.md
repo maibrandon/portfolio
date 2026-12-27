@@ -14,7 +14,7 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 
 - Edit people, copy, prop placements and orthographic views in src/world.ts. Each section is shared by Navigation and Guest. Home shows Exterior, Booth shows Interior and a section adds an HTML panel. Escape steps back.
 - For a decorative object, export a GLB from Blender with the pivot at its base. Place it in public/models and add an entry to props, for example `{scene:'booth',url:'/models/cup.glb',position:[0.5,1.88,2],scale:1}`. Y points up. Add `section:'Interests'` to make it open that existing section. Use a matching HTML action for new destinations.
-- The street uses six lots. The interactive pub stays at the origin. Edit the other five entries in `src/block.ts`. To replace the bookshop, change its entry to `{ x: -13, z: 0, url: '/models/shop.glb', scale: 1 }`. Use a ground-level pivot centered on the footprint, face +Z, and aim for a footprint of 12 × 7 world units. The sidewalk starts at Z = 3. Use the existing street props list in `src/world.ts` for additional interactive objects. The shop windows and neighboring doors are decorative.
+- The interactive pub stays at the origin. Edit the two neighboring storefronts in `src/block.ts`. To replace the bookshop, change its entry to `{ x: -13, z: 0, url: '/models/shop.glb', scale: 1 }`. Use a ground-level pivot centered on the footprint, face +Z, and aim for a footprint of 12 × 7 world units. The sidewalk starts at Z = 3. Use the existing street props list in `src/world.ts` for additional interactive objects. The shop windows and neighboring doors are decorative.
 - Replace Figure inside Guest in src/Interior.tsx with a Suspense-wrapped Model using your GLB. Keep Guest for positioning, pointer events and hover feedback. Import Model from src/SceneProps.tsx. Model uses Drei useGLTF and Clone. Keep textures small, reuse materials and test on mobile. No GLB is bundled yet.
 - Before launch supply the résumé, work history, leadership and contact information. Review the sample copy in world.ts.
 - Check desktop and phone layouts. Try entering by door and scroll, skip, select each guest, return, and use keyboard navigation with reduced motion. Verify direct links in the menu while the scene loads.
@@ -33,6 +33,13 @@ Run the gesture tests with `node --experimental-strip-types --test tests/orbit.t
 
 ## Dundas Street
 
-The crossing is mid-block. Keep the single street name until a side street is modeled. Edit tracks, overhead spans and passing times in `src/transit.ts`. Each service crosses X = 0 at its configured second and repeats after its period. Speeds use world units per second. Keep the wrap point beyond the camera view and check spacing before adding traffic.
+The pub crossing is mid-block. Side streets intersect Dundas beyond the storefronts. Edit tracks, overhead spans and passing times in `src/transit.ts`. Each service crosses X = 0 at its configured second and repeats after its period. Speeds use world units per second. Keep the wrap point beyond the camera view and check spacing before adding traffic.
 
 `src/Dundas.tsx` builds the street furniture and wires. `src/Traffic.tsx` renders the vehicles. Reduced motion holds them still. Check both modes, including the zoomed-out view, and run all tests with `node --experimental-strip-types --test tests/*.test.mjs`.
+
+## Neighbourhood and holidays
+
+- Edit `src/districtPlan.ts` to move surrounding buildings, parks and the holiday displays. Each background building uses X, Z, width, depth, storeys and a style. Choose `bay`, `brick` or `glass`. Keep side roads and sidewalk approaches clear. For a custom GLB, remove the matching generated building and place the model through the street prop configuration.
+- `District.tsx` batches street geometry and landscaping with `Blocks.tsx`. `Gardens.tsx` builds the illuminated conservatory and fountain. The painted path coordinates are local to the garden.
+- `Promenade.tsx` batches the holiday bulbs and halos across the walkway and storefronts. Tree and bench positions are relative to the promenade center. Bench sides are −1 for the garden and +1 for the shops.
+- The decorative people in `Neighbours.tsx` use the `neighbours` array. The wave respects reduced motion. Keep the glowing pub door clear when changing their positions.
