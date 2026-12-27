@@ -8,6 +8,7 @@ import {
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { Vector3, type Group } from 'three'
 import { gsap } from 'gsap'
+import { carryPose } from './carry'
 import { returnRoute, type Zone } from './returnRoute'
 
 export type Pickup = {
@@ -26,6 +27,7 @@ export function usePickup(
   pause?: (value: boolean) => void,
 ) {
   const slot = useContext(PickupContext)
+  const body = useRef<Group>(null!)
   const own = useRef<Group>(null!)
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
@@ -61,12 +63,25 @@ export function usePickup(
     const pitch = Math.max(0.2, camera.matrixWorld.elements[9])
     const point = home.clone()
     let held = false
+    let pose: ReturnType<typeof carryPose>
+    const lift = { amount: 0 }
+    let start = 0
+    const wiggle = (time: number) => {
+      pose(time - start, lift.amount)
+      invalidate()
+    }
+    function stopLift() {
+      gsap.ticker.remove(wiggle)
+      gsap.killTweensOf(lift)
+    }
     function restore() {
       if (slot?.current === session) slot.current = null
       animation.current?.kill()
       animation.current = null
       cleanup.current = null
       if (!held) return
+      stopLift()
+      pose(0, 0)
       model.position.copy(origin)
       model.rotation.y = yaw
       left.rotation.x = a
@@ -89,17 +104,24 @@ export function usePickup(
           model.userData.held = true
           if (model.name) scene?.setAttribute('data-away-' + model.name, '')
           pause?.(true)
+          pose = carryPose(body.current, rightward)
+          if (reduced) pose(0, 1, true)
+          else {
+            start = gsap.ticker.time
+            gsap.to(lift, { amount: 1, duration: 0.28, ease: 'back.out(1.5)' })
+            gsap.ticker.add(wiggle)
+          }
         }
         point
           .copy(home)
           .addScaledVector(rightward, (x - startX) / camera.zoom)
           .addScaledVector(depth, (y - startY) / (camera.zoom * pitch))
-        point.y += 0.22
         model.position.copy(parent.worldToLocal(point))
         invalidate()
       },
       end(cancel) {
         if (!held || cancel || reduced) return restore()
+        stopLift()
         const drop = model.getWorldPosition(point)
         const { points, speed, far } = returnRoute(zone, home, drop)
         const timeline = gsap.timeline({ onComplete: restore })
@@ -108,12 +130,36 @@ export function usePickup(
         let distance = 0
         const local = (i: number) =>
           parent.worldToLocal(new Vector3(points[i].x, home.y, points[i].z))
-        timeline.to(model.position, {
-          ...local(0),
-          duration: 0.14,
-          ease: 'power2.out',
-          onUpdate: () => invalidate(),
+        const heldTime = gsap.ticker.time - start
+        const settle = () => {
+          pose(heldTime, lift.amount)
+          invalidate()
+        }
+        // Even a flick released before the first animation frame gets a short hop.
+        if (lift.amount < 0.5) {
+          timeline.to(lift, {
+            amount: 0.5,
+            duration: 0.08,
+            ease: 'power2.out',
+            onUpdate: settle,
+          })
+        }
+        timeline.to(lift, {
+          amount: 0,
+          duration: 0.24,
+          ease: 'bounce.out',
+          onUpdate: settle,
         })
+        timeline.to(
+          model.position,
+          {
+            ...local(0),
+            duration: 0.14,
+            ease: 'power2.out',
+            onUpdate: () => invalidate(),
+          },
+          '<',
+        )
         for (let i = 1; i < points.length; i++) {
           const from = local(i - 1),
             to = local(i)
@@ -150,5 +196,5 @@ export function usePickup(
     slot.current = session
     cleanup.current = restore
   }
-  return { root: own, down }
+  return { root: own, body, down }
 }

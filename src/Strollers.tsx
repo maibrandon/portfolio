@@ -157,9 +157,10 @@ function Walker({ index }: { index: number }) {
             size: dog ? 1 : 0.92,
             pose: dog ? 'leash' : 'walk',
           }}
-        />
+        >
+          {dog && <Dog />}
+        </WinterCoat>
       </group>
-      {dog && <Dog />}
     </group>
   )
 }
