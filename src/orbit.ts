@@ -145,7 +145,7 @@ export function createTwoFingerGesture() {
       if (mode === 'pinch')
         return {
           type: 'zoom' as const,
-          delta: Math.log(previous.gap / next.gap) * pinchSpan,
+          delta: Math.log(next.gap / previous.gap) * pinchSpan,
           fresh,
         }
       const delta =

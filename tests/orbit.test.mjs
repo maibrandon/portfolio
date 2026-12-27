@@ -86,14 +86,15 @@ import { createTwoFingerGesture } from '../src/orbit.ts'
 const left = (x, y = 0) => ({ identifier: 1, clientX: x, clientY: y })
 const right = (x, y = 0) => ({ identifier: 2, clientX: x, clientY: y })
 
-test('bringing fingers together approaches, spreading pulls back and release stops tracking', () => {
+test('bringing fingers together pulls back, spreading approaches and release stops tracking', () => {
   const gesture = createTwoFingerGesture()
   gesture.start(left(0), right(100))
   assert.equal(gesture.move(left(0), right(103), 390), undefined)
   const close = gesture.move(left(15), right(85), 390)
   const far = gesture.move(left(0), right(100), 390)
   assert.equal(close.type, 'zoom')
-  assert.ok(close.delta > 0)
+  assert.ok(close.delta < 0)
+  assert.ok(far.delta > 0)
   assert.equal(close.fresh, true)
   assert.equal(far.fresh, false)
   assert.ok(Math.abs(close.delta + far.delta) < 1e-8)
