@@ -43,3 +43,12 @@ test('trips between the promenade and park use the Dundas crosswalk in both dire
     trip.points.reverse(),
   )
 })
+
+test('shop roof drops approach the edge facing home', () => {
+  const roof = { x: 0, z: -1, y: 7.37 }
+  assert.ok(returnRoute('shops', { x: 1, z: 6 }, roof).points[0].z > 4)
+  assert.ok(
+    returnRoute('promenade', { x: 1, z: -6 }, { ...roof, z: 1 }).points[0].z <
+      -4,
+  )
+})

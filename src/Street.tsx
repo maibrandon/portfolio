@@ -85,8 +85,10 @@ function Road() {
       </mesh>
       {box(0, -0.085, 12.8, 247.68, 0.06, 9.8, '#323339')}
       <Blocks items={items} />
-      <Lamp />
-      <Dundas />
+      <group userData={{ noLanding: true }}>
+        <Lamp />
+        <Dundas />
+      </group>
     </>
   )
 }

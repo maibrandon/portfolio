@@ -1,3 +1,4 @@
+import { PlacementMarker } from './PlacementMarker'
 import { usePickup } from './usePickup'
 import { friends } from './districtPlan'
 import { ball, cyl, row } from './parts'
@@ -109,19 +110,20 @@ function Face({ barney }: { barney: boolean }) {
 }
 
 function Friend({ name }: { name: keyof typeof friends }) {
-  const { root, body, down } = usePickup('shops')
+  const { root, body, marker, down } = usePickup('shops')
   const barney = name === 'Barney'
   const { x, z, turn, size } = friends[name]
   const { torso, head, mitten, greet } = useGreeting(false)
   return (
     <group
       ref={root}
+      userData={{ resident: true }}
       name={name}
       position={[x, 0.06, z]}
       rotation-y={turn}
       scale={size}
     >
-      {ball(0, 0.018, 0, 0.444, 0.015, 0.31, '#46352b')}
+      <PlacementMarker marker={marker} />
       <group ref={body}>
         <mesh position-y={1.12} onPointerDown={down} onClick={greet}>
           <boxGeometry args={[1.04, 2.24, 0.85]} />

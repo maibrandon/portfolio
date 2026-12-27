@@ -1,3 +1,4 @@
+import { PlacementMarker } from './PlacementMarker'
 import { usePickup } from './usePickup'
 import type { RefObject } from 'react'
 import { DoorwayFriends } from './DoorwayFriends'
@@ -36,7 +37,7 @@ export function WinterCoat({
 }) {
   const { x, z, turn, size, coat, scarf, skin, pose } = person
   const walking = pose === 'walk' || pose === 'leash'
-  const { root, body, down } = usePickup(
+  const { root, body, marker, down } = usePickup(
     pose === 'leash' ? 'park' : walking ? 'promenade' : 'shops',
     walker,
     pause,
@@ -63,8 +64,14 @@ export function WinterCoat({
     return () => context.revert()
   }, [invalidate])
   return (
-    <group ref={root} position={[x, 0.06, z]} rotation-y={turn} scale={size}>
-      {ball(0, 0.018, 0, 0.45, 0.015, 0.3, '#44342a')}
+    <group
+      ref={root}
+      userData={{ resident: true }}
+      position={[x, 0.06, z]}
+      rotation-y={turn}
+      scale={size}
+    >
+      <PlacementMarker marker={marker} />
       <group ref={body}>
         <mesh position-y={1.08} onPointerDown={down} onClick={greet}>
           <boxGeometry args={[1.02, 2.16, 0.82]} />

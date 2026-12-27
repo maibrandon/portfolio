@@ -21,7 +21,7 @@ function Dog() {
         <tubeGeometry args={[lead, 10, 0.022, 5, false]} />
         <meshBasicMaterial color="#b92430" />
       </mesh>
-      <group position={[0.4, 0, 1.2]}>
+      <group name="dog" position={[0.4, 0, 1.2]}>
         {ball(0, 0.43, 0, 0.23, 0.23, 0.43, ginger)}
         {ball(0, 0.42, 0.23, 0.231, 0.23, 0.21, cream)}
         {ball(0, 0.56, 0.22, 0.246, 0.1, 0.16, '#d42838')}
@@ -140,6 +140,7 @@ function Walker({ index }: { index: number }) {
   return (
     <group
       ref={root}
+      userData={{ resident: true }}
       position={[
         0,
         dog ? 0.12 : 0.075,

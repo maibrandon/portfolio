@@ -3,6 +3,8 @@ import { Promenade } from './Promenade'
 import { Gardens } from './Gardens'
 import { Blocks, type Block } from './Blocks'
 import {
+  gardenBenchXs,
+  parkBenchXs,
   sideRoads,
   roadWidth,
   northRoad,
@@ -268,7 +270,7 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
   tree(3.35, -17.45, 0.99, 0)
   tree(5.52, -11.31, 0.78, 3)
   tree(16.6, -16.48, 1.18, 2)
-  for (const x of [-14, 3, 14]) {
+  for (const x of gardenBenchXs) {
     solid.push(
       [x, 0.52, -12.15, 2.34, 0.16, 0.59, '#aa7548'],
       [x, 0.88, -12.44, 2.34, 0.6, 0.14, '#b78349'],
@@ -276,7 +278,7 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
     for (const dx of [-0.9, 0.9])
       solid.push([x + dx, 0.35, -12.15, 0.1, 0.58, 0.52, charcoal])
   }
-  for (const x of [-10, -4, 6, 17]) {
+  for (const x of parkBenchXs) {
     solid.push(
       [x, 0.51, 22.93, 3, 0.17, 0.68, '#a06b42'],
       [x, 0.94, 23.26, 3, 0.57, 0.12, '#a06b42'],
