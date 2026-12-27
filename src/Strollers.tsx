@@ -119,8 +119,14 @@ function Walker({ index }: { index: number }) {
   // Traffic already wakes the street periodically. Only request continuous
   // updates for walkers in view, including a margin for the dog and leash.
   const point = useMemo(() => new Vector3(), [])
-  useFrame(({ clock, camera, size }) => {
-    const moving = animate.current?.(clock.elapsedTime)
+  const delay = useRef(0)
+  useFrame(({ clock, camera, size }, delta) => {
+    if (root.current.userData.held) {
+      delay.current += delta
+      root.current.visible = true
+      return
+    }
+    const moving = animate.current?.(clock.elapsedTime - delay.current)
     camera.updateMatrixWorld()
     point.copy(root.current.position)
     point.y += 1
@@ -142,6 +148,7 @@ function Walker({ index }: { index: number }) {
     >
       <group position-y={-0.06}>
         <WinterCoat
+          walker={root}
           person={{
             ...outfit,
             turn: 0,
@@ -150,9 +157,10 @@ function Walker({ index }: { index: number }) {
             size: dog ? 1 : 0.92,
             pose: dog ? 'leash' : 'walk',
           }}
-        />
+        >
+          {dog && <Dog />}
+        </WinterCoat>
       </group>
-      {dog && <Dog />}
     </group>
   )
 }

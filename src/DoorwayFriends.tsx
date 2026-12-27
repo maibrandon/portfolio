@@ -1,3 +1,4 @@
+import { usePickup } from './usePickup'
 import { friends } from './districtPlan'
 import { ball, cyl, row } from './parts'
 import { StaticParts } from './StaticParts'
@@ -108,24 +109,35 @@ function Face({ barney }: { barney: boolean }) {
 }
 
 function Friend({ name }: { name: keyof typeof friends }) {
+  const { root, body, down } = usePickup('shops')
   const barney = name === 'Barney'
   const { x, z, turn, size } = friends[name]
   const { torso, head, mitten, greet } = useGreeting(false)
   return (
-    <group position={[x, 0.06, z]} rotation-y={turn} scale={size}>
-      <mesh position-y={1.12} onClick={greet}>
-        <boxGeometry args={[1.04, 2.24, 0.85]} />
-        <meshBasicMaterial visible={false} />
-      </mesh>
-      <StaticParts>
-        {ball(0, 0.018, 0, 0.444, 0.015, 0.31, '#46352b')}
+    <group
+      ref={root}
+      name={name}
+      position={[x, 0.06, z]}
+      rotation-y={turn}
+      scale={size}
+    >
+      {ball(0, 0.018, 0, 0.444, 0.015, 0.31, '#46352b')}
+      <group ref={body}>
+        <mesh position-y={1.12} onPointerDown={down} onClick={greet}>
+          <boxGeometry args={[1.04, 2.24, 0.85]} />
+          <meshBasicMaterial visible={false} />
+        </mesh>
+
         {row(2, (i) => (
-          <group position-x={i ? 0.143 : -0.143}>
-            {ball(0, 0.048, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
-            {cyl(0, 0.341, 0, 0.124, 0.53, barney ? '#35353e' : '#354963')}
+          <group
+            name={i ? 'rightLeg' : 'leftLeg'}
+            position={[i ? 0.143 : -0.143, 0.53, 0]}
+          >
+            {ball(0, -0.482, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
+            {cyl(0, -0.189, 0, 0.124, 0.53, barney ? '#35353e' : '#354963')}
             {ball(
               0,
-              0.091,
+              -0.439,
               0.053,
               0.133,
               0.1,
@@ -134,43 +146,43 @@ function Friend({ name }: { name: keyof typeof friends }) {
             )}
           </group>
         ))}
-      </StaticParts>
-      <group ref={torso}>
-        <Outfit barney={barney} />
-        <group position-y={1.573} rotation-y={barney ? 0.52 : -0.36}>
-          <group ref={head}>
-            <Face barney={barney} />
-          </group>
-        </group>
-        {row(2, (i) => (
-          <group
-            position={[i ? 0.305 : -0.305, 1.126, 0]}
-            rotation={[-0.17, 0, i ? 0.14 : -0.14]}
-          >
-            <group ref={i ? mitten : undefined}>
-              {ball(0, -0.221, 0, 0.119, 0.327, 0.135, barney ? suit : navy)}
-              {cyl(0, -0.458, 0, 0.093, 0.05, barney ? '#fff7ef' : '#adcbe5')}
-              {ball(
-                i ? -0.057 : 0.057,
-                -0.512,
-                0.08,
-                0.05,
-                0.061,
-                0.046,
-                barney ? '#f4be8c' : '#d99666',
-              )}
-              {ball(
-                0,
-                -0.52,
-                0,
-                0.096,
-                0.109,
-                0.105,
-                barney ? '#f4be8c' : '#d99666',
-              )}
+        <group ref={torso}>
+          <Outfit barney={barney} />
+          <group position-y={1.573} rotation-y={barney ? 0.52 : -0.36}>
+            <group ref={head}>
+              <Face barney={barney} />
             </group>
           </group>
-        ))}
+          {row(2, (i) => (
+            <group
+              position={[i ? 0.305 : -0.305, 1.126, 0]}
+              rotation={[-0.17, 0, i ? 0.14 : -0.14]}
+            >
+              <group ref={i ? mitten : undefined}>
+                {ball(0, -0.221, 0, 0.119, 0.327, 0.135, barney ? suit : navy)}
+                {cyl(0, -0.458, 0, 0.093, 0.05, barney ? '#fff7ef' : '#adcbe5')}
+                {ball(
+                  i ? -0.057 : 0.057,
+                  -0.512,
+                  0.08,
+                  0.05,
+                  0.061,
+                  0.046,
+                  barney ? '#f4be8c' : '#d99666',
+                )}
+                {ball(
+                  0,
+                  -0.52,
+                  0,
+                  0.096,
+                  0.109,
+                  0.105,
+                  barney ? '#f4be8c' : '#d99666',
+                )}
+              </group>
+            </group>
+          ))}
+        </group>
       </group>
     </group>
   )

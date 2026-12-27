@@ -1,3 +1,4 @@
+import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
@@ -155,7 +156,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     setManual(true)
     setYaw(input.turn(delta))
   }
-  const { touching, ...drag } = useOrbitDrag(home, turn, move)
+  const { touching, pickup, ...drag } = useOrbitDrag(home, turn, move)
   useLayoutEffect(() => {
     if (!home || entering) return
     function key(e: KeyboardEvent) {
@@ -242,6 +243,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         {...drag}
         onWheel={(e) => {
           if (
+            pickup.current ||
             touching.current ||
             e.ctrlKey ||
             Math.abs(e.deltaX) > Math.abs(e.deltaY)
@@ -290,7 +292,9 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             shadow-camera-bottom={-10}
           />
           {page === 'Home' ? (
-            <Building enter={enter} aura={aura} />
+            <PickupContext.Provider value={entering ? null : pickup}>
+              <Building enter={enter} aura={aura} />
+            </PickupContext.Provider>
           ) : (
             <Interior go={go} />
           )}

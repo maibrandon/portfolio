@@ -82,3 +82,12 @@ Frame times varied across runs. The 6× CPU trace still had a roughly 50 ms p95 
 3. Use existing light batches and ground pools for decorative lights. Keep the demand render loop. Avoid React updates per frame and stop animation work on cleanup. Verify idle behaviour, reduced motion and repeated street-to-booth transitions.
 4. Inspect close, wide, side and rear views during rotation. Adjacent surfaces should meet without competing top faces. For example, subtract tread thickness from each stair riser to avoid depth flicker.
 5. Test drag, pinch with rotation, touch targets, keyboard navigation and booth entry. Compare screenshots before accepting a speedup. Preserve the lighting, resolution, gestures and visual detail.
+
+## Moving street characters
+
+Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera still orbits from empty space. Adding a second finger cancels the pickup and starts the normal camera gesture. Reduced motion keeps the held character raised without wiggling and returns them immediately on release.
+
+- `src/usePickup.ts` moves one group from its ground pivot. Keep the ground shadow outside the body group. The shoulder sway and kick in `src/carry.ts` move only that group. Keep the named leftLeg and rightLeg pivots inside it and outside static batches. Pass a walker root when a companion such as a dog needs to travel with the person. Pause any timeline that writes to the same transform during pickup and return.
+- `src/returnRoute.ts` defines the three home areas. The walking radius is five world units for the shops, six for the promenade, and seven for the park. Leaving either the local radius or the area's Z bounds triggers a run. The normal speed matches the strollers at 1.6 units per second. Runs cover at least six units per second and scale up on long detours.
+- The nearest curb or pavement takes drops over roads or rooftops. Keep the shop corners and crossing waypoints aligned with the street when moving buildings. These paths do not simulate traffic lights, approaching vehicles or individual props.
+- Verify a tap, short drag, distant drop, camera drag, and two-finger takeover in the same session. Grab the same character again during landing and mid-return. A tap should wave and resume the return, while a second drag should start from the current position and preserve the original destination. Check that the walker resumes their route and that dialogue reappears after both friends return.

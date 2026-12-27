@@ -7,6 +7,8 @@ import {
 } from 'react'
 import { createTwoFingerGesture, pinchSpan, dragAngle, dragAxis } from './orbit'
 
+import type { Pickup } from './usePickup'
+
 type Drag = {
   id: number
   x: number
@@ -20,11 +22,17 @@ export function useOrbitDrag(
   zoom: (delta: number, span: number, fresh: boolean, pinch?: boolean) => void,
 ) {
   const [gesture] = useState(createTwoFingerGesture)
+  const pickup = useRef<Pickup | null>(null)
   const touching = useRef(false)
   const active = useRef<Drag | null>(null)
   const suppressClick = useRef(false)
+  function release(cancel: boolean) {
+    pickup.current?.end(cancel)
+    pickup.current = null
+  }
   function end(e: PointerEvent<HTMLDivElement>) {
     if (active.current?.id !== e.pointerId) return
+    release(e.type !== 'pointerup')
     active.current = null
     delete e.currentTarget.dataset.dragging
   }
@@ -34,6 +42,7 @@ export function useOrbitDrag(
   }
   return {
     touching,
+    pickup,
     // Touch events give both positions together, avoiding a zoom wobble
     // when two fingers move in parallel. Pointer events handle single drags.
     onTouchStartCapture(e: TouchEvent<HTMLDivElement>) {
@@ -42,6 +51,7 @@ export function useOrbitDrag(
       active.current = null
       suppressClick.current = true
       delete e.currentTarget.dataset.dragging
+      release(true)
       gesture.start(e.targetTouches[0], e.targetTouches[1])
     },
     onTouchMoveCapture(e: TouchEvent<HTMLDivElement>) {
@@ -59,6 +69,7 @@ export function useOrbitDrag(
     onPointerDownCapture(e: PointerEvent<HTMLDivElement>) {
       if (touching.current && e.pointerType !== 'touch') return
       if (!e.isPrimary) {
+        release(true)
         suppressClick.current = true
         active.current = null
         delete e.currentTarget.dataset.dragging
@@ -84,6 +95,11 @@ export function useOrbitDrag(
       drag.axis ??= dragAxis(dx, dy, e.pointerType === 'touch')
       if (!drag.axis) return
       suppressClick.current = true
+      if (pickup.current) {
+        e.currentTarget.dataset.dragging = 'true'
+        pickup.current.move(e.clientX, e.clientY)
+        return
+      }
       drag.x = e.clientX
       drag.y = e.clientY
       if (!outside && drag.axis === 'vertical')
