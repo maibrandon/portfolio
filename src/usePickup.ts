@@ -29,6 +29,7 @@ export function usePickup(
   pause?: (value: boolean) => void,
 ) {
   const slot = useContext(PickupContext)
+  const marker = useRef<Group>(null!)
   const body = useRef<Group>(null!)
   const own = useRef<Group>(null!)
   const world = useThree((s) => s.scene)
@@ -83,7 +84,10 @@ export function usePickup(
         if (hit.y > 2 || surface > 0 || surfaces.height(ground.x, ground.z) > 0)
           point.copy(hit)
       }
-      point.y = Math.max(point.y, surfaces.height(point.x, point.z) + 0.01)
+      const floor = surfaces.height(point.x, point.z)
+      point.y = Math.max(point.y, floor + 0.01)
+      marker.current.position.y =
+        (Math.max(floor, home.y) + 0.02 - point.y) / own.current.scale.y
       model.position.copy(parent.worldToLocal(point))
     }
     let held = false
@@ -96,6 +100,7 @@ export function usePickup(
       invalidate()
     }
     function stopLift() {
+      if (marker.current) marker.current.visible = false
       gsap.ticker.remove(wiggle)
       gsap.killTweensOf(lift)
     }
@@ -140,6 +145,7 @@ export function usePickup(
             pause?.(true)
           }
           surfaces = streetSurfaces(world)
+          marker.current.visible = true
           held = true
           pose = carryPose(body.current, rightward)
           if (reduced) pose(0, 1, true)
@@ -224,7 +230,7 @@ export function usePickup(
             model.rotation.y = frame.yaw
             left.rotation.x = swing * (far ? 0.72 : 0.44) - tuck * 0.95
             right.rotation.x = -swing * (far ? 0.72 : 0.44) + tuck * 0.54
-            // The ground shadow stays on the surface while the body vaults.
+            // Keep the motion root on the surface during the vault.
             point.set(frame.x, home.y + frame.floor, frame.z)
             model.position.copy(parent.worldToLocal(point))
             rig.position.y = (air + Math.abs(swing) * 0.055) / model.scale.y
@@ -237,5 +243,5 @@ export function usePickup(
     slot.current = session
     cleanup.current = restore
   }
-  return { root: own, body, down }
+  return { root: own, body, marker, down }
 }
