@@ -30,3 +30,9 @@ Hold the left mouse button and drag horizontally to turn around the pub. Release
 Start at an angle showing the entrance and the right side of the pub. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens drag up to approach or down to back away. Stop anywhere along the orbit. Once you reach the door, use a fresh downward scroll to enter. Scroll up inside to exit. Browser pinch zoom remains available. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
 
 Run the gesture tests with `node --experimental-strip-types --test tests/orbit.test.mjs`.
+
+## Dundas Street
+
+The crossing is mid-block. Keep the single street name until a side street is modeled. Edit tracks, overhead spans and passing times in `src/transit.ts`. Each service crosses X = 0 at its configured second and repeats after its period. Speeds use world units per second. Keep the wrap point beyond the camera view and check spacing before adding traffic.
+
+`src/Dundas.tsx` builds the street furniture and wires. `src/Traffic.tsx` renders the vehicles. Reduced motion holds them still. Check both modes, including the zoomed-out view, and run all tests with `node --experimental-strip-types --test tests/*.test.mjs`.
