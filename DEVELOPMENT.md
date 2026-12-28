@@ -21,7 +21,7 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 
 ## Interior layout and guests
 
-- `src/PubRoom.tsx` defines the room bounds, secondary booth, table and pendant positions. Preserve the aisle in front of the main booth. The walls facing away from the viewer cut away during orbit. Keep their contents inside each Wall group so the decor disappears with the wall.
+- `src/roomPlan.ts` defines the rectangular bounds, secondary booths, tables, bar and pendant positions for `src/PubRoom.tsx`. The widest zoom shows a rotating overhead plan. Its framing comes from the same dimensions. Preserve the aisle in front of the main booth. The walls facing away from the viewer cut away during orbit. Keep their contents inside each Wall group so the decor disappears with the wall.
 - `src/FriendModel.tsx` supplies the same Ted and Barney models and legs to both scenes. `src/BoothFriends.tsx` defines the other seated guests. Preserve the named hip, leg, neck and sleeve pivots when swapping a walker model, or adapt `src/useBoothWalk.ts` at the same time.
 - Ted and Barney need the two open end seats. The walking timelines use opposite sides of the aisle and pause together during hover or a portfolio view. Reduced motion keeps the group seated. Check both moving targets, the full room at a half turn, a touch selection and a second zoom-out gesture before releasing.
 

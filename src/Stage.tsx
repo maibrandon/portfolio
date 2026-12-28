@@ -1,3 +1,4 @@
+import { cx, cz, planSize } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useThree } from '@react-three/fiber'
@@ -91,20 +92,26 @@ function Camera({
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
     if (page === 'Booth') {
-      const far = views.Room
-      target.lerp(new T.Vector3(...far.target), progress)
-      orbit.theta += yaw
+      const overhead = T.MathUtils.smoothstep(progress, 0.8, 1)
+      const reveal = T.MathUtils.smoothstep(progress, 0.45, 0.82)
+      const framing = T.MathUtils.lerp(progress, 1, reveal)
+      target.lerp(new T.Vector3(cx, 1.7, cz), framing)
+      orbit.theta = yaw + orbit.theta * (1 - overhead)
       const side = Math.abs(Math.sin(orbit.theta))
-      orbit.phi = T.MathUtils.lerp(orbit.phi, 1.08 - 0.3 * side, progress)
+      const inclined = T.MathUtils.lerp(orbit.phi, 1.08 - 0.3 * side, progress)
+      orbit.phi = inclined * (1 - overhead)
+      const plan = planSize(yaw)
+      const wideZoom = Math.min(
+        size.width / plan.width,
+        size.height / plan.height,
+      )
+      // Keep the booth scale stable during close orbits. Pull back to the
+      // whole cutaway before tilting into the overhead view.
+      const openingZoom = Math.min(size.width / 48, size.height / 26)
       logZoom = T.MathUtils.lerp(
         logZoom,
-        Math.log(
-          Math.min(
-            size.width / (far.width + 6 * side),
-            size.height / (far.height + 18 * side),
-          ),
-        ),
-        progress,
+        Math.log(T.MathUtils.lerp(openingZoom, wideZoom, reveal)),
+        framing,
       )
     }
     if (guest) {
@@ -129,9 +136,14 @@ function Camera({
       camera.position
         .setFromSphericalCoords(current.radius, current.phi, current.theta)
         .add(target)
-      camera.lookAt(target)
+      // At the zenith lookAt has no unique up vector. Preserve the heading
+      // explicitly so a drag can still turn the plan through a full circle.
+      if (current.phi < 0.001)
+        camera.rotation.set(current.phi - Math.PI / 2, current.theta, 0, 'YXZ')
+      else camera.lookAt(target)
       camera.zoom = Math.exp(current.logZoom)
       camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
       invalidate()
     }
     const last = previous.current
