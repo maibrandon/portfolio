@@ -273,15 +273,23 @@ function Wall({
   yaw: number
   children: ReactNode
 }) {
-  const wall = useRef<Group>(null!)
-  useFrame(({ camera }) => {
-    const m = camera.matrixWorld.elements
-    wall.current.visible = m[8] * Math.sin(yaw) + m[10] * Math.cos(yaw) > -0.02
-  })
   return (
-    <group ref={wall} position={[x, 0, z]} rotation-y={yaw}>
+    <group position={[x, 0, z]} rotation-y={yaw}>
       <StaticParts>
         {box(0, 3, 0, w, 6, 0.32, pine)}
+        {box(0, 0.24, -0.19, w, 0.46, 0.08, trim)}
+        {box(0, 5.71, -0.18, w, 0.06, 0.04, gold)}
+        {row(Math.round(w / 4) + 1, (i) =>
+          box(
+            (w - 0.36) * (i / Math.round(w / 4) - 0.5),
+            3,
+            -0.18,
+            0.21,
+            5.84,
+            0.08,
+            trim,
+          ),
+        )}
         {box(0, 0.92, 0.16, w, 1.84, 0.22, oak)}
         {row(Math.floor(w), (i) =>
           box(i - (Math.floor(w) - 1) / 2, 0.96, 0.28, 0.85, 1.44, 0.06, trim),
