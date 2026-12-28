@@ -81,9 +81,8 @@ function rig(root: Group, p: Person) {
     ) {
       const moving = active === p
       const [dx, dz] = chairOffset(p, active)
-      const { x, z, angle, stand, swing } = moving
-        ? frame
-        : makeRoom(p, active, frame.elapsed)
+      const helper = moving ? null : makeRoom(p, active, frame.elapsed, scale)
+      const { x, z, angle, stand, swing } = helper ?? frame
       const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
       model.position.set(
@@ -92,10 +91,10 @@ function rig(root: Group, p: Person) {
         z + dz * slide * (1 - stand),
       )
       model.rotation.y = angle
-      hips.rotation.y = hipRest * (1 - stand)
-      shins.position.z = 0.67 * (1 - stand)
+      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - stand)
+      shins.position.z = helper?.legReach ?? 0.67 * (1 - stand)
       thighs.visible = stand < 0.999
-      thighs.scale.z = Math.max(0.001, 1 - stand)
+      thighs.scale.z = Math.max(0.001, shins.position.z / 0.67)
       neck.rotation.y =
         headRest * (1 - stand) + (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
       neck.rotation.x = moving ? 0.17 * frame.shy : 0

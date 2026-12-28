@@ -5,6 +5,7 @@ import {
   doorway,
   chairOffset,
   makeRoom,
+  seatFacing,
   orderQueue,
   round,
   regularDrinks,
@@ -46,7 +47,7 @@ for (const p of people)
         for (const other of people) {
           if (other === p) continue
           assert.deepEqual(chairOffset(other, p), [0, 0])
-          const helper = makeRoom(other, p, elapsed)
+          const helper = makeRoom(other, p, elapsed, 1.57)
           assert.ok(
             Math.hypot(x - other.x, z - other.z) > 1.2,
             other.name + ' chair ' + time,
@@ -92,13 +93,13 @@ test('Barney stands and clears Robin’s path both ways without shifting his cha
   const barney = people.find((p) => p.name === 'Barney')
   const trip = barTrip(robin, service)
   for (const t of [1.6, trip.duration - 1.6]) {
-    const pose = makeRoom(barney, robin, trip.sample(t).elapsed)
+    const pose = makeRoom(barney, robin, trip.sample(t).elapsed, 1.57)
     assert.equal(pose.stand, 1)
     assert.ok(pose.z > barney.z + 1.4)
     assert.deepEqual(chairOffset(barney, robin), [0, 0])
   }
   assert.equal(
-    makeRoom(barney, robin, trip.sample(trip.duration).elapsed).stand,
+    makeRoom(barney, robin, trip.sample(trip.duration).elapsed, 1.57).stand,
     0,
   )
 })
@@ -169,7 +170,49 @@ test('Background patrons start staggered and drink in tenths at a slower pace', 
 test('Ted starts with two fifths and rests between his two sips', () => {
   const { sips, departure } = round(0)
   const ted = sips.filter((sip) => sip.name === 'Ted')
-  assert.deepEqual(ted.map((sip) => sip.remaining), [2, 1])
+  assert.deepEqual(
+    ted.map((sip) => sip.remaining),
+    [2, 1],
+  )
   assert.equal(ted[1].start - ted[0].start, 6.3)
   assert.equal(departure, 10)
+})
+
+test('Both shins clear the fixed seat through the pivot, rise and return', () => {
+  for (const [helper, guest] of [
+    ['Barney', 'Robin'],
+    ['Barney', 'Marshall'],
+    ['Ted', 'Lily'],
+    ['Robin', 'Marshall'],
+  ]) {
+    const p = people.find((person) => person.name === helper)
+    const active = people.find((person) => person.name === guest)
+    const facing = seatFacing(p)
+    const trip = barTrip(active, service)
+    for (let time = 0; time < trip.duration; time += 1 / 60) {
+      const pose = makeRoom(p, active, trip.sample(time).elapsed, 1.57)
+      if (pose.stand > 0)
+        assert.ok(Math.hypot(pose.x - p.x, pose.z - p.z) > 0.715)
+      const yaw = pose.angle + pose.legYaw
+      for (const side of [-1, 1]) {
+        const x =
+          pose.x -
+          p.x +
+          1.57 * (Math.sin(yaw) * pose.legReach + side * 0.143 * Math.cos(yaw))
+        const z =
+          pose.z -
+          p.z +
+          1.57 * (Math.cos(yaw) * pose.legReach - side * 0.143 * Math.sin(yaw))
+        // Transform each shin into the chair's local frame and measure to its box.
+        const dx =
+          Math.abs(x * Math.cos(facing) - z * Math.sin(facing)) - 1.43 / 2
+        const dz =
+          Math.abs(x * Math.sin(facing) + z * Math.cos(facing)) - 1.35 / 2
+        assert.ok(
+          Math.hypot(Math.max(0, dx), Math.max(0, dz)) > 0.124 * 1.57,
+          helper + ' at ' + time,
+        )
+      }
+    }
+  }
 })
