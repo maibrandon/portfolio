@@ -140,3 +140,34 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   }
   return { sample, duration, arrival: arrival + hold, meet }
 }
+
+// Each round ends when the next person finishes their last sip.
+// Stagger smaller sips in the quiet gaps, away from the chair choreography.
+export const sipDuration = 2.8
+export function round(index: number) {
+  const gap = index === 0 ? firstOrder : restBetweenOrders
+  // Only the first two guests sip during the short entrance sequence.
+  const drinkers =
+    index === 0 ? orderQueue.slice(0, 2) : orderQueue.slice(index)
+  const refillAt = gap - sipDuration - 1
+  const sips = drinkers.map((name, i) => {
+    const turnIndex = index + i
+    const firstRound = turnIndex < 2 ? 0 : 1
+    const count = turnIndex - firstRound + 1
+    return {
+      name,
+      start: i === 0 ? refillAt : i * 5.7 - 2,
+      first: index === firstRound,
+      remaining: i + 1,
+      portions: Math.max(count, 3),
+    }
+  })
+  return { sips, departure: refillAt + sipDuration + 1 }
+}
+export function sipPose(time: number, remaining: number, portions: number) {
+  return {
+    lift: smooth(time / 0.9) - smooth((time - 1.9) / 0.9),
+    tilt: smooth((time - 0.74) / 0.46) - smooth((time - 1.63) / 0.4),
+    level: (remaining - smooth((time - 1) / 0.78)) / portions,
+  }
+}

@@ -1,3 +1,4 @@
+import { ServingGlass } from './ServingGlass'
 import { Tracy } from './Tracy'
 import { Carl } from './Carl'
 import { PubLife } from './PubLife'
@@ -7,7 +8,7 @@ import { FriendModel, FriendLegs } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { memo, useState, useEffect } from 'react'
 import { Html } from '@react-three/drei'
-import { PubRoom, Chair, Pint, Candle } from './PubRoom'
+import { PubRoom, Chair, Candle } from './PubRoom'
 import { box, ball, cyl, row, paint } from './parts'
 import { people, type Person } from './world'
 
@@ -166,7 +167,7 @@ const Scenery = memo(function Scenery() {
             2.65 + Math.cos(seatYaw(p)) * 1.28,
           ]}
         >
-          <Pint />
+          <ServingGlass />
         </group>
       ))}
       {people.map((p) => (

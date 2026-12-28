@@ -2,9 +2,9 @@ import { PlaneGeometry } from 'three'
 import { Features, FriendLegs } from './FriendModel'
 import { coat, fabric } from './tailoring'
 import { StaticParts } from './StaticParts'
-import { ball, cyl, row } from './parts'
+import { ball, box, cyl, row } from './parts'
 import { service } from './roomPlan'
-import { Pint } from './PubRoom'
+import { ServingGlass } from './ServingGlass'
 
 const hair = '#281915',
   skin = '#ce8962',
@@ -63,6 +63,17 @@ export function Carl() {
             </mesh>
           </StaticParts>
         </group>
+        <group name="polish" visible={false}>
+          <group name="clean-glass" scale={1 / 1.8}>
+            <ServingGlass empty />
+          </group>
+          <group name="towel">
+            {box(0, 0, 0, 0.21, 0.32, 0.07, '#fff3da', 0.028)}
+            {box(0, -0.105, 0.036, 0.2, 0.015, 0.006, '#ba4044')}
+            {box(0, -0.08, 0.036, 0.2, 0.008, 0.006, '#ba4044')}
+            {box(0.087, -0.05, -0.062, 0.062, 0.39, 0.11, '#ecdbbd', 0.03)}
+          </group>
+        </group>
         {row(2, (i) => (
           <group
             name={i ? 'carl-serve' : 'carl-rest'}
@@ -76,8 +87,21 @@ export function Carl() {
           </group>
         ))}
       </group>
-      <group name="order" position={[service.x + 1.45, service.top, service.z]}>
-        <Pint />
+      <group name="bottle" visible={false}>
+        {cyl(0, 0.11, 0, 0.059, 0.22, '#385233')}
+        {cyl(0, 0.025, 0, 0.065, 0.05, '#f1bd62')}
+        {cyl(0, 0.43, 0, 0.125, 0.46, '#345338')}
+        {cyl(0, 0.44, 0, 0.128, 0.19, '#ffdd94')}
+      </group>
+      <group name="stream" visible={false}>
+        {cyl(0, -0.5, 0, 0.025, 1, '!#ffc352')}
+      </group>
+      <group
+        visible={false}
+        name="order"
+        position={[service.x + 1.45, service.top, service.z]}
+      >
+        <ServingGlass />
       </group>
     </>
   )

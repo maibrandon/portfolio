@@ -6,6 +6,9 @@ import {
   chairOffset,
   makeRoom,
   orderQueue,
+  round,
+  sipDuration,
+  sipPose,
   firstOrder,
 } from '../src/barTrip.ts'
 import { people } from '../src/world.ts'
@@ -94,5 +97,38 @@ test('Barney stands and clears Robin’s path both ways without shifting his cha
   assert.equal(
     makeRoom(barney, robin, trip.sample(trip.duration).elapsed).stand,
     0,
+  )
+})
+
+test('Sips drain one glass at a time per guest and only an empty glass sends its owner to Carl', () => {
+  const levels = new Map()
+  for (const [index, guest] of orderQueue.entries()) {
+    const { sips, departure } = round(index)
+    for (const { name, first, remaining, portions, start } of sips) {
+      assert.equal(first, !levels.has(name))
+      const sample = (t) => sipPose(t, remaining, portions)
+      const before = sample(0),
+        during = sample(1.4),
+        after = sample(sipDuration)
+      if (!first) assert.equal(before.level, levels.get(name))
+      assert.ok(
+        before.level <= 1 &&
+          before.level > during.level &&
+          during.level > after.level &&
+          after.level >= 0,
+      )
+      assert.equal(before.lift, 0)
+      assert.equal(during.lift, 1)
+      assert.equal(after.lift, 0)
+      assert.equal(after.level === 0, name === guest)
+      assert.ok(start >= 0 && start + sipDuration < departure)
+      levels.set(name, after.level)
+    }
+    assert.equal(levels.get(guest), 0)
+    levels.set(guest, 1)
+  }
+  assert.deepEqual(
+    [...levels.values()],
+    orderQueue.map(() => 1),
   )
 })
