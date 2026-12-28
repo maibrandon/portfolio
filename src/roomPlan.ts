@@ -45,3 +45,5 @@ export function planSize(yaw: number) {
     height: (width + 5) * z + (depth + 5) * x,
   }
 }
+
+export const jukebox = { x: room.left + 1.6, z: 3.6 }

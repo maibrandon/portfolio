@@ -1,5 +1,6 @@
 import {
   room,
+  jukebox,
   width,
   depth,
   cx,
@@ -378,7 +379,7 @@ function Entry() {
 
 function Jukebox() {
   return (
-    <group position={[room.left + 1.6, 0, 3.6]} rotation-y={Math.PI / 2}>
+    <group position={[jukebox.x, 0, jukebox.z]} rotation-y={0.73}>
       {box(0, 1.31, 0, 2.22, 2.62, 1.28, pine, 0.19)}
       <group rotation-x={Math.PI / 2}>
         {cyl(0, 0, -2.4, 1.11, 1.23, pine)}
