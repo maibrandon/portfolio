@@ -1,3 +1,4 @@
+import { PlaneGeometry } from 'three'
 import { Features, FriendLegs } from './FriendModel'
 import { coat, fabric } from './tailoring'
 import { StaticParts } from './StaticParts'
@@ -12,6 +13,26 @@ const shirt = fabric(tee, (_, patch) => {
   patch('#39343a', -106, 0, 106, 0, 0, 106)
   patch(skin, -88, 0, 88, 0, 0, 86)
 })
+
+// Wrap the lower face, dipping below the smile and rising into the sideburns.
+const beard = new PlaneGeometry(1, 1, 48, 14)
+const vertices = beard.attributes.position
+for (let i = 0; i < vertices.count; i++) {
+  const a = 2 * Math.PI * beard.attributes.uv.getX(i)
+  const cheek = Math.min(1, Math.abs(Math.sin(a)))
+  const edge = -0.218 + 0.15 * cheek + 0.09 * cheek ** 14
+  const latitude = Math.asin(edge / 0.395)
+  const t = beard.attributes.uv.getY(i)
+  const phi = (latitude + Math.PI / 2) * t - Math.PI / 2
+  const radius = Math.cos(phi) * (1 + 0.09 * Math.sin(Math.PI * t))
+  vertices.setXYZ(
+    i,
+    0.394 * radius * Math.sin(a),
+    0.424 * Math.sin(phi),
+    0.387 * radius * Math.cos(a),
+  )
+}
+beard.computeVertexNormals()
 
 export function Carl() {
   return (
@@ -37,20 +58,9 @@ export function Carl() {
                 {ball(0, 0.068, 0.024, 0.038, 0.155, 0.09, hair)}
               </group>
             ))}
-            {row(21, (i) => {
-              const a = (i - 10) * 0.135
-              const y = -0.252 + 0.126 * Math.abs(a) ** 2
-              const r = Math.sqrt(1 - (y / 0.395) ** 2)
-              return ball(
-                0.385 * r * Math.sin(a),
-                y,
-                0.371 * r * Math.cos(a),
-                0.016,
-                0.02,
-                0.013,
-                '#734432',
-              )
-            })}
+            <mesh geometry={beard} castShadow receiveShadow dispose={null}>
+              <meshStandardMaterial color="#42271e" roughness={0.93} />
+            </mesh>
           </StaticParts>
         </group>
         {row(2, (i) => (
