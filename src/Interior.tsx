@@ -1,5 +1,8 @@
+import { Lily, Marshall, Robin } from './BoothFriends'
+import { useBoothWalk } from './useBoothWalk'
+import { FriendModel, FriendLegs } from './FriendModel'
 import { StaticParts } from './StaticParts'
-import { useState } from 'react'
+import { memo, useState, useEffect } from 'react'
 import { Html } from '@react-three/drei'
 import { PubRoom, Pint, Candle } from './PubRoom'
 import { box, ball, cyl, row, paint } from './parts'
@@ -105,70 +108,120 @@ function Furniture() {
     </>
   )
 }
-function Figure({ p }: { p: Person }) {
-  const skin = '#f5ae77'
+function SeatedLegs({ pants, turn = 0 }: { pants: string; turn?: number }) {
   return (
-    <>
-      {row(2, (i) => (
-        <group position={[i ? 0.22 : -0.22, 0, 0]}>
-          {box(0, 0.18, 0.49, 0.37, 0.35, 1.23, '#25263b', 0.13)}
-          {box(0, -0.16, 0.99, 0.36, 0.82, 0.36, '#25263b', 0.13)}
-          {box(0, -0.61, 1.09, 0.39, 0.26, 0.58, '#261720', 0.1)}
-        </group>
-      ))}
-      {box(0, 0.55, 0, 0.89, 1.1, 0.76, p.shirt, 0.27)}
-      {row(2, (i) => (
-        <group position={[i ? 0.51 : -0.51, 0, 0]}>
-          {ball(0, 0.61, 0, 0.19, 0.43, 0.21, p.shirt)}
-          {ball(0, 0.33, 0.16, 0.18, 0.18, 0.2, skin)}
-          {ball(0, 1.46, 0, 0.17, 0.2, 0.18, skin)}
-        </group>
-      ))}
-      {ball(0, 1.51, 0, 0.64, 0.64, 0.62, skin)}
-      {ball(0, 1.87, -0.1, 0.69, 0.45, 0.65, p.hair)}
-      {ball(-0.28, 1.97, 0.32, 0.41, 0.23, 0.32, p.hair)}
-      {row(2, (i) =>
-        ball(i ? 0.23 : -0.23, 1.54, 0.565, 0.055, 0.091, 0.045, '#281629'),
-      )}
-      {ball(0, 1.4, 0.59, 0.072, 0.063, 0.061, '#cc694a')}
-      {p.name === 'Lily' && ball(0, 2.32, -0.19, 0.32, 0.34, 0.32, p.hair)}
-      {p.name === 'Robin' &&
-        row(2, (i) =>
-          ball(i ? 0.59 : -0.59, 1.41, -0.07, 0.21, 0.72, 0.4, p.hair),
-        )}
-      {p.name === 'Ted' &&
-        row(5, (i) =>
-          ball(i * 0.22 - 0.45, 2.08, 0.18, 0.23, 0.23, 0.24, p.hair),
-        )}
-      {p.name === 'Barney' && box(0, 0.62, 0.4, 0.14, 0.72, 0.06, '#ffd384')}
-    </>
+    <group rotation-y={turn}>
+      <StaticParts>
+        {row(2, (i) => (
+          <group position-x={i ? 0.142 : -0.142}>
+            <group rotation-x={Math.PI / 2}>
+              {cyl(0, 0.335, -0.54, 0.125, 0.67, pants)}
+            </group>
+            {ball(0, 0.54, 0.67, 0.126, 0.126, 0.126, pants)}
+            {cyl(0, 0.305, 0.67, 0.124, 0.47, pants)}
+            {ball(0, 0.064, 0.724, 0.135, 0.1, 0.204, '#31231e')}
+          </group>
+        ))}
+      </StaticParts>
+    </group>
   )
 }
-function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
-  const [hover, set] = useState(false)
+function Figure({ p }: { p: Person }) {
+  if (p.name === 'Barney' || p.name === 'Ted')
+    return (
+      <group name="figure" position-y={-0.625} scale={1.57}>
+        <group name="hips" rotation-y={p.name === 'Barney' ? -0.48 : 0.5}>
+          <group name="shins" position-z={0.67}>
+            <FriendLegs barney={p.name === 'Barney'} />
+          </group>
+          <group name="thighs">
+            {row(2, (i) => (
+              <group position-x={i ? 0.143 : -0.143} rotation-x={Math.PI / 2}>
+                {ball(
+                  0,
+                  0.67,
+                  -0.53,
+                  0.124,
+                  0.124,
+                  0.124,
+                  p.name === 'Barney' ? '#35353e' : '#354963',
+                )}
+                {cyl(
+                  0,
+                  0.334,
+                  -0.53,
+                  0.124,
+                  0.67,
+                  p.name === 'Barney' ? '#35353e' : '#354963',
+                )}
+              </group>
+            ))}
+          </group>
+        </group>
+        <FriendModel barney={p.name === 'Barney'} seated />
+      </group>
+    )
+  if (p.name === 'Lily')
+    return (
+      <group position-y={-0.59} scale={1.48}>
+        <SeatedLegs turn={-0.41} pants="#342636" />
+        <Lily />
+      </group>
+    )
+  if (p.name === 'Marshall')
+    return (
+      <group position-y={-0.68} scale={[1.7, 1.74, 1.63]}>
+        <SeatedLegs pants="#292936" />
+        <Marshall />
+      </group>
+    )
+  return (
+    <group position-y={-0.62} scale={1.56}>
+      <SeatedLegs turn={0.41} pants="#232531" />
+      <Robin />
+    </group>
+  )
+}
+function Guest({
+  p,
+  go,
+  paused,
+  hover,
+  setHover,
+}: {
+  hover: boolean
+  setHover: (p: Person | null) => void
+  p: Person
+  go: (s: string) => void
+  paused: boolean
+}) {
+  const root = useBoothWalk(p, paused)
   return (
     <group
+      ref={root}
+      name={'guest-' + p.section}
       position={[p.x, 1.09, p.z]}
-      rotation-y={-p.x * 0.26}
+      rotation-y={-p.x * 0.285}
       scale={hover ? 1.055 : 1}
       onPointerOver={(e) => {
+        if (e.pointerType === 'touch') return
         e.stopPropagation()
-        set(true)
+        setHover(p)
         document.body.style.cursor = 'pointer'
       }}
       onPointerOut={() => {
-        set(false)
+        setHover(null)
         document.body.style.cursor = ''
       }}
       onClick={(e) => {
         e.stopPropagation()
-        set(false)
+        setHover(null)
         if (e.delta < 5) go(p.section)
       }}
     >
       <Figure p={p} />
       {hover && (
-        <Html center position={[0, 2.94, 0]} style={{ pointerEvents: 'none' }}>
+        <Html center position={[0, 3.14, 0]} style={{ pointerEvents: 'none' }}>
           <div className="label">
             {p.name} · {p.section}
           </div>
@@ -177,7 +230,7 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
     </group>
   )
 }
-export function Interior({ go }: { go: (s: string) => void }) {
+const Scenery = memo(function Scenery() {
   return (
     <>
       <PubRoom />
@@ -190,8 +243,32 @@ export function Interior({ go }: { go: (s: string) => void }) {
       <StaticParts>
         <Furniture />
       </StaticParts>
+    </>
+  )
+})
+export function Interior({
+  go,
+  paused,
+}: {
+  go: (s: string) => void
+  paused: boolean
+}) {
+  const [hover, setHover] = useState<Person | null>(null)
+  useEffect(() => {
+    if (paused) setHover(null)
+  }, [paused])
+  return (
+    <>
+      <Scenery />
       {people.map((p) => (
-        <Guest key={p.name} {...{ p, go }} />
+        <Guest
+          key={p.name}
+          p={p}
+          go={go}
+          paused={paused || hover?.name === 'Ted' || hover?.name === 'Barney'}
+          hover={hover === p}
+          setHover={paused ? () => {} : setHover}
+        />
       ))}
     </>
   )

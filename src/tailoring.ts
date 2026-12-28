@@ -27,7 +27,7 @@ for (let i = 0; i < uv.count; i++) uv.setY(i, (position.getY(i) - 0.49) / 0.76)
 coat.rotateY(Math.PI)
 coat.scale(1, 1, 0.73)
 
-function fabric(
+export function fabric(
   color: string,
   draw: (
     c: CanvasRenderingContext2D,

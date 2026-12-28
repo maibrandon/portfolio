@@ -2,19 +2,15 @@ export const people = [
   {
     name: 'Ted',
     section: 'About',
-    x: 0,
-    z: 0,
-    shirt: '#44898a',
-    hair: '#382039',
+    x: -3.55,
+    z: 2.25,
     body: 'I’m Brandon Mai. I work with React and TypeScript, and I’m learning how to build miniature worlds for the web.',
   },
   {
     name: 'Marshall',
     section: 'Experience',
-    x: -3.55,
-    z: 2.25,
-    shirt: '#987052',
-    hair: '#794127',
+    x: 0,
+    z: 0,
     body: 'Work history and a downloadable résumé will go here.',
   },
   {
@@ -22,8 +18,6 @@ export const people = [
     section: 'Projects',
     x: 3.68,
     z: 1.98,
-    shirt: '#435281',
-    hair: '#e99a44',
     body: 'Brandon’s Pub is an interactive portfolio prototype. Its pub is built from reusable procedural shapes, with a shared map for characters and navigation.',
   },
   {
@@ -31,8 +25,6 @@ export const people = [
     section: 'Interests',
     x: 1.95,
     z: 0,
-    shirt: '#9a354c',
-    hair: '#24192d',
     body: 'Badminton, Japanese food, bubble tea and League of Legends are a few of my interests.',
   },
   {
@@ -40,8 +32,6 @@ export const people = [
     section: 'Leadership',
     x: -1.95,
     z: 0,
-    shirt: '#64804a',
-    hair: '#a43822',
     body: 'Community work and leadership stories will go here.',
   },
 ]
