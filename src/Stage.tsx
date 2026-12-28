@@ -4,7 +4,7 @@ import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
-import { createOrbitInput, nearestAngle } from './orbit'
+import { createOrbitInput, nearestAngle, dragTilt, tiltedPolar } from './orbit'
 import { gsap } from 'gsap'
 import { DoorGlints, Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
@@ -25,12 +25,14 @@ function Camera({
   progress,
   manual,
   yaw,
+  tilt,
 }: {
   page: string
   entering: boolean
   progress: number
   manual: boolean
   yaw: number
+  tilt: number
 }) {
   const { camera, size, invalidate, scene } = useThree()
   const pose = useRef({
@@ -88,6 +90,7 @@ function Camera({
         Math.min(orbit.phi, 0.68),
         clearance,
       )
+      orbit.phi = tiltedPolar(orbit.phi, tilt, clearance)
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, t)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
@@ -108,7 +111,9 @@ function Camera({
         0.48,
         1.55,
       )
-      orbit.phi = T.MathUtils.lerp(inclined, 0.73, away) * (1 - overhead)
+      orbit.phi =
+        tiltedPolar(T.MathUtils.lerp(inclined, 0.73, away), tilt, away) *
+        (1 - overhead)
       const plan = planSize(yaw)
       const wideZoom = Math.min(
         size.width / plan.width,
@@ -180,7 +185,18 @@ function Camera({
     return () => {
       tween.kill()
     }
-  }, [size, page, entering, camera, invalidate, progress, manual, yaw, scene])
+  }, [
+    size,
+    page,
+    entering,
+    camera,
+    invalidate,
+    progress,
+    manual,
+    yaw,
+    tilt,
+    scene,
+  ])
   return null
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
@@ -196,17 +212,33 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   const exploring = home || page === 'Booth'
   const inputWasInside = useRef(false)
   const wheel = useRef(-Infinity)
+  const [tilt, setTilt] = useState(0)
+  function raise(dy: number, height: number) {
+    if (!exploring || entering) return
+    setManual(true)
+    setTilt((value) => dragTilt(value, dy, height))
+  }
   const [yaw, setYaw] = useState(0)
   function turn(delta: number) {
     if (!exploring || entering) return
     setManual(true)
     setYaw(input.turn(delta))
   }
-  const { touching, pickup, ...drag } = useOrbitDrag(exploring, turn, move)
+  const { touching, pickup, ...drag } = useOrbitDrag(
+    exploring,
+    turn,
+    raise,
+    move,
+  )
   useLayoutEffect(() => {
     if (!exploring || entering) return
     function key(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.shiftKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault()
+        raise(e.key === 'ArrowUp' ? 60 : -60, 760)
+        return
+      }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         turn(((e.key === 'ArrowLeft' ? -1 : 1) * Math.PI) / 12)
@@ -221,6 +253,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     return () => window.removeEventListener('keydown', key)
   }, [home, exploring, entering])
   function seek(value: number) {
+    setTilt(0)
     setYaw(0)
     input.reset(value)
     setManual(false)
@@ -328,6 +361,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
             progress={progress}
             manual={manual}
             yaw={yaw}
+            tilt={tilt}
           />
           <hemisphereLight
             args={
@@ -363,7 +397,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
         <div className="camera-keys">
           {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
-          {home && (progress > 0 || yaw !== 0) ? (
+          {home && (progress > 0 || yaw !== 0 || tilt !== 0) ? (
             <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
             <button onClick={() => (home ? seek(1) : go('Home'))}>

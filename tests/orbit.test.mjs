@@ -182,3 +182,14 @@ test('pinching preserves manual heading and allows rotation at both limits', () 
     assert.ok(Math.abs(heading() - before - 0.3) < 1e-8)
   }
 })
+
+import { dragTilt, tiltedPolar } from '../src/orbit.ts'
+test('Vertical orbit is reversible, bounded and keeps reverse views above walls', () => {
+  const tilt = dragTilt(0, 100, 800)
+  assert.equal(dragTilt(tilt, -100, 800), 0)
+  assert.equal(tiltedPolar(1.1, 0, 0), 1.1)
+  assert.ok(tiltedPolar(1.1, tilt, 0) < 1.1)
+  assert.ok(tiltedPolar(1.1, -tilt, 0) > 1.1)
+  assert.ok(tiltedPolar(0.68, dragTilt(0, -2000, 800), 1) <= 0.76)
+  assert.ok(tiltedPolar(1.1, dragTilt(0, 2000, 800), 0) > 0.15)
+})
