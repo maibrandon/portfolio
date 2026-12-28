@@ -1,56 +1,42 @@
 import { StaticParts } from './StaticParts'
 import { useState } from 'react'
 import { Html } from '@react-three/drei'
-import { box, ball, cyl, row, glow } from './parts'
+import { PubRoom, Pint, Candle } from './PubRoom'
+import { box, ball, cyl, row, paint } from './parts'
 import { people, type Person } from './world'
 
 const wood = '#5e2f22',
   brass = '#d59137',
   leather = '#a91929'
-function Bar() {
-  return (
-    <>
-      {box(0, 1, -2.73, 10, 2, 1, wood)}
-      {box(0, 2, -2.73, 10.3, 0.21, 1.35, '#ad5d2c', 0.08)}
-      {row(2, (j) => (
-        <group position={[0, 2.7 + j * 1.08, -3.64]}>
-          {box(0, 0, 0, 9.6, 0.14, 0.6, wood)}
-          {row(22, (i) => (
-            <group
-              position={[(i - 10.5) * 0.42, 0, 0]}
-              scale-y={0.8 + ((i * 7) % 5) * 0.08}
-            >
-              {cyl(
-                0,
-                0.3,
-                0,
-                0.12,
-                0.46,
-                ['#265436', '#962e17', '#324646', '#834516'][i % 4],
-              )}
-              {cyl(0, 0.59, 0, 0.055, 0.24, '#254634')}
-              {cyl(0, 0.32, 0, 0.122, 0.17, i % 3 ? '#ffc065' : '#ffedbe')}
-            </group>
-          ))}
-        </group>
-      ))}
-      {row(3, (i) => (
-        <group position={[(i - 1) * 3.7, 4.3, -1.5]}>
-          {cyl(0, 0.61, 0, 0.029, 1.2, wood)}
-          {ball(0, 0, 0, 0.52, 0.32, 0.52, brass)}
-          {ball(0, -0.17, 0, 0.42, 0.23, 0.42, '!#fff2ac')}
-          {glow(0, -0.3, 0.35, 2)}
-          <pointLight
-            position={[0, -0.32, 0.1]}
-            intensity={12}
-            color="#ffb04e"
-            distance={6}
-          />
-        </group>
-      ))}
-    </>
-  )
-}
+const tabletop = paint(512, 512, (c) => {
+  c.fillStyle = '#99502c'
+  c.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 450; i++) {
+    c.strokeStyle = i % 3 ? '#4a231019' : '#ffc78226'
+    c.beginPath()
+    c.moveTo(0, i * 1.2)
+    c.bezierCurveTo(
+      140,
+      i * 1.2 + Math.sin(i * 0.14) * 12,
+      280,
+      i * 1.2 + Math.sin(i * 0.2) * 7,
+      512,
+      i * 1.2,
+    )
+    c.stroke()
+  }
+  for (let i = 1; i < 6; i++) {
+    c.fillStyle = '#5d2b1899'
+    c.fillRect(0, i * 86, 512, 2)
+  }
+  for (const radius of [242, 246]) {
+    c.beginPath()
+    c.arc(256, 256, radius, 0, Math.PI * 2)
+    c.strokeStyle = '#edb96d'
+    c.lineWidth = 2
+    c.stroke()
+  }
+})
 function Furniture() {
   return (
     <>
@@ -69,21 +55,53 @@ function Furniture() {
       {cyl(0, 0.86, 2.04, 0.32, 1.72, wood)}
       {cyl(0, 1.65, 2.04, 1.88, 0.19, brass)}
       {cyl(0, 1.78, 2.04, 1.92, 0.19, '#a65629')}
-      {row(4, (i) => (
+      <mesh rotation-x={-Math.PI / 2} position={[0, 1.879, 2.04]} receiveShadow>
+        <circleGeometry args={[1.903, 48]} />
+        <meshStandardMaterial map={tabletop} roughness={0.63} />
+      </mesh>
+      {row(5, (i) => (
         <group
           position={[
-            Math.sin(i * 1.57) * 1.3,
+            Math.sin((i - 2) * 0.99 + 0.19) * 1.36,
             1.88,
-            2 + Math.cos(i * 1.57) * 0.93,
+            2.04 - Math.cos((i - 2) * 0.99 + 0.19) * 1.28,
           ]}
+          rotation-y={i * 1.3}
         >
-          {cyl(0, 0.21, 0, 0.145, 0.42, '#e59323')}
-          {cyl(0, 0.43, 0, 0.15, 0.075, '#fff4d6')}
+          <Pint />
         </group>
       ))}
-      {cyl(0, 2.05, 2, 0.13, 0.4, '#fff1c9')}
-      {ball(0, 2.35, 2, 0.065, 0.15, 0.065, '!#ffef86')}
-      {glow(0, 2.38, 2, 1)}
+      <group position={[0, 1.88, 2.04]}>
+        <Candle />
+      </group>
+      {row(14, (i) =>
+        ball((i - 6.5) * 0.5, 1.97, -0.47, 0.04, 0.04, 0.04, '#6c1320'),
+      )}
+      {row(2, (i) => (
+        <group position-x={i ? 4.31 : -4.31}>
+          {box(0, 1.11, 1.31, 0.39, 2.22, 4.1, wood, 0.09)}
+          {box(0, 2.24, 1.31, 0.43, 0.07, 4.12, brass)}
+          {row(7, (j) =>
+            ball(
+              i ? -0.21 : 0.21,
+              1.92,
+              j * 0.55 - 0.32,
+              0.06,
+              0.05,
+              0.05,
+              brass,
+            ),
+          )}
+        </group>
+      ))}
+      {box(0, 0.034, 1.75, 9.8, 0.04, 6.65, '#7e2922')}
+      {box(0, 0.058, 1.75, 9.51, 0.02, 6.39, '#ca8e4c')}
+      {box(0, 0.072, 1.75, 9.41, 0.01, 6.29, '#692221')}
+      {row(38, (i) => (
+        <group position={[(i - 18.5) * 0.235, 0.083, 4.67]} rotation-y={0.785}>
+          {box(0, 0, 0, 0.12, 0.01, 0.12, '#ce9455')}
+        </group>
+      ))}
     </>
   )
 }
@@ -131,7 +149,7 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
   return (
     <group
       position={[p.x, 1.09, p.z]}
-      rotation-y={0.2 - p.x * 0.17}
+      rotation-y={-p.x * 0.26}
       scale={hover ? 1.055 : 1}
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -145,7 +163,7 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
       onClick={(e) => {
         e.stopPropagation()
         set(false)
-        go(p.section)
+        if (e.delta < 5) go(p.section)
       }}
     >
       <Figure p={p} />
@@ -162,27 +180,14 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
 export function Interior({ go }: { go: (s: string) => void }) {
   return (
     <>
-      {box(0, -0.3, 0, 10.9, 0.55, 8.6, '#251721', 0.16)}
-      {row(17, (i) =>
-        box(0, 0, (i - 8) * 0.5, 10.7, 0.12, 0.48, i % 2 ? wood : '#824533'),
-      )}
-      {box(0, 2.54, -4.08, 10.7, 5, 0.31, '#244c3e')}
-      {box(-5.2, 2.54, 0, 0.3, 5, 8.38, '#244c3e')}
-      {row(3, (i) => (
-        <group position={[-5, 3.19, i * 2 - 1]}>
-          {box(0, 0, 0, 0.18, 1.7, 1.45, brass)}
-          {box(0.1, 0, 0, 0.1, 1.51, 1.28, '#461f29')}
-          {ball(0.2, 0, 0, 0.05, 0.53, 0.53, i % 2 ? brass : '#d45831')}
-        </group>
-      ))}
+      <PubRoom />
       <pointLight
         position={[0, 3.5, 3.7]}
         color="#ffcf93"
-        intensity={14}
+        intensity={9}
         distance={8}
       />
       <StaticParts>
-        <Bar />
         <Furniture />
       </StaticParts>
       {people.map((p) => (

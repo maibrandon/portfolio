@@ -259,7 +259,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     <>
       <div
         ref={el}
-        className="scene"
+        className={home ? 'scene' : 'scene indoors'}
         {...drag}
         onWheel={(e) => {
           if (
@@ -297,13 +297,13 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           />
           <hemisphereLight
             args={
-              home ? ['#ffefe0', '#b9a698', 0.98] : ['#ffebcd', '#bd9494', 1.15]
+              home ? ['#ffefe0', '#b9a698', 0.98] : ['#ffebcd', '#bd9494', 0.92]
             }
           />
           <directionalLight
             position={home ? [4, 9, 7] : [3, 11, 4]}
             color={home ? '#eee1c9' : '#ffdfac'}
-            intensity={home ? 0.83 : 1.05}
+            intensity={home ? 0.83 : 0.86}
             castShadow
             shadow-mapSize={[1024, 1024]}
             shadow-camera-left={-10}
