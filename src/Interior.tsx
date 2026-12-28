@@ -1,4 +1,4 @@
-import { Lily } from './BoothFriends'
+import { Lily, Marshall } from './BoothFriends'
 import { FriendModel } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { useState } from 'react'
@@ -136,6 +136,13 @@ function Figure({ p }: { p: Person }) {
       <group position-y={-0.59} scale={1.48}>
         <SeatedLegs pants="#342636" />
         <Lily />
+      </group>
+    )
+  if (p.name === 'Marshall')
+    return (
+      <group position-y={-0.68} scale={[1.7, 1.74, 1.63]}>
+        <SeatedLegs pants="#292936" />
+        <Marshall />
       </group>
     )
   const skin = '#f5ae77'

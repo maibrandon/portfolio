@@ -123,3 +123,77 @@ export function Lily() {
     </SeatedTop>
   )
 }
+
+const charcoal = '#393641'
+const blazer = fabric(charcoal, (c, patch) => {
+  patch('#24242e', -116, 0, 116, 0, 0, 284)
+  patch('#878697', -92, 0, 92, 0, 0, 179)
+  c.save()
+  c.clip()
+  c.fillStyle = '#444150'
+  for (let i = -5; i <= 9; i++) {
+    c.fillRect(i * 22, 0, 6, 200)
+    c.fillRect(-100, i * 24, 200, 6)
+  }
+  c.fillStyle = '#cfbeaf'
+  for (let i = -5; i <= 9; i++) {
+    c.fillRect(i * 22 + 9, 0, 2, 200)
+    c.fillRect(-100, i * 24 + 9, 200, 2)
+  }
+  c.restore()
+  patch('#cc8d61', -41, 0, 41, 0, 0, 83)
+  for (const side of [-1, 1]) {
+    c.save()
+    c.scale(side, 1)
+    patch('#bcb7b7', 35, 0, 87, 9, 76, 98, 11, 62)
+    patch('#555260', 98, 0, 145, 60, 111, 76, 139, 99, 0, 292)
+    patch('#24232a', 95, 285, 177, 280, 177, 293, 95, 300)
+    c.restore()
+  }
+  c.fillStyle = '#b49866'
+  c.beginPath()
+  c.arc(0, 306, 7, 0, Math.PI * 2)
+  c.fill()
+})
+export function Marshall() {
+  const hair = '#67402b'
+  return (
+    <SeatedTop
+      skin="#eab086"
+      hair={hair}
+      sleeve={charcoal}
+      map={blazer}
+      turn={-0.31}
+      arm={-0.69}
+    >
+      {ball(0, 0.122, -0.09, 0.41, 0.345, 0.345, hair)}
+      {row(2, (i) => (
+        <group position={[i ? 0.343 : -0.343, 0.121, -0.064]}>
+          {ball(0, 0, 0, 0.059, 0.19, 0.217, '#59321e')}
+        </group>
+      ))}
+      <group position={[-0.067, 0.322, 0.184]} rotation-z={0.19}>
+        {ball(0, 0, 0, 0.306, 0.158, 0.179, hair)}
+        {row(4, (i) => (
+          <group
+            position={[0.007, 0.074 - i * 0.035, 0.118 + i * 0.012]}
+            rotation-z={0.03 * i}
+          >
+            {ball(
+              0,
+              0,
+              0,
+              0.243 - i * 0.012,
+              0.042,
+              0.04,
+              i % 2 ? '#74462c' : '#855436',
+            )}
+          </group>
+        ))}
+      </group>
+      <group position={[0.268, 0.241, 0.157]} rotation-z={-0.89}>
+        {ball(0, 0, 0, 0.186, 0.109, 0.151, hair)}
+      </group>
+    </SeatedTop>
+  )
+}
