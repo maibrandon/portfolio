@@ -74,15 +74,7 @@ export function Candle() {
     </>
   )
 }
-function Table({
-  x,
-  z,
-  corner = false,
-}: {
-  x: number
-  z: number
-  corner?: boolean
-}) {
+function Table({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 0, z]}>
       {cyl(0, 0.12, 0, 0.63, 0.16, trim)}
@@ -95,7 +87,7 @@ function Table({
       <group position={[0.55, 1.6, 0.35]}>
         <Pint />
       </group>
-      {row(corner ? 1 : 3, (i) => (
+      {row(3, (i) => (
         <group rotation-y={i * 2.094 + 0.42}>
           <group position-z={1.67}>
             {row(4, (j) =>
@@ -142,7 +134,7 @@ function Counter({ count }: { count: number }) {
         <group position-x={2 * i - count + 1}>
           {box(0, 1, 0.6, 1.8, 1.6, 0.06, trim)}
           {box(0, 1, 0.65, 1.58, 1.38, 0.064, '#83482a')}
-          {(count === 5 || i > 0) && (
+          {(count !== 3 || i > 0) && (
             <group position-x={count === 3 ? -0.35 : 0}>
               {cyl(0, 0.74, 1.66, 0.43, 0.12, gold)}
               {cyl(0, 0.7, 1.66, 0.119, 1.4, trim)}
@@ -156,7 +148,7 @@ function Counter({ count }: { count: number }) {
       {box(0, 0.38, 0.79, w, 0.07, 0.07, gold)}
       {box(0, 2, 0, w + 0.24, 0.14, 1.55, gold)}
       {box(0, 2.15, 0, w + 0.28, 0.23, 1.62, '#984f2c', 0.08)}
-      <group position={[-2.41, 2.27, 0]}>
+      <group position={[count === 3 ? -2.41 : -1.73, 2.27, 0]}>
         <Pint />
       </group>
       <group position={[1.4, 2.27, 0.18]}>
@@ -168,13 +160,13 @@ function Counter({ count }: { count: number }) {
 function Bar() {
   return (
     <>
-      <group position={[6, 0, -6]}>
-        <Counter count={5} />
+      <group position={[13.6, 0, -10]} rotation-y={-Math.PI / 2}>
+        <Counter count={7} />
       </group>
-      <group position={[11.952, 0, -3.65]} rotation-y={-Math.PI / 2}>
+      <group position={[16.95, 0, -2.045]}>
         <Counter count={3} />
       </group>
-      <group position={[5, 2.26, -6]}>
+      <group position={[13.6, 2.26, -10]} rotation-y={-Math.PI / 2}>
         {row(3, (i) => (
           <group position-x={(i - 1) * 0.44}>
             {cyl(0, 0.42, 0, 0.091, 0.84, gold)}
@@ -184,21 +176,32 @@ function Bar() {
           </group>
         ))}
       </group>
-      <Lights x={2.4} z={-6} />
-      <Lights x={6} z={-6} />
-      <Lights x={9.6} z={-6} />
+      {row(4, (i) => (
+        <Lights x={13.6} z={-15.5 + 3.74 * i} />
+      ))}
       <pointLight
-        position={[6, 4, -6]}
-        intensity={22}
+        position={[14, 4, -9]}
+        intensity={32}
         color="#ffae56"
-        distance={10}
+        distance={13}
       />
+      <group position={[17.3, 2.27, -2.1]}>
+        {box(0, 0.18, 0, 1, 0.36, 0.78, trim, 0.06)}
+        {box(0, 0.45, 0, 0.8, 0.29, 0.61, '#282424')}
+        {box(0, 0.59, 0.26, 0.72, 0.33, 0.11, trim)}
+        {box(0, 0.6, 0.325, 0.57, 0.18, 0.025, '!#a1c891')}
+      </group>
+      {row(4, (i) => (
+        <group position={[13.6, 2.27, -15.7 + i * 0.44]}>
+          <Pint />
+        </group>
+      ))}
     </>
   )
 }
 function Bottles() {
   return (
-    <group position={[7, 0, 0.38]}>
+    <group position={[0, 0, 0.38]}>
       {box(0, 2.95, 0, 11, 5.6, 0.45, trim)}
       {row(4, (i) =>
         box((i - 1.5) * 2.68, 3.48, 0.21, 2.51, 3.94, 0.06, '#372519'),
@@ -289,111 +292,307 @@ function Lamp() {
     </group>
   )
 }
-// Bake diffuse pools into one transparent layer rather than adding lights per chair.
-const floorLight = paint(1040, 640, (c) => {
-  c.fillStyle = '#13090a66'
-  c.fillRect(0, 0, 1040, 640)
+
+function Banquette({ x, z, yaw = 0 }: { x: number; z: number; yaw?: number }) {
+  return (
+    <group position={[x, 0, z]} rotation-y={yaw}>
+      {row(2, (i) => (
+        <group position-x={i ? 2.05 : -2.05} rotation-y={i ? Math.PI : 0}>
+          {box(0, 0.54, 0, 1.56, 1.08, 4.55, oak)}
+          {box(0.09, 1.09, 0, 1.45, 0.32, 4.55, red, 0.15)}
+          {box(-0.69, 1.37, 0, 0.38, 2.74, 4.6, trim, 0.07)}
+          {box(-0.69, 2.75, 0, 0.45, 0.1, 4.65, gold)}
+          {row(7, (j) =>
+            box(-0.416, 1.94, (j - 3) * 0.64, 0.43, 1.58, 0.63, red, 0.16),
+          )}
+        </group>
+      ))}
+      {box(0, 0.85, 0, 0.45, 1.7, 2.58, trim)}
+      {box(0, 1.72, 0, 2.33, 0.095, 4.21, gold)}
+      {box(0, 1.84, 0, 2.44, 0.2, 4.27, '#904826', 0.07)}
+      <group position-y={1.95}>
+        <Candle />
+      </group>
+      {row(2, (i) => (
+        <group position={[i ? 0.68 : -0.68, 1.95, i ? 1.04 : -1.04]}>
+          <Pint />
+        </group>
+      ))}
+      {box(0, 2, -1.7, 0.75, 0.12, 0.44, trim)}
+      {box(0, 2.43, -1.7, 0.63, 0.86, 0.14, '#f9ddb1')}
+    </group>
+  )
+}
+
+const wayOut = paint(256, 80, (c) => {
+  c.fillStyle = '#296b46'
+  c.fillRect(0, 0, 256, 80)
+  c.fillStyle = '#eaffaa'
+  c.textAlign = 'center'
+  c.font = 'bold 59px Arial'
+  c.fillText('EXIT', 128, 62)
+})
+function Entry() {
+  return (
+    <group position-z={0.42}>
+      {box(0, 2.56, 0, 4.31, 5.12, 0.38, trim)}
+      {row(2, (i) => (
+        <group position-x={i ? 0.976 : -0.976}>
+          {box(0, 2.34, 0.22, 1.88, 4.68, 0.14, oak)}
+          {box(0, 3.17, 0.32, 1.52, 2.48, 0.1, '#2c3731')}
+          {box(0, 1, 0.32, 1.52, 1.48, 0.11, trim)}
+          {row(2, (j) =>
+            box(0, 2.85 + j * 0.73, 0.395, 1.59, 0.083, 0.06, oak),
+          )}
+          {box(0, 3.18, 0.394, 0.07, 2.48, 0.064, oak)}
+          {box(i ? -0.73 : 0.73, 1.97, 0.46, 0.07, 0.68, 0.11, gold)}
+        </group>
+      ))}
+      <group position={[0, 5.19, 0.24]}>
+        <Panel map={wayOut} w={1.68} h={0.52} />
+      </group>
+      {box(0, 0.04, 1.23, 4.74, 0.062, 1.94, '#352e23')}
+    </group>
+  )
+}
+
+function Jukebox() {
+  return (
+    <group position={[-20.32, 0, 4.29]} rotation-y={1.08}>
+      {box(0, 1.31, 0, 2.22, 2.62, 1.28, pine, 0.19)}
+      <group rotation-x={Math.PI / 2}>
+        {cyl(0, 0, -2.4, 1.11, 1.23, pine)}
+        {cyl(0, 0.64, -2.4, 0.96, 0.08, '!#ffc063')}
+        {cyl(0, 0.695, -2.4, 0.81, 0.052, trim)}
+        {cyl(0, 0.73, -2.4, 0.54, 0.05, '#15191a')}
+        {cyl(0, 0.77, -2.4, 0.18, 0.05, red)}
+      </group>
+      {row(2, (i) =>
+        box(i ? 0.95 : -0.95, 1.34, 0.66, 0.12, 2.17, 0.08, '!#ffbc56'),
+      )}
+      {box(0, 1.86, 0.75, 1.77, 0.48, 0.21, gold)}
+      {row(9, (i) =>
+        box((i - 4) * 0.17, 1.91, 0.86, 0.126, 0.33, 0.04, '#ffedc1'),
+      )}
+      {box(0, 0.93, 0.65, 1.41, 1.13, 0.1, trim)}
+      {row(9, (i) => box((i - 4) * 0.143, 0.93, 0.72, 0.04, 1.08, 0.055, gold))}
+      {glow(0, 2.86, 0.81, 1.52)}
+    </group>
+  )
+}
+
+const room = { left: -22, right: 20, back: -19, front: 7 }
+const width = room.right - room.left,
+  depth = room.front - room.back
+const cx = room.left + width / 2,
+  cz = room.back + depth / 2
+const booths = [
+  [-15.5, -15.3, 0],
+  [-7.5, -15.3, 0],
+  [-18.4, -6.1, Math.PI / 2],
+  [-8, 1.57, 0],
+]
+const tables = [
+  [-15.35, 3.24],
+  [-10.7, -7.42],
+  [-4.22, -6.08],
+  [2.32, -11.56],
+  [4.3, -5.36],
+  [9.04, 2.43],
+  [16.68, 3.23],
+]
+const pendants = [
+  [-15.5, -15.3],
+  [-7.5, -15.3],
+  [-18.4, -6.1],
+  [-8, 1.57],
+  [2.32, -11.56],
+  [16.68, 3.23],
+]
+
+// One painted layer for candle pools and diffused window reflections.
+const floorLight = paint(width * 28, depth * 28, (c) => {
+  c.scale(28, 28)
+  c.translate(-room.left, -room.back)
+  c.fillStyle = '#10070b77'
+  c.fillRect(room.left, room.back, width, depth)
   for (const [x, z, r] of [
-    [-8, 2.6, 3.7],
-    [-9, -6, 4.3],
-    [-3.55, -5, 3],
-    [6, -6, 6],
-    [9, 2, 3.9],
-    [0, 2, 6],
+    ...tables.map(([x, z]) => [x, z, 3.35]),
+    ...booths.map(([x, z]) => [x, z, 4.3]),
+    [13, -8, 7],
+    [13, -15, 5],
+    [0, 2, 7],
   ]) {
-    const u = (x + 12) * 40,
-      v = (z + 10) * 40
-    const g = c.createRadialGradient(u, v, 0, u, v, r * 40)
-    g.addColorStop(0, '#ffad4b42')
-    g.addColorStop(1, '#ff962400')
+    const g = c.createRadialGradient(x, z, 0, x, z, r)
+    g.addColorStop(0, '#ffb56460')
+    g.addColorStop(1, '#ff932000')
     c.fillStyle = g
-    c.fillRect(0, 0, 1040, 640)
+    c.fillRect(x - r, z - r, 2 * r, 2 * r)
+  }
+  for (const x of [-15.5, -7.5, 8, 16.7]) {
+    for (let i = 0; i < 160; i++) {
+      const z = -19 + i * 0.068
+      c.fillStyle =
+        'rgba(255,211,148,' +
+        0.15 * (1 - i / 160) * (1 + Math.sin(i * 17)) * 0.5 +
+        ')'
+      c.fillRect(
+        x - 2 + 0.4 * Math.sin(i * 32),
+        z,
+        3.6 + 0.8 * Math.sin(i * 39),
+        0.043,
+      )
+    }
   }
 })
+function Floor() {
+  return (
+    <>
+      {box(cx, -0.36, cz, width + 0.4, 0.58, depth + 0.4, trim, 0.17)}
+      {box(cx, -0.17, cz, width + 0.45, 0.065, depth + 0.45, gold)}
+      {row(depth * 2, (j) => (
+        <group position-z={room.back + 0.25 + j * 0.5}>
+          {row(8, (i) => {
+            const a = i === 0 ? 0 : i * 5.5 - (j % 3) * 1.26,
+              b = i === 7 ? width : (i + 1) * 5.5 - (j % 3) * 1.26
+            return box(
+              room.left + (a + b) / 2,
+              -0.04,
+              0,
+              b - a - 0.017,
+              0.1,
+              0.486,
+              ['#693921', '#75442b', '#613524', '#80482d', '#703c26'][
+                (i + j * 3) % 5
+              ],
+            )
+          })}
+        </group>
+      ))}
+      <mesh rotation-x={-Math.PI / 2} position={[cx, 0.018, cz]}>
+        <planeGeometry args={[width, depth]} />
+        <meshBasicMaterial map={floorLight} transparent depthWrite={false} />
+      </mesh>
+    </>
+  )
+}
+function Gallery() {
+  return (
+    <group position-y={3.82}>
+      {row(3, (i) => (
+        <group position={[(i - 1) * 1.94, 0, 0.25]}>
+          {box(0, 0, 0, 1.7, 2.1, 0.15, trim)}
+          {box(0, 0, 0.082, 1.52, 1.92, 0.035, gold)}
+          {box(0, 0, 0.11, 1.4, 1.8, 0.03, [red, '#27404a', '#3d6146'][i])}
+          {ball(0, 0.23, 0.13, 0.45, 0.45, 0.027, '#e5ba75')}
+          {row(3, (j) =>
+            box(
+              0,
+              -0.45 - 0.14 * j,
+              0.13,
+              1 - 0.2 * j,
+              0.048,
+              0.035,
+              '#f8db99',
+            ),
+          )}
+        </group>
+      ))}
+    </group>
+  )
+}
 export function PubRoom() {
   return (
     <>
       <StaticParts>
-        {box(1, -0.36, -2, 26.4, 0.58, 16.4, trim, 0.17)}
-        {box(1, -0.17, -2, 26.45, 0.065, 16.45, gold)}
-        {row(32, (j) => (
-          <group position-z={-9.75 + j * 0.5}>
-            {row(5, (i) => {
-              const a = i === 0 ? 0 : i * 5.5 - (j % 3) * 1.26,
-                b = i === 4 ? 26 : (i + 1) * 5.5 - (j % 3) * 1.26
-              return box(
-                -12 + (a + b) / 2,
-                -0.04,
-                0,
-                b - a - 0.017,
-                0.1,
-                0.486,
-                ['#693921', '#75442b', '#613524', '#80482d', '#703c26'][
-                  (i + j * 3) % 5
-                ],
-              )
-            })}
+        <Floor />
+        <Bar />
+        {tables.map(([x, z]) => (
+          <Table key={x} x={x} z={z} />
+        ))}
+        {booths.map(([x, z, yaw]) => (
+          <Banquette key={x} x={x} z={z} yaw={yaw} />
+        ))}
+        {pendants.map(([x, z]) => (
+          <Lights key={x} x={x} z={z} />
+        ))}
+        <Jukebox />
+        {row(2, (i) => (
+          <group position={[-13.66, 0, i ? -0.25 : -10.9]}>
+            {box(0, 2.75, 0, 1.02, 5.5, 1.02, pine)}
+            {box(0, 1.24, 0, 1.14, 2.48, 1.14, oak)}
+            {row(2, (j) => box(0, j ? 5.42 : 2.49, 0, 1.28, 0.2, 1.28, trim))}
+            {box(0, 2.65, 0, 1.21, 0.09, 1.21, gold)}
+            <Lamp />
           </group>
         ))}
-        <mesh rotation-x={-Math.PI / 2} position={[1, 0.018, -2]}>
-          <planeGeometry args={[26, 16]} />
-          <meshBasicMaterial map={floorLight} transparent depthWrite={false} />
-        </mesh>
-        <Bar />
-        <Table x={-7.96} z={2.58} />
-        <Table x={-3.55} z={-5.05} />
-        <Table x={8} z={2.4} />
-        <group position={[-9, 0, -7.9]}>
-          {box(0, 0.51, 0, 4.8, 1, 1.6, oak)}
-          {box(0, 1, 0, 4.8, 0.28, 1.6, red, 0.12)}
-          {row(8, (i) =>
-            box((i - 3.5) * 0.6, 1.88, -0.65, 0.596, 1.82, 0.47, red, 0.17),
-          )}
-          {box(-1.91, 1, 1.25, 1.07, 2, 3, red, 0.15)}
-        </group>
-        <Table x={-8.8} z={-5.8} corner />
-        <Lights x={-8} z={2.55} />
-        <Lights x={-8.8} z={-6} />
         <pointLight
-          position={[-8, 4, 1]}
-          intensity={13}
-          distance={7}
+          position={[-10, 4, -8]}
+          intensity={28}
+          distance={13}
           color="#ffb659"
         />
       </StaticParts>
-      <Wall x={1} z={-10} w={26} yaw={0}>
-        <group position-x={-9.8}>
+      <Wall x={cx} z={room.back} w={width} yaw={0}>
+        <group position-x={-14.5}>
           <WindowBay />
         </group>
-        <group position={[-4, 3.75, 0.175]}>
-          <Panel map={brick} w={6.8} h={3.49} />
+        <group position-x={-6.5}>
+          <WindowBay />
         </group>
-        <group position={[-4, 4, 0.25]}>
-          <Panel map={sign} w={6.1} h={1.145} />
-        </group>
-        <group position-x={-0.1}>
+        <group position-x={-10.5}>
           <Lamp />
         </group>
-        <group position={[0.93, 3.74, 0.28]}>
-          <Panel map={board} w={1.6} h={2} />
+        <group position={[-10.5, 6.87, 0]}>
+          {box(0, 0, 0, 8.5, 1.64, 0.32, gold)}
+          <group position-z={0.17}>
+            <Panel map={sign} w={8.4} h={1.55} />
+          </group>
         </group>
-        <Bottles />
+        <group position-x={0.86}>
+          <Entry />
+        </group>
+        <group position-x={4.12}>
+          <Lamp />
+        </group>
+        <group position={[8.25, 3.77, 0.175]}>
+          <Panel map={brick} w={7} h={3.44} />
+        </group>
+        <group position-x={8.25}>
+          <Gallery />
+        </group>
+        <group position={[13.01, 3.7, 0.24]}>
+          <Panel map={board} w={2} h={2.5} />
+        </group>
+        <group position-x={17.43} scale-x={0.54}>
+          <Bottles />
+        </group>
       </Wall>
-      <Wall x={-12} z={-2} w={16} yaw={Math.PI / 2}>
+      <Wall x={room.left} z={cz} w={depth} yaw={Math.PI / 2}>
         {row(2, (i) => (
-          <group position-x={i ? 4 : -4}>
+          <group position-x={i ? 8 : -8}>
             <WindowBay />
           </group>
         ))}
-        <Lamp />
+        <Gallery />
+        {row(2, (i) => (
+          <group position-x={i ? 4 : -4}>
+            <Lamp />
+          </group>
+        ))}
       </Wall>
-      <Wall x={14} z={-2} w={16} yaw={-Math.PI / 2}>
-        <group position-x={-4}>
-          <WindowBay />
+      <Wall x={room.right} z={cz} w={depth} yaw={-Math.PI / 2}>
+        <group position-x={-5}>
+          <Bottles />
         </group>
-        <Lamp />
-        <group position={[4, 3.65, 0.27]}>
+        <group position-x={2}>
+          <Lamp />
+        </group>
+        <group position={[4.32, 3.65, 0.27]}>
           <Panel map={dart} w={2.64} h={2.64} />
+        </group>
+        <group position-x={9.22}>
+          <Gallery />
         </group>
       </Wall>
     </>

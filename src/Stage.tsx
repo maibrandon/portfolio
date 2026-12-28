@@ -94,8 +94,18 @@ function Camera({
       const far = views.Room
       target.lerp(new T.Vector3(...far.target), progress)
       orbit.theta += yaw
-      orbit.phi = T.MathUtils.lerp(orbit.phi, Math.PI / 4, progress)
-      logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), progress)
+      const side = Math.abs(Math.sin(orbit.theta))
+      orbit.phi = T.MathUtils.lerp(orbit.phi, 1.08 - 0.3 * side, progress)
+      logZoom = T.MathUtils.lerp(
+        logZoom,
+        Math.log(
+          Math.min(
+            size.width / (far.width + 6 * side),
+            size.height / (far.height + 18 * side),
+          ),
+        ),
+        progress,
+      )
     }
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
     if (entering) target.set(1.41, 1.56, 3.4)
@@ -108,7 +118,7 @@ function Camera({
       phi: orbit.phi,
       // Orthographic scale is independent of distance. Allow foreground road
       // to extend below the camera on tall screens without near clipping.
-      radius: orbit.radius + (outside ? 100 : 0),
+      radius: orbit.radius + 100,
       logZoom: logZoom + Math.log(entering ? 5 : guest ? 1.55 : 1),
     }
     function renderPose() {
