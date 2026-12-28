@@ -1,10 +1,9 @@
 import { PlacementMarker } from './PlacementMarker'
 import { usePickup } from './usePickup'
 import { friends } from './districtPlan'
-import { ball, cyl, row } from './parts'
 import { useGreeting } from './useGreeting'
 
-import { FriendModel } from './FriendModel'
+import { FriendModel, FriendLegs } from './FriendModel'
 
 function Friend({ name }: { name: keyof typeof friends }) {
   const { root, body, marker, down } = usePickup('shops')
@@ -27,24 +26,7 @@ function Friend({ name }: { name: keyof typeof friends }) {
           <meshBasicMaterial visible={false} />
         </mesh>
 
-        {row(2, (i) => (
-          <group
-            name={i ? 'rightLeg' : 'leftLeg'}
-            position={[i ? 0.143 : -0.143, 0.53, 0]}
-          >
-            {ball(0, -0.482, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
-            {cyl(0, -0.189, 0, 0.124, 0.53, barney ? '#35353e' : '#354963')}
-            {ball(
-              0,
-              -0.439,
-              0.053,
-              0.133,
-              0.1,
-              0.202,
-              barney ? '#28201c' : '#49332a',
-            )}
-          </group>
-        ))}
+        <FriendLegs barney={barney} />
         <FriendModel
           barney={barney}
           torso={torso}

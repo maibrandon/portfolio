@@ -163,8 +163,8 @@ export function Marshall() {
       hair={hair}
       sleeve={charcoal}
       map={blazer}
-      turn={-0.31}
-      arm={-0.69}
+      turn={-0.08}
+      arm={-1.32}
     >
       {ball(0, 0.122, -0.09, 0.41, 0.345, 0.345, hair)}
       {row(2, (i) => (

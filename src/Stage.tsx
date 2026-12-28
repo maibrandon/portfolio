@@ -31,7 +31,7 @@ function Camera({
   manual: boolean
   yaw: number
 }) {
-  const { camera, size, invalidate } = useThree()
+  const { camera, size, invalidate, scene } = useThree()
   const pose = useRef({
     x: 0,
     y: 0,
@@ -107,7 +107,10 @@ function Camera({
         progress,
       )
     }
-    if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
+    if (guest) {
+      const actual = scene.getObjectByName('guest-' + page)?.position ?? guest
+      target.set(actual.x + (wide ? 1.8 : 0), wide ? 2 : 1, actual.z)
+    }
     if (entering) target.set(1.41, 1.56, 3.4)
     const current = pose.current
     const destination = {
@@ -156,7 +159,7 @@ function Camera({
     return () => {
       tween.kill()
     }
-  }, [size, page, entering, camera, invalidate, progress, manual, yaw])
+  }, [size, page, entering, camera, invalidate, progress, manual, yaw, scene])
   return null
 }
 export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
@@ -326,7 +329,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
               <Building enter={enter} aura={aura} />
             </PickupContext.Provider>
           ) : (
-            <Room go={go} />
+            <Room go={go} paused={page !== 'Booth'} />
           )}
           {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />

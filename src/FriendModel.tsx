@@ -96,8 +96,9 @@ export function FriendModel({
     <group ref={torso}>
       <Outfit barney={barney} />
       <group
+        name="neck"
         position-y={1.573}
-        rotation-y={seated ? (barney ? 0.24 : -0.07) : barney ? 0.52 : -0.36}
+        rotation-y={seated ? (barney ? 0.24 : -0.24) : barney ? 0.52 : -0.36}
       >
         <group ref={head}>
           <Face barney={barney} />
@@ -105,12 +106,9 @@ export function FriendModel({
       </group>
       {row(2, (i) => (
         <group
+          name={i ? 'rightSleeve' : 'leftSleeve'}
           position={[i ? 0.305 : -0.305, 1.126, 0]}
-          rotation={[
-            seated ? (barney ? -0.81 : -1.38) : -0.17,
-            0,
-            i ? 0.14 : -0.14,
-          ]}
+          rotation={[seated ? -0.81 : -0.17, 0, i ? 0.14 : -0.14]}
         >
           <group ref={i ? mitten : undefined}>
             {ball(0, -0.221, 0, 0.119, 0.327, 0.135, barney ? suit : navy)}
@@ -179,6 +177,31 @@ export function Features({
         <torusGeometry args={[0.073, 0.011, 5, 12, Math.PI - 0.48]} />
         <meshBasicMaterial color="#8c4132" />
       </mesh>
+    </>
+  )
+}
+
+export function FriendLegs({ barney }: { barney: boolean }) {
+  return (
+    <>
+      {row(2, (i) => (
+        <group
+          name={i ? 'rightLeg' : 'leftLeg'}
+          position={[i ? 0.143 : -0.143, 0.53, 0]}
+        >
+          {ball(0, -0.482, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
+          {cyl(0, -0.189, 0, 0.124, 0.53, barney ? '#35353e' : '#354963')}
+          {ball(
+            0,
+            -0.439,
+            0.053,
+            0.133,
+            0.1,
+            0.202,
+            barney ? '#28201c' : '#49332a',
+          )}
+        </group>
+      ))}
     </>
   )
 }

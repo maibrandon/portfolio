@@ -1,7 +1,8 @@
 import { Lily, Marshall, Robin } from './BoothFriends'
-import { FriendModel } from './FriendModel'
+import { useBoothWalk } from './useBoothWalk'
+import { FriendModel, FriendLegs } from './FriendModel'
 import { StaticParts } from './StaticParts'
-import { useState } from 'react'
+import { memo, useState, useEffect } from 'react'
 import { Html } from '@react-three/drei'
 import { PubRoom, Pint, Candle } from './PubRoom'
 import { box, ball, cyl, row, paint } from './parts'
@@ -128,11 +129,35 @@ function SeatedLegs({ pants, turn = 0 }: { pants: string; turn?: number }) {
 function Figure({ p }: { p: Person }) {
   if (p.name === 'Barney' || p.name === 'Ted')
     return (
-      <group position-y={-0.625} scale={1.57}>
-        <SeatedLegs
-          turn={p.name === 'Barney' ? -0.48 : 0}
-          pants={p.name === 'Barney' ? '#35353e' : '#354963'}
-        />
+      <group name="figure" position-y={-0.625} scale={1.57}>
+        <group name="hips" rotation-y={p.name === 'Barney' ? -0.48 : 0.5}>
+          <group name="shins" position-z={0.67}>
+            <FriendLegs barney={p.name === 'Barney'} />
+          </group>
+          <group name="thighs">
+            {row(2, (i) => (
+              <group position-x={i ? 0.143 : -0.143} rotation-x={Math.PI / 2}>
+                {ball(
+                  0,
+                  0.67,
+                  -0.53,
+                  0.124,
+                  0.124,
+                  0.124,
+                  p.name === 'Barney' ? '#35353e' : '#354963',
+                )}
+                {cyl(
+                  0,
+                  0.334,
+                  -0.53,
+                  0.124,
+                  0.67,
+                  p.name === 'Barney' ? '#35353e' : '#354963',
+                )}
+              </group>
+            ))}
+          </group>
+        </group>
         <FriendModel barney={p.name === 'Barney'} seated />
       </group>
     )
@@ -146,7 +171,7 @@ function Figure({ p }: { p: Person }) {
   if (p.name === 'Marshall')
     return (
       <group position-y={-0.68} scale={[1.7, 1.74, 1.63]}>
-        <SeatedLegs turn={0.5} pants="#292936" />
+        <SeatedLegs pants="#292936" />
         <Marshall />
       </group>
     )
@@ -157,25 +182,40 @@ function Figure({ p }: { p: Person }) {
     </group>
   )
 }
-function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
-  const [hover, set] = useState(false)
+function Guest({
+  p,
+  go,
+  paused,
+  hover,
+  setHover,
+}: {
+  hover: boolean
+  setHover: (p: Person | null) => void
+  p: Person
+  go: (s: string) => void
+  paused: boolean
+}) {
+  const root = useBoothWalk(p, paused)
   return (
     <group
+      ref={root}
+      name={'guest-' + p.section}
       position={[p.x, 1.09, p.z]}
       rotation-y={-p.x * 0.285}
       scale={hover ? 1.055 : 1}
       onPointerOver={(e) => {
+        if (e.pointerType === 'touch') return
         e.stopPropagation()
-        set(true)
+        setHover(p)
         document.body.style.cursor = 'pointer'
       }}
       onPointerOut={() => {
-        set(false)
+        setHover(null)
         document.body.style.cursor = ''
       }}
       onClick={(e) => {
         e.stopPropagation()
-        set(false)
+        setHover(null)
         if (e.delta < 5) go(p.section)
       }}
     >
@@ -190,7 +230,7 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
     </group>
   )
 }
-export function Interior({ go }: { go: (s: string) => void }) {
+const Scenery = memo(function Scenery() {
   return (
     <>
       <PubRoom />
@@ -203,8 +243,32 @@ export function Interior({ go }: { go: (s: string) => void }) {
       <StaticParts>
         <Furniture />
       </StaticParts>
+    </>
+  )
+})
+export function Interior({
+  go,
+  paused,
+}: {
+  go: (s: string) => void
+  paused: boolean
+}) {
+  const [hover, setHover] = useState<Person | null>(null)
+  useEffect(() => {
+    if (paused) setHover(null)
+  }, [paused])
+  return (
+    <>
+      <Scenery />
       {people.map((p) => (
-        <Guest key={p.name} {...{ p, go }} />
+        <Guest
+          key={p.name}
+          p={p}
+          go={go}
+          paused={paused || hover?.name === 'Ted' || hover?.name === 'Barney'}
+          hover={hover === p}
+          setHover={paused ? () => {} : setHover}
+        />
       ))}
     </>
   )

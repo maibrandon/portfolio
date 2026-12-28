@@ -19,6 +19,12 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 - Before launch supply the résumé, work history, leadership and contact information. Review the sample copy in world.ts.
 - Check desktop and phone layouts. Try entering by door and scroll, skip, select each guest, return, and use keyboard navigation with reduced motion. Verify direct links in the menu while the scene loads.
 
+## Interior layout and guests
+
+- `src/PubRoom.tsx` defines the room bounds, secondary booth, table and pendant positions. Preserve the aisle in front of the main booth. The walls facing away from the viewer cut away during orbit. Keep their contents inside each Wall group so the decor disappears with the wall.
+- `src/FriendModel.tsx` supplies the same Ted and Barney models and legs to both scenes. `src/BoothFriends.tsx` defines the other seated guests. Preserve the named hip, leg, neck and sleeve pivots when swapping a walker model, or adapt `src/useBoothWalk.ts` at the same time.
+- Ted and Barney need the two open end seats. The walking timelines use opposite sides of the aisle and pause together during hover or a portfolio view. Reduced motion keeps the group seated. Check both moving targets, the full room at a half turn, a touch selection and a second zoom-out gesture before releasing.
+
 ## Review workflow
 
 Use focused branches and commits. For stacked PRs review foundation, exterior, then booth. Retarget dependent PRs to main as their bases land. See DESIGN.md for the visitor goals.
@@ -27,7 +33,7 @@ Use focused branches and commits. For stacked PRs review foundation, exterior, t
 
 Hold the left mouse button and drag horizontally to turn around the pub. Release to stay at that angle. Touch users can drag sideways. The left and right arrow keys turn in 15° steps. Escape restores the street view. After rotating, scroll inward to follow the shorter arc around the building to the front. The camera pulls back slightly for clearance from close rear views. Stop or reverse anywhere along the arc.
 
-Start at an angle showing the entrance and the right side of the pub. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens, drag or twist two fingers to orbit the exterior. Moving one finger up and the other down rotates the model. Bring fingertips together to zoom out, spread them to zoom in and tap the door to enter. Twist while pinching or at either zoom limit without lifting your fingers. Pinching preserves your viewing direction. In the booth, pinch together or swipe down to exit. Controls follow the input source even on hybrid devices. The scene ignores mouse drags and wheel input while fingers are on the screen. Browser pinch zoom remains available on the HTML navigation and section panels. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
+Start at an angle showing the entrance and the right side of the pub. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens, drag or twist two fingers to orbit the exterior. Moving one finger up and the other down rotates the model. Bring fingertips together to zoom out, spread them to zoom in and tap the door to enter. Twist while pinching or at either zoom limit without lifting your fingers. Pinching preserves your viewing direction. Inside, drag or twist to orbit the booth. Zoom out with the wheel or pinch to see the full room, then start a second outward gesture to exit. Up and down arrows adjust indoor zoom. Controls follow the input source even on hybrid devices. The scene ignores mouse drags and wheel input while fingers are on the screen. Browser pinch zoom remains available on the HTML navigation and section panels. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
 
 Run the gesture tests with `node --experimental-strip-types --test tests/orbit.test.mjs`.
 

@@ -2,15 +2,15 @@ export const people = [
   {
     name: 'Ted',
     section: 'About',
-    x: 0,
-    z: 0,
+    x: -3.55,
+    z: 2.25,
     body: 'I’m Brandon Mai. I work with React and TypeScript, and I’m learning how to build miniature worlds for the web.',
   },
   {
     name: 'Marshall',
     section: 'Experience',
-    x: -3.55,
-    z: 2.25,
+    x: 0,
+    z: 0,
     body: 'Work history and a downloadable résumé will go here.',
   },
   {
