@@ -105,7 +105,7 @@ test('Barney stands and clears Robin’s path both ways without shifting his cha
 
 test('Sips drain one glass at a time per guest and only an empty glass sends its owner to Carl', () => {
   const levels = new Map()
-  const initial = { Ted: 3, Robin: 3, Barney: 4, Lily: 5, Marshall: 4 }
+  const initial = { Ted: 2, Robin: 3, Barney: 4, Lily: 5, Marshall: 4 }
   for (const [index, guest] of orderQueue.entries()) {
     const { sips, departure } = round(index)
     const lastEnd = new Map()
@@ -164,4 +164,12 @@ test('Background patrons start staggered and drink in tenths at a slower pace', 
       assert.equal(finish.lift, 0)
     }
   }
+})
+
+test('Ted starts with two fifths and rests between his two sips', () => {
+  const { sips, departure } = round(0)
+  const ted = sips.filter((sip) => sip.name === 'Ted')
+  assert.deepEqual(ted.map((sip) => sip.remaining), [2, 1])
+  assert.equal(ted[1].start - ted[0].start, 6.3)
+  assert.equal(departure, 10)
 })

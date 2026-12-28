@@ -145,10 +145,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
 // The final fifth is reserved for just before the guest leaves for Carl.
 type Guest = (typeof orderQueue)[number]
 const earlySips: Record<Guest, [round: number, seconds: number][]> = {
-  Ted: [
-    [0, 0.55],
-    [0, 3.7],
-  ],
+  Ted: [[0, 0.5]],
   Robin: [
     [0, 5],
     [1, 11],
