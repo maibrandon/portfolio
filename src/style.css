@@ -104,60 +104,6 @@ nav button[aria-current] {
   background: #ffdc9f12;
   color: #ffda98;
 }
-.action {
-  background: linear-gradient(#ffda95, #f5b460);
-  box-shadow:
-    0 5px 24px #120f2380,
-    inset 0 1px #ffe9ba;
-  color: #321d16;
-  border-radius: 40px;
-  font-weight: bold;
-  padding: 16px 30px;
-  white-space: pre;
-}
-.action:hover {
-  color: black;
-  background: #ffdf9f;
-}
-article {
-  position: absolute;
-  top: 50%;
-  right: 7%;
-  transform: translateY(-50%);
-  width: min(400px, 90%);
-  padding: 36px;
-  background: #141b17f5;
-  border: 1px solid #ffda9840;
-  border-radius: 20px;
-  box-shadow: 0 18px 55px #08091488;
-}
-small {
-  color: #ffcf85;
-  letter-spacing: 2px;
-  font-size: 11px;
-}
-h1 {
-  font: 44px Georgia;
-  margin: 12px 0;
-}
-p {
-  line-height: 1.65;
-  margin-bottom: 24px;
-}
-@media (max-width: 880px) {
-  article {
-    right: 5%;
-    top: auto;
-    bottom: 3%;
-    transform: none;
-    padding: 22px;
-    max-height: 65%;
-    overflow: auto;
-  }
-  h1 {
-    font-size: 32px;
-  }
-}
 .label {
   background: #15201c;
   padding: 10px 16px;

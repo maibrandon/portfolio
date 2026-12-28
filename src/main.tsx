@@ -21,6 +21,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { people, contact } from './world'
 import './style.css'
+import { Playbook } from './Playbook'
 
 function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
   const [menu, set] = useState(false)
@@ -112,14 +113,7 @@ function App() {
       </SceneBoundary>
       <Navigation {...{ page, go }} />
       {item && (
-        <article aria-live="polite">
-          <small>BRANDON’S PUB {'name' in item ? ` / ${item.name}` : ''}</small>
-          <h1>{item.section}</h1>
-          <p>{item.body}</p>
-          <button className="action" autoFocus onClick={() => go('Booth')}>
-            ← Back to booth
-          </button>
-        </article>
+        <Playbook key={item.section} item={item} back={() => go('Booth')} />
       )}
     </main>
   )
