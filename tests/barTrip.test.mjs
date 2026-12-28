@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { barTrip, chairOffset, orderQueue, firstOrder } from '../src/barTrip.ts'
+import {
+  barTrip,
+  doorway,
+  chairOffset,
+  orderQueue,
+  firstOrder,
+} from '../src/barTrip.ts'
 import { people } from '../src/world.ts'
 import { service, tables } from '../src/roomPlan.ts'
 
@@ -42,7 +48,7 @@ for (const p of people)
     },
   )
 
-test('Only Ted pauses near Tracy, breaks eye contact and continues to Carl', () => {
+test('Only Ted pauses to look back toward the door, breaks eye contact and continues to Carl', () => {
   for (const person of people) {
     const trip = barTrip(person, service)
     const frame = trip.sample(trip.meet + 1)
@@ -51,9 +57,20 @@ test('Only Ted pauses near Tracy, breaks eye contact and continues to Carl', () 
       continue
     }
     assert.equal(frame.look, 1)
-    assert.ok(Math.hypot(frame.x - 9.82, frame.z + 4.12) < 2.6)
+    const later = trip.sample(trip.meet + 2.95)
+    assert.equal(later.look, 1)
+    assert.equal(later.x, frame.x)
+    assert.equal(later.z, frame.z)
+    assert.equal(
+      frame.tracyYaw,
+      Math.atan2(frame.x - doorway.x, frame.z - doorway.z),
+    )
+    assert.ok(
+      Math.abs(Math.cos(frame.angle + frame.tedYaw - frame.tracyYaw) + 1) <
+        1e-6,
+    )
     assert.equal(Math.abs(frame.swing), 0)
-    assert.ok(trip.sample(trip.meet + 2).shy > 0.5)
+    assert.ok(trip.sample(trip.meet + 3.5).shy > 0.5)
     assert.equal(trip.sample(trip.arrival).look, 0)
   }
 })

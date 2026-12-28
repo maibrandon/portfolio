@@ -7,6 +7,7 @@ export const orderQueue = [
   'Lily',
   'Marshall',
 ] as const
+export const doorway = { x: 0, z: -15.6 }
 export const firstOrder = 10
 export const restBetweenOrders = 32
 type Point = [number, number]
@@ -47,7 +48,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   })
   const length = segments.reduce((n, s) => n + s.length, 0)
   const arrival = 1.25 + length / speed
-  const hold = p.name === 'Ted' ? 2.45 : 0
+  const hold = p.name === 'Ted' ? 3.85 : 0
   const meet = arrival - 2.21
   const duration = arrival * 2 + pause + hold
   function at(distance: number) {
@@ -64,9 +65,9 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   }
   function sample(time: number) {
     const since = time - meet
-    const look = hold ? smooth(since / 0.55) - smooth((since - 1.62) / 0.62) : 0
+    const look = hold ? smooth(since / 0.55) - smooth((since - 3.02) / 0.62) : 0
     const shy = hold
-      ? smooth((since - 1.7) / 0.42) - smooth((since - 2.36) / 0.55)
+      ? smooth((since - 3.1) / 0.42) - smooth((since - 3.76) / 0.55)
       : 0
     const local = time - Math.min(hold, Math.max(0, since))
     const elapsed = Math.min(local, duration - time)
@@ -83,9 +84,14 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       heading + Math.PI * reverse,
       smooth((elapsed - 0.53) / 0.72),
     )
+    const position = at(distance)
+    const bearing = Math.atan2(position.x - doorway.x, position.z - doorway.z)
+    const glance = turn(angle, bearing + Math.PI, look) - angle
     return {
-      ...at(distance),
-      angle: turn(angle, 1.34, look * 0.58),
+      ...position,
+      angle: angle + 0.4 * glance,
+      tedYaw: 0.6 * glance,
+      tracyYaw: bearing * look,
       look,
       shy,
       stand,
