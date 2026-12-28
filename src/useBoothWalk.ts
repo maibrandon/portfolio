@@ -12,6 +12,9 @@ import {
   chairOffset,
   makeRoom,
   round,
+  regularDrinks,
+  regularSip,
+  regularSipDuration,
   sipDuration,
   sipPose,
   turn,
@@ -134,6 +137,7 @@ export function useBoothWalk(paused: boolean) {
       },
       0,
     )
+    animateRegulars(group, timeline, invalidate)
     motion.current = timeline
     let start = 0
     for (const [index, name] of orderQueue.entries()) {
@@ -251,4 +255,47 @@ export function useBoothWalk(paused: boolean) {
     return () => pref.removeEventListener('change', update)
   }, [paused, invalidate])
   return root
+}
+
+// Share the room clock so hover, open sections and reduced motion pause everyone.
+function animateRegulars(
+  group: Group,
+  timeline: gsap.core.Timeline,
+  invalidate: () => void,
+) {
+  regularDrinks.forEach(({ tenths, first, interval }, index) => {
+    const patron = group.getObjectByName('regular-' + index)!
+    const left = patron.getObjectByName('leftArm')!,
+      right = patron.getObjectByName('rightArm')!
+    const pint = patron.getObjectByName('pint')!
+    const fill = liquid(pint)
+    function pose(time: number, remaining: number) {
+      const { lift, tilt, level } = regularSip(time, remaining)
+      left.rotation.x = right.rotation.x = -1.82 - 0.23 * lift - 0.1 * tilt
+      pint.position.set(
+        0,
+        1.125 + 0.094 * lift + 0.022 * tilt,
+        0.46 + 0.025 * tilt,
+      )
+      pint.rotation.x = -0.59 * tilt
+      fill(level)
+    }
+    pose(0, tenths)
+    for (let i = 0; i < tenths; i++) {
+      const clock = { time: 0 }
+      timeline.to(
+        clock,
+        {
+          time: regularSipDuration,
+          duration: regularSipDuration,
+          ease: 'none',
+          onUpdate() {
+            pose(clock.time, tenths - i)
+            invalidate()
+          },
+        },
+        first + i * interval,
+      )
+    }
+  })
 }

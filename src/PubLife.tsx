@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3, type Group, type Sprite } from 'three'
 import { gsap } from 'gsap'
+import { ServingGlass } from './ServingGlass'
 import { WinterFigure } from './Neighbours'
 import { walkers } from './districtPlan'
 import { booths, jukebox, bar } from './roomPlan'
@@ -99,10 +100,26 @@ function MusicNotes() {
   )
 }
 const projected = new Vector3()
-function Regular({ index }: { index: number }) {
+function Regular({
+  index,
+  outfit = index,
+}: {
+  index: number
+  outfit?: number
+}) {
   return (
-    <group scale={1.34}>
-      <WinterFigure seated person={{ ...walkers[index], pose: 'cup' }} />
+    <group name={'regular-' + index} scale={1.34}>
+      <WinterFigure
+        seated
+        person={{ ...walkers[outfit], pose: 'cup' }}
+        cup={
+          <group name="pint" scale={0.72}>
+            <group position-y={-0.26}>
+              <ServingGlass />
+            </group>
+          </group>
+        }
+      />
     </group>
   )
 }
@@ -121,7 +138,7 @@ export function PubLife() {
         </group>
       ))}
       <group position={[bar.x - 1.66, 1.02, bar.z - 4]} rotation-y={1.28}>
-        <Regular index={2} />
+        <Regular index={4} outfit={2} />
       </group>
     </>
   )
