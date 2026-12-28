@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Person, contact } from './world'
+import { finishTurn, requestTurn, resting } from './pageTurn'
 import './playbook.css'
 
 type Book = Person | typeof contact
@@ -41,10 +42,23 @@ function Umbrella() {
     </svg>
   )
 }
-function Leaf({ item, page }: { item: Book; page: number }) {
+function Leaf({
+  item,
+  page,
+  active,
+}: {
+  item: Book
+  page: number
+  active: boolean
+}) {
   const entries = item.pages[page - 1]
   return (
-    <section className="leaf" aria-label={'Page ' + (page + 1)}>
+    <section
+      inert={!active}
+      aria-hidden={!active}
+      className="leaf"
+      aria-label={'Page ' + (page + 1)}
+    >
       <div className="running-title">
         {page === 0 ? 'The Playbook' : item.section}
       </div>
@@ -94,27 +108,50 @@ function Leaf({ item, page }: { item: Book; page: number }) {
 export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
-  const [cursor, setCursor] = useState(0)
-  const [previous, setPrevious] = useState<number | null>(null)
-  // Keep the same leaf in view when a phone rotates mid-book.
-  const first = cursor - (cursor % step)
+  const [turn, setTurn] = useState(() => resting(0))
+  const first = turn.page - (turn.page % step)
   const total = item.pages.length + 1
   const book = useRef<HTMLElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   function flip(direction: number) {
-    const next = first + direction * step
-    if (next < 0 || next >= total) return
-    setPrevious(
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? null : first,
-    )
-    setCursor(next)
+    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTurn((state) => requestTurn(state, direction, step, total, instant))
     book.current?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
-    setPrevious(null)
+    setTurn((state) => resting(state.page - (state.page % step)))
     book.current?.focus({ preventScroll: true })
-  }, [portrait])
-  const forward = previous !== null && previous < first
+  }, [step])
+  useLayoutEffect(() => {
+    if (turn.hinge === null) return
+    const sheet = book.current?.querySelector('.turning')
+    // Also settles when reduced motion disables transitions, or a reversal
+    // lands before the browser has painted the first frame.
+    const motion = sheet
+      ?.getAnimations()
+      .find(
+        (a) =>
+          a instanceof CSSTransition && a.transitionProperty === 'transform',
+      )
+    let current = true
+    const finish = () => {
+      if (current) setTurn((state) => finishTurn(state, step))
+    }
+    if (motion) motion.finished.then(finish, finish)
+    else finish()
+    return () => {
+      current = false
+    }
+  }, [step, turn.hinge, turn.page])
+  function leaf(page: number) {
+    return (
+      <Leaf
+        item={item}
+        page={page}
+        active={page >= first && page < first + step && page < total}
+      />
+    )
+  }
   return (
     <div className="reading">
       <button className="return" onClick={back}>
@@ -128,6 +165,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
         onKeyDown={(e) => {
           if (e.altKey || e.metaKey || e.ctrlKey) return
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            if (e.repeat && turn.hinge !== null) return
             e.preventDefault()
             flip(e.key === 'ArrowRight' ? 1 : -1)
           }
@@ -152,33 +190,28 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
         }}
       >
         <div className={'spread' + (portrait ? ' single' : '')}>
-          <Leaf key={first} item={item} page={first} />
-          {!portrait && <Leaf key={first + 1} item={item} page={first + 1} />}
-          {previous !== null && !portrait && (
-            <div
-              inert
-              aria-hidden="true"
-              className={'under-page ' + (forward ? 'left-page' : 'right-page')}
-            >
-              <Leaf item={item} page={previous + (forward ? 0 : 1)} />
-            </div>
-          )}
-          {previous !== null && (
-            <div
-              key={'turn' + first}
-              aria-hidden="true"
-              inert
-              className={'turn ' + (forward ? 'forward' : 'reverse')}
-              onAnimationEnd={(event) => {
-                if (event.animationName === 'flip') setPrevious(null)
-              }}
-            >
-              <Leaf item={item} page={previous + (forward ? step - 1 : 0)} />
-              {!portrait && (
-                <Leaf item={item} page={first + (forward ? 0 : 1)} />
-              )}
-            </div>
-          )}
+          {!portrait && leaf(0)}
+          {Array.from({ length: Math.ceil(total / step) }, (_, i) => {
+            const hinge = i * step
+            const turned = hinge < first
+            const moving = turn.hinge === hinge
+            return (
+              <div
+                key={hinge}
+                className={
+                  'sheet' +
+                  (turned ? ' turned' : '') +
+                  (moving ? ' turning' : '')
+                }
+                style={{
+                  zIndex: moving ? total + 1 : turned ? i + 1 : total - i,
+                }}
+              >
+                {leaf(hinge + step - 1)}
+                {!portrait && hinge + step < total && leaf(hinge + step)}
+              </div>
+            )
+          })}
           {first > 0 && (
             <button
               className="prev corner"

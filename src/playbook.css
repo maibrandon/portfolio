@@ -49,7 +49,8 @@
   position: relative;
   display: flex;
   height: 100%;
-  perspective: 1800px;
+  perspective: max(2500px, 260vw);
+  isolation: isolate;
   border-radius: 5px;
   box-shadow:
     0 2px #b99156,
@@ -59,6 +60,7 @@
     0 9px 7px #14090198;
 }
 .spread::after {
+  z-index: 1000;
   content: '';
   position: absolute;
   top: -8px;
@@ -95,7 +97,7 @@
     radial-gradient(ellipse at 55% 41%, #fff9e3 15%, #f8edca 73%, #dfbf85);
   box-shadow: inset 0 0 17px #88431327;
 }
-.leaf:nth-child(2),
+.sheet > .leaf:first-child,
 .single .leaf {
   --direction: to right;
   border-radius: 7% 5px 5px 4% / 3% 6px 6px 2%;
@@ -196,6 +198,7 @@
   background: #996739;
 }
 .corner {
+  z-index: 1001;
   position: absolute;
   bottom: 0;
   min-height: 60px;
@@ -230,49 +233,52 @@
   outline: 2px solid #6c2518;
   outline-offset: -4px;
 }
-.turn {
+/* A sheet keeps the same front and back for its entire lifetime.
+   The transform has one timing curve across the spine. */
+.spread > .leaf {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+.sheet {
   position: absolute;
   inset: 0 0 0 50%;
+  transform-origin: left center;
   transform-style: preserve-3d;
-  transform-origin: left;
+  transform: rotateY(0deg);
   pointer-events: none;
-  animation: flip 0.56s ease-in-out;
 }
-.turn.reverse {
-  inset: 0 50% 0 0;
-  transform-origin: right;
-  --angle: 180deg;
+.sheet.turned {
+  transform: rotateY(-180deg);
 }
-.turn .leaf {
+.sheet.turning {
+  transition: transform 460ms cubic-bezier(0.34, 0.12, 0.32, 1);
+}
+.sheet > .leaf {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
 }
-.turn .leaf + .leaf {
+.sheet > .leaf:not([inert]) {
+  pointer-events: auto;
+}
+.sheet > .leaf + .leaf {
   transform: rotateY(180deg);
-}
-.turn.forward .leaf:first-child {
-  --direction: to right;
-}
-.turn.forward .leaf + .leaf {
-  --direction: to left;
 }
 .single {
   overflow: hidden;
 }
-.single .turn {
+.single .sheet {
   inset: 0;
 }
-@keyframes flip {
-  0% {
-    transform: rotateY(0);
-  }
-  45% {
-    box-shadow: 0 12px 40px #46241255;
-    transform: rotateY(calc(var(--angle, -180deg) * 0.44)) skewY(-3deg);
-  }
-  100% {
-    transform: rotateY(var(--angle, -180deg));
+.single .sheet.turned {
+  transform: rotateY(-100deg);
+}
+.single .turning {
+  transition-duration: 310ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.turning {
+    transition: none;
   }
 }
 @media (orientation: portrait), (max-width: 639px) {
@@ -314,45 +320,6 @@
     min-height: 44px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .turn {
-    display: none;
-  }
-}
-/* Keep the stationary half of the old spread visible beneath the turning sheet. */
-.under-page {
-  position: absolute;
-  inset: 0 50% 0 0;
-  display: flex;
-  pointer-events: none;
-}
-.right-page {
-  inset: 0 0 0 50%;
-  --direction: to right;
-}
-.turn .leaf::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    #62381566,
-    transparent 38%,
-    #ffffff45 73%,
-    #51300d40
-  );
-  animation: paper-light 0.56s ease-in-out both;
-}
-@keyframes paper-light {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 .corner span {
   font:
     italic 1rem Georgia,
@@ -361,9 +328,4 @@
 }
 .corner:has(span) {
   padding-right: 1rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .under-page {
-    display: none;
-  }
 }
