@@ -1,3 +1,4 @@
+import { Lily } from './BoothFriends'
 import { FriendModel } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { useState } from 'react'
@@ -130,6 +131,13 @@ function Figure({ p }: { p: Person }) {
         <FriendModel barney={p.name === 'Barney'} seated />
       </group>
     )
+  if (p.name === 'Lily')
+    return (
+      <group position-y={-0.59} scale={1.48}>
+        <SeatedLegs pants="#342636" />
+        <Lily />
+      </group>
+    )
   const skin = '#f5ae77'
   return (
     <>
@@ -155,7 +163,7 @@ function Figure({ p }: { p: Person }) {
         ball(i ? 0.23 : -0.23, 1.54, 0.565, 0.055, 0.091, 0.045, '#281629'),
       )}
       {ball(0, 1.4, 0.59, 0.072, 0.063, 0.061, '#cc694a')}
-      {p.name === 'Lily' && ball(0, 2.32, -0.19, 0.32, 0.34, 0.32, p.hair)}
+
       {p.name === 'Robin' &&
         row(2, (i) =>
           ball(i ? 0.59 : -0.59, 1.41, -0.07, 0.21, 0.72, 0.4, p.hair),

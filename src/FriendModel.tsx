@@ -27,34 +27,7 @@ function Face({ barney }: { barney: boolean }) {
   const hair = barney ? '#b27839' : '#271b1a'
   return (
     <StaticParts>
-      {ball(0, 0, 0, 0.385, 0.395, 0.371, skin)}
-      {row(2, (i) => (
-        <group position-x={i ? 0.144 : -0.144}>
-          {ball(0, -0.04, 0.342, 0.032, 0.047, 0.023, '#251917')}
-          {ball(-0.008, -0.022, 0.362, 0.009, 0.011, 0.005, '!#fff6df')}
-          <group
-            rotation-y={i ? 0.41 : -0.41}
-            position-z={i && barney ? 0.326 : 0.335}
-          >
-            <group
-              position-y={barney && i ? 0.104 : 0.068}
-              rotation-z={i ? -0.12 : 0.12}
-            >
-              {ball(0, 0, 0, 0.058, 0.015, 0.013, hair)}
-            </group>
-          </group>
-          {ball(i ? 0.24 : -0.24, -0.044, 0, 0.046, 0.072, 0.067, skin)}
-        </group>
-      ))}
-      {ball(0, -0.088, 0.359, 0.036, 0.028, 0.03, skin)}
-      <mesh
-        position={[0, -0.117, 0.354]}
-        rotation-z={Math.PI + (barney ? 0.39 : 0.24)}
-        rotation-x={0.44}
-      >
-        <torusGeometry args={[0.073, 0.011, 5, 12, Math.PI - 0.48]} />
-        <meshBasicMaterial color="#8c4132" />
-      </mesh>
+      <Features skin={skin} hair={hair} barney={barney} />
       {ball(0, 0.108, -0.098, 0.403, 0.35, 0.333, hair)}
       {row(2, (i) =>
         ball(i ? 0.343 : -0.343, 0.139, -0.014, 0.06, 0.152, 0.19, hair),
@@ -133,7 +106,11 @@ export function FriendModel({
       {row(2, (i) => (
         <group
           position={[i ? 0.305 : -0.305, 1.126, 0]}
-          rotation={[seated ? -0.81 : -0.17, 0, i ? 0.14 : -0.14]}
+          rotation={[
+            seated ? (barney ? -0.81 : -1.38) : -0.17,
+            0,
+            i ? 0.14 : -0.14,
+          ]}
         >
           <group ref={i ? mitten : undefined}>
             {ball(0, -0.221, 0, 0.119, 0.327, 0.135, barney ? suit : navy)}
@@ -160,5 +137,48 @@ export function FriendModel({
         </group>
       ))}
     </group>
+  )
+}
+
+export function Features({
+  skin,
+  hair,
+  barney = false,
+}: {
+  skin: string
+  hair: string
+  barney?: boolean
+}) {
+  return (
+    <>
+      {ball(0, 0, 0, 0.385, 0.395, 0.371, skin)}
+      {row(2, (i) => (
+        <group position-x={i ? 0.144 : -0.144}>
+          {ball(0, -0.04, 0.342, 0.032, 0.047, 0.023, '#251917')}
+          {ball(-0.008, -0.022, 0.362, 0.009, 0.011, 0.005, '!#fff6df')}
+          <group
+            rotation-y={i ? 0.41 : -0.41}
+            position-z={i && barney ? 0.326 : 0.335}
+          >
+            <group
+              position-y={barney && i ? 0.104 : 0.068}
+              rotation-z={i ? -0.12 : 0.12}
+            >
+              {ball(0, 0, 0, 0.058, 0.015, 0.013, hair)}
+            </group>
+          </group>
+          {ball(i ? 0.24 : -0.24, -0.044, 0, 0.046, 0.072, 0.067, skin)}
+        </group>
+      ))}
+      {ball(0, -0.088, 0.359, 0.036, 0.028, 0.03, skin)}
+      <mesh
+        position={[0, -0.117, 0.354]}
+        rotation-z={Math.PI + (barney ? 0.39 : 0.24)}
+        rotation-x={0.44}
+      >
+        <torusGeometry args={[0.073, 0.011, 5, 12, Math.PI - 0.48]} />
+        <meshBasicMaterial color="#8c4132" />
+      </mesh>
+    </>
   )
 }
