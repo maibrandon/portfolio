@@ -107,47 +107,52 @@ function Furniture() {
     </>
   )
 }
-function SeatedLegs({ pants }: { pants: string }) {
+function SeatedLegs({ pants, turn = 0 }: { pants: string; turn?: number }) {
   return (
-    <StaticParts>
-      {row(2, (i) => (
-        <group position-x={i ? 0.142 : -0.142}>
-          <group rotation-x={Math.PI / 2}>
-            {cyl(0, 0.276, -0.54, 0.125, 0.54, pants)}
+    <group rotation-y={turn}>
+      <StaticParts>
+        {row(2, (i) => (
+          <group position-x={i ? 0.142 : -0.142}>
+            <group rotation-x={Math.PI / 2}>
+              {cyl(0, 0.335, -0.54, 0.125, 0.67, pants)}
+            </group>
+            {ball(0, 0.54, 0.67, 0.126, 0.126, 0.126, pants)}
+            {cyl(0, 0.305, 0.67, 0.124, 0.47, pants)}
+            {ball(0, 0.064, 0.724, 0.135, 0.1, 0.204, '#31231e')}
           </group>
-          {ball(0, 0.54, 0.54, 0.126, 0.126, 0.126, pants)}
-          {cyl(0, 0.305, 0.54, 0.124, 0.47, pants)}
-          {ball(0, 0.064, 0.594, 0.135, 0.1, 0.204, '#31231e')}
-        </group>
-      ))}
-    </StaticParts>
+        ))}
+      </StaticParts>
+    </group>
   )
 }
 function Figure({ p }: { p: Person }) {
   if (p.name === 'Barney' || p.name === 'Ted')
     return (
       <group position-y={-0.625} scale={1.57}>
-        <SeatedLegs pants={p.name === 'Barney' ? '#35353e' : '#354963'} />
+        <SeatedLegs
+          turn={p.name === 'Barney' ? -0.48 : 0}
+          pants={p.name === 'Barney' ? '#35353e' : '#354963'}
+        />
         <FriendModel barney={p.name === 'Barney'} seated />
       </group>
     )
   if (p.name === 'Lily')
     return (
       <group position-y={-0.59} scale={1.48}>
-        <SeatedLegs pants="#342636" />
+        <SeatedLegs turn={-0.41} pants="#342636" />
         <Lily />
       </group>
     )
   if (p.name === 'Marshall')
     return (
       <group position-y={-0.68} scale={[1.7, 1.74, 1.63]}>
-        <SeatedLegs pants="#292936" />
+        <SeatedLegs turn={0.5} pants="#292936" />
         <Marshall />
       </group>
     )
   return (
     <group position-y={-0.62} scale={1.56}>
-      <SeatedLegs pants="#232531" />
+      <SeatedLegs turn={0.41} pants="#232531" />
       <Robin />
     </group>
   )
