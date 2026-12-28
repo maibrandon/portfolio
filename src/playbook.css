@@ -280,6 +280,16 @@
     transition: none;
   }
 }
+@media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
+  .reading {
+    /* Reserve the top row for the menu and return button on shorter screens. */
+    padding-top: max(0px, calc(152px - 14dvh));
+  }
+  .playbook {
+    width: min(88vw, 150dvh, 92rem);
+    height: min(86dvh, 75vw, 66rem, calc(100dvh - 112px));
+  }
+}
 @media (orientation: portrait), (max-width: 639px) {
   .playbook {
     width: min(92vw, 35rem);
