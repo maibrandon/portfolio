@@ -1,3 +1,4 @@
+import { DraftTower, DisplayCabinet } from './BarDetails'
 import {
   room,
   jukebox,
@@ -151,9 +152,16 @@ function Counter({ count }: { count: number }) {
           )}
         </group>
       ))}
-      {box(0, 0.38, 0.79, w, 0.07, 0.07, gold)}
+      <group position={[0, 0.39, 0.94]} rotation-z={Math.PI / 2}>
+        {cyl(0, 0, 0, 0.05, w, gold)}
+      </group>
+      {row(count, (i) =>
+        box(i * 2 - count + 1, 0.39, 0.8, 0.09, 0.09, 0.36, gold),
+      )}
+      {box(0, 2.135, 0.806, w + 0.16, 0.14, 0.086, '#54251b', 0.035)}
+      {box(0, 2.206, 0.837, w + 0.1, 0.019, 0.025, '#d79051')}
       {box(0, 2, 0, w + 0.24, 0.14, 1.55, gold)}
-      {box(0, 2.15, 0, w + 0.28, 0.23, 1.62, '#984f2c', 0.08)}
+      {box(0, 2.15, 0, w + 0.28, 0.23, 1.62, '#793b24', 0.08)}
     </>
   )
 }
@@ -166,15 +174,13 @@ function Bar() {
       <group position={[barEnd.x, 0, barEnd.z]}>
         <Counter count={3} />
       </group>
-      <group position={[bar.x, 2.26, bar.z]} rotation-y={-Math.PI / 2}>
-        {row(3, (i) => (
-          <group position-x={(i - 1) * 0.44}>
-            {cyl(0, 0.42, 0, 0.091, 0.84, gold)}
-            {box(0, 0.8, 0.13, 0.17, 0.17, 0.39, gold)}
-            {cyl(0, 0.98, 0.23, 0.07, 0.34, trim)}
-            {ball(0, 1.17, 0.23, 0.095, 0.12, 0.095, i === 1 ? red : pine)}
-          </group>
-        ))}
+      <DraftTower />
+      <group position={[bar.x, 2.27, bar.z + 4.66]} rotation-y={-Math.PI / 2}>
+        {box(0, 0.022, 0, 2.35, 0.044, 0.97, '#19312b', 0.02)}
+        {row(2, (i) =>
+          box(0, 0.047, i ? 0.419 : -0.419, 2.24, 0.009, 0.017, gold),
+        )}
+        {row(3, (i) => cyl((i - 1) * 0.62, 0.068, 0, 0.236, 0.05, '#d9ae70'))}
       </group>
       <pointLight
         position={[14, 4, -9]}
@@ -647,7 +653,7 @@ export function PubRoom() {
       </Wall>
       <Wall x={room.right} z={cz + 0.2} w={depth - 0.4} yaw={-Math.PI / 2}>
         <group position-x={-5}>
-          <Bottles />
+          <DisplayCabinet />
         </group>
         <group position-x={2}>
           <Lamp />
