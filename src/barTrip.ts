@@ -47,7 +47,9 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   })
   const length = segments.reduce((n, s) => n + s.length, 0)
   const arrival = 1.25 + length / speed
-  const duration = arrival * 2 + pause
+  const hold = p.name === 'Ted' ? 2.45 : 0
+  const meet = arrival - 2.21
+  const duration = arrival * 2 + pause + hold
   function at(distance: number) {
     let d = Math.min(length, Math.max(0, distance))
     for (const s of segments) {
@@ -61,12 +63,18 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     return service
   }
   function sample(time: number) {
-    const elapsed = Math.min(time, duration - time)
+    const since = time - meet
+    const look = hold ? smooth(since / 0.55) - smooth((since - 1.62) / 0.62) : 0
+    const shy = hold
+      ? smooth((since - 1.7) / 0.42) - smooth((since - 2.36) / 0.55)
+      : 0
+    const local = time - Math.min(hold, Math.max(0, since))
+    const elapsed = Math.min(local, duration - time)
     const distance = Math.max(0, Math.min(length, (elapsed - 1.25) * speed))
     const before = at(distance - 0.7),
       after = at(distance + 0.7)
     const heading = Math.atan2(after.x - before.x, after.z - before.z)
-    const order = time - arrival
+    const order = local - arrival
     const reverse = smooth((order - pause + 0.82) / 0.82)
     const stand = smooth((elapsed - 0.4) / 0.77)
     const seated = -p.x * 0.285
@@ -77,7 +85,9 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     )
     return {
       ...at(distance),
-      angle,
+      angle: turn(angle, 1.34, look * 0.58),
+      look,
+      shy,
       stand,
       order,
       slide: smooth(elapsed / 0.74),
@@ -85,9 +95,12 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
         smooth(elapsed / 0.82) *
         (1 - smooth((distance - (p.x <= 0 ? 5.9 : 3.6)) / 2)),
       swing:
+        (hold
+          ? 1 - smooth((since + 0.3) / 0.3) + smooth((since - hold) / 0.3)
+          : 1) *
         Math.sin(distance * 4.2) *
         Math.min(1, distance * 2, (length - distance) * 2),
     }
   }
-  return { sample, duration, arrival }
+  return { sample, duration, arrival: arrival + hold, meet }
 }

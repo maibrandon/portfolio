@@ -1,3 +1,4 @@
+import { arrival } from './arrival'
 import { useLayoutEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -59,7 +60,11 @@ function rig(root: Group, p: Person) {
       shins.position.z = 0.67 * (1 - stand)
       thighs.visible = stand < 0.999
       thighs.scale.z = Math.max(0.001, 1 - stand)
-      neck.rotation.y = headRest * (1 - stand) - swivel * 1.4
+      neck.rotation.y =
+        headRest * (1 - stand) -
+        swivel * 1.4 -
+        (moving ? frame.look * 0.72 - frame.shy * 0.22 : 0)
+      neck.rotation.x = moving ? 0.17 * frame.shy : 0
       left.rotation.x = swing * 0.46
       right.rotation.x = -left.rotation.x
       const rest = armRest * (1 - stand) - 0.14 * stand
@@ -84,6 +89,21 @@ export function useBoothWalk(paused: boolean) {
       serve = group.getObjectByName('carl-serve')!,
       mug = group.getObjectByName('order')!
     const timeline = gsap.timeline({ paused: true })
+    const tracy = arrival(group)
+    const entrance = { time: 0 }
+    timeline.to(
+      entrance,
+      {
+        time: 14,
+        duration: 14,
+        ease: 'none',
+        onUpdate() {
+          tracy.place(entrance.time)
+          invalidate()
+        },
+      },
+      0,
+    )
     motion.current = timeline
     for (const name of orderQueue) {
       const guest = guests.find((g) => g.p.name === name)!
@@ -98,16 +118,23 @@ export function useBoothWalk(paused: boolean) {
           ease: 'none',
           onUpdate() {
             const frame = trip.sample(clock.time)
+            if (name === 'Ted' && frame.order > -3)
+              tracy.glance(frame.look, frame.shy)
             const t = frame.order
             const push = smooth((t - 0.65) / 0.93)
             const grip = smooth((t - 1.88) / 0.62)
             const carry = grip * frame.stand
-            const reach = smooth((t - 1.38) / 0.48) - grip
+            const reach =
+              smooth((t - 1.38) / 0.48) -
+              grip +
+              0.32 * grip * (1 - smooth((t - 2.78) / 0.56))
             for (const g of guests) g.pose(guest.p, frame, carry, reach)
             head.rotation.x = 0.24 * Math.sin(Math.PI * smooth(t / 0.82))
             serve.rotation.x =
               -0.48 -
               1.56 * (smooth((t - 0.3) / 0.7) - smooth((t - 1.48) / 0.75))
+            // Hold the glass above the lip until the guest has turned away.
+            const lower = smooth((t - 2.78) / 0.56)
             const a = frame.angle
             const handX =
               frame.x + guest.scale * (0.54 * Math.sin(a) - 0.23 * Math.cos(a))
@@ -115,8 +142,8 @@ export function useBoothWalk(paused: boolean) {
               frame.z + guest.scale * (0.54 * Math.cos(a) + 0.23 * Math.sin(a))
             mug.position.set(
               (service.x + 1.92 - push * 1.05) * (1 - grip) + handX * grip,
-              service.top * (1 - grip) +
-                (guest.scale * 1.02 - 0.23) * grip +
+              service.top * (1 - lower) +
+                (guest.scale * 1.02 - 0.23) * lower +
                 0.27 * Math.sin(grip * Math.PI),
               (service.z + 0.36 * push) * (1 - grip) + handZ * grip,
             )
@@ -142,12 +169,18 @@ export function useBoothWalk(paused: boolean) {
     const timeline = motion.current!
     const pref = matchMedia('(prefers-reduced-motion: reduce)')
     function update() {
-      if (pref.matches) timeline.pause(0, false)
-      else timeline.paused(paused)
+      if (pref.matches) {
+        timeline.pause(0, false)
+        arrival(root.current).place(4.45, true)
+        invalidate()
+      } else {
+        if (timeline.time() === 0) arrival(root.current).place(0)
+        timeline.paused(paused)
+      }
     }
     update()
     pref.addEventListener('change', update)
     return () => pref.removeEventListener('change', update)
-  }, [paused])
+  }, [paused, invalidate])
   return root
 }

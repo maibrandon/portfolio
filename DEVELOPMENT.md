@@ -21,9 +21,11 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 
 ## Interior layout and guests
 
-- `src/roomPlan.ts` defines the rectangular bounds, secondary booths, tables, bar and pendant positions for `src/PubRoom.tsx`. The widest zoom shows a rotating overhead plan. Its framing comes from the same dimensions. Preserve the aisle in front of the main booth. The walls facing away from the viewer cut away during orbit. Keep their contents inside each Wall group so the decor disappears with the wall.
+- `src/roomPlan.ts` defines the rectangular bounds, secondary booths, tables, bar and pendant positions for `src/PubRoom.tsx`. The widest zoom shows a rotating overhead plan. Its framing comes from the same dimensions. Preserve the aisle in front of the main booth. All three walls remain visible during orbit. Keep animated doors outside the static wall batch. The camera rises behind the walls to maintain sightlines.
 - `src/FriendModel.tsx` supplies the same Ted and Barney models and legs to both scenes. `src/BoothFriends.tsx` defines the other seated guests. Preserve the named hip, leg, neck and sleeve pivots when swapping a walker model, or adapt `src/useBoothWalk.ts` at the same time.
-- Ted and Barney need the two open end seats. The walking timelines use opposite sides of the aisle and pause together during hover or a portfolio view. Reduced motion keeps the group seated. Check both moving targets, the full room at a half turn, a touch selection and a second zoom-out gesture before releasing.
+- The five chairs at the main table move independently. Keep Ted and Barney on the ends. `src/barTrip.ts` specifies each route, the friends who make room and the order of visits. Ted starts at ten seconds, then each friend gets one turn with a 32-second break between trips. Changing the table or stool placement requires rerunning `tests/barTrip.test.mjs` and checking clearance in the overhead camera.
+- `src/useBoothWalk.ts` coordinates the door, Tracy’s walk from `src/arrival.ts`, Ted’s glance and Carl’s handoff on one timeline. It pauses on guest hover or section selection. Returning from a section resumes the same visit. Returning from the street starts a new visit. Reduced motion leaves Tracy on the mat, doors closed and guests seated.
+- Test the opening view, a guest selection away from the table, the half-turn view, touch selection and the second zoom-out gesture before release. The jukebox notes are silent and pause offscreen. The seated regulars in `src/PubLife.tsx` share the outdoor WinterFigure without street picking or drag handlers.
 
 ## Review workflow
 

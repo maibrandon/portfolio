@@ -1,3 +1,4 @@
+import { Tracy } from './Tracy'
 import { Carl } from './Carl'
 import { PubLife } from './PubLife'
 import { Lily, Marshall, Robin } from './BoothFriends'
@@ -154,6 +155,7 @@ const Scenery = memo(function Scenery() {
     <>
       <PubRoom />
       <Carl />
+      <Tracy />
       {people.map((p) => (
         <group
           key={p.name}

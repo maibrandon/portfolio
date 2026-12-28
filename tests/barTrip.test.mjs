@@ -41,3 +41,19 @@ for (const p of people)
       }
     },
   )
+
+test('Only Ted pauses near Tracy, breaks eye contact and continues to Carl', () => {
+  for (const person of people) {
+    const trip = barTrip(person, service)
+    const frame = trip.sample(trip.meet + 1)
+    if (person.name !== 'Ted') {
+      assert.equal(frame.look, 0)
+      continue
+    }
+    assert.equal(frame.look, 1)
+    assert.ok(Math.hypot(frame.x - 9.82, frame.z + 4.12) < 2.6)
+    assert.equal(Math.abs(frame.swing), 0)
+    assert.ok(trip.sample(trip.meet + 2).shy > 0.5)
+    assert.equal(trip.sample(trip.arrival).look, 0)
+  }
+})

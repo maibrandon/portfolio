@@ -14,7 +14,7 @@ export const rearWindows = [leftBay, innerBay]
 export const booths = [
   ...rearWindows.map((x) => [x, backRow, 0]),
   [room.left + 3.75, middleRow, Math.PI / 2],
-  [innerBay, 1.31, 0],
+  [innerBay - 1.15, 1.31, 0],
 ]
 export const tables = [
   [leftBay, frontRow],
