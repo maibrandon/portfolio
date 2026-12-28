@@ -1,3 +1,4 @@
+import { FriendModel } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { useState } from 'react'
 import { Html } from '@react-three/drei'
@@ -105,7 +106,30 @@ function Furniture() {
     </>
   )
 }
+function SeatedLegs({ pants }: { pants: string }) {
+  return (
+    <StaticParts>
+      {row(2, (i) => (
+        <group position-x={i ? 0.142 : -0.142}>
+          <group rotation-x={Math.PI / 2}>
+            {cyl(0, 0.276, -0.54, 0.125, 0.54, pants)}
+          </group>
+          {ball(0, 0.54, 0.54, 0.126, 0.126, 0.126, pants)}
+          {cyl(0, 0.305, 0.54, 0.124, 0.47, pants)}
+          {ball(0, 0.064, 0.594, 0.135, 0.1, 0.204, '#31231e')}
+        </group>
+      ))}
+    </StaticParts>
+  )
+}
 function Figure({ p }: { p: Person }) {
+  if (p.name === 'Barney' || p.name === 'Ted')
+    return (
+      <group position-y={-0.625} scale={1.57}>
+        <SeatedLegs pants={p.name === 'Barney' ? '#35353e' : '#354963'} />
+        <FriendModel barney={p.name === 'Barney'} seated />
+      </group>
+    )
   const skin = '#f5ae77'
   return (
     <>
@@ -136,11 +160,6 @@ function Figure({ p }: { p: Person }) {
         row(2, (i) =>
           ball(i ? 0.59 : -0.59, 1.41, -0.07, 0.21, 0.72, 0.4, p.hair),
         )}
-      {p.name === 'Ted' &&
-        row(5, (i) =>
-          ball(i * 0.22 - 0.45, 2.08, 0.18, 0.23, 0.23, 0.24, p.hair),
-        )}
-      {p.name === 'Barney' && box(0, 0.62, 0.4, 0.14, 0.72, 0.06, '#ffd384')}
     </>
   )
 }
@@ -149,7 +168,7 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
   return (
     <group
       position={[p.x, 1.09, p.z]}
-      rotation-y={-p.x * 0.26}
+      rotation-y={-p.x * 0.285}
       scale={hover ? 1.055 : 1}
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -168,7 +187,7 @@ function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
     >
       <Figure p={p} />
       {hover && (
-        <Html center position={[0, 2.94, 0]} style={{ pointerEvents: 'none' }}>
+        <Html center position={[0, 3.14, 0]} style={{ pointerEvents: 'none' }}>
           <div className="label">
             {p.name} · {p.section}
           </div>
