@@ -90,6 +90,29 @@ export function Candle() {
     </>
   )
 }
+export function Chair() {
+  return (
+    <>
+      {row(4, (j) =>
+        box(
+          j % 2 ? 0.38 : -0.38,
+          0.47,
+          j > 1 ? 0.36 : -0.36,
+          0.105,
+          0.94,
+          0.105,
+          oak,
+        ),
+      )}
+      {box(0, 0.94, 0, 1, 0.2, 1, oak)}
+      {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, 0.07)}
+      {row(4, (j) =>
+        box((j - 1.5) * 0.285, 1.51, 0.41, 0.095, 1.07, 0.11, oak),
+      )}
+      {box(0, 2, 0.41, 1.1, 0.22, 0.17, oak)}
+    </>
+  )
+}
 function Table({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 0, z]}>
@@ -106,23 +129,7 @@ function Table({ x, z }: { x: number; z: number }) {
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group position-z={1.67}>
-            {row(4, (j) =>
-              box(
-                j % 2 ? 0.38 : -0.38,
-                0.47,
-                j > 1 ? 0.36 : -0.36,
-                0.105,
-                0.94,
-                0.105,
-                oak,
-              ),
-            )}
-            {box(0, 0.94, 0, 1, 0.2, 1, oak)}
-            {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, 0.07)}
-            {row(4, (j) =>
-              box((j - 1.5) * 0.285, 1.51, 0.41, 0.095, 1.07, 0.11, oak),
-            )}
-            {box(0, 2, 0.41, 1.1, 0.22, 0.17, oak)}
+            <Chair />
           </group>
         </group>
       ))}
