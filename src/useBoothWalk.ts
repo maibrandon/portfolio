@@ -114,6 +114,7 @@ function rig(root: Group, p: Person) {
 // Timeline gaps schedule no renders. No trip repeats while the room is mounted.
 export function useBoothWalk(paused: boolean) {
   const root = useRef<Group>(null!)
+  const game = useRef<ReturnType<typeof animateDarts> | null>(null)
   const motion = useRef<gsap.core.Timeline | null>(null)
   const invalidate = useThree((s) => s.invalidate)
   useLayoutEffect(() => {
@@ -138,7 +139,7 @@ export function useBoothWalk(paused: boolean) {
       0,
     )
     animateRegulars(group, timeline, invalidate)
-    animateDarts(group, timeline, invalidate)
+    game.current = animateDarts(group, invalidate)
     motion.current = timeline
     let start = 0
     for (const [index, name] of orderQueue.entries()) {
@@ -234,6 +235,7 @@ export function useBoothWalk(paused: boolean) {
       start += trip.duration
     }
     return () => {
+      game.current?.dispose()
       timeline.kill()
       motion.current = null
     }
@@ -242,6 +244,7 @@ export function useBoothWalk(paused: boolean) {
     const timeline = motion.current!
     const pref = matchMedia('(prefers-reduced-motion: reduce)')
     function update() {
+      game.current?.update(paused, pref.matches)
       if (pref.matches) {
         timeline.pause(0, false)
         arrival(root.current).place(4.45, true)

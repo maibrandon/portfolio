@@ -17,6 +17,14 @@ const hits = [
   [0.34, -0.47],
   [-0.25, 0.31],
   [0.08, -0.07],
+  [0.76, 0.16],
+  [-0.52, -0.53],
+  [0.21, 0.62],
+  [-0.85, 0.09],
+  [0.51, 0.43],
+  [-0.29, -0.74],
+  [0.02, 0.86],
+  [0.65, -0.22],
 ]
 const { playerX, playerZ, playerScale, floor } = darts
 const restPose = throwingArm(0)
@@ -47,6 +55,17 @@ export function DartGame() {
     <>
       <group
         name="thrower"
+        onClick={(e) => {
+          if (e.delta > 5) return
+          e.stopPropagation()
+          e.eventObject.userData.throwDart?.()
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = ''
+        }}
         position={[playerX, floor, playerZ]}
         rotation-y={Math.PI / 2}
         scale={playerScale}
@@ -76,7 +95,7 @@ export function DartGame() {
 // then use the exact release pose as the start of the flight.
 export function animateDarts(
   root: Group,
-  room: gsap.core.Timeline,
+
   invalidate: () => void,
 ) {
   const player = root.getObjectByName('thrower')!
@@ -86,53 +105,89 @@ export function animateDarts(
   const watcher = root
     .getObjectByName('regular-5')!
     .getObjectByName('winter-head')!
-  const game = gsap.timeline({ repeat: -1, repeatDelay: 9 })
   const dartsInPlay = hits.map((_, i) => root.getObjectByName('dart-' + i)!)
   player.getObjectByName('rightArm')!.rotation.x = -0.58
   head.rotation.x = -0.16
   watcher.rotation.y = 0.16
-  hits.forEach(([dy, dz], i) => {
-    const clock = { time: 0 }
+  let count = 0,
+    queued = 0,
+    busy = false,
+    reduced = false,
+    paused = true
+  let tween: gsap.core.Tween
+  function schedule(delay: number) {
+    tween = gsap
+      .delayedCall(delay, () => start(false))
+      .paused(paused || reduced)
+  }
+  function start(manual: boolean) {
+    busy = true
+    // Ten on the board and one spare for the flight.
+    const i = count % hits.length
+    const [dy, dz] = hits[i]
     const dart = dartsInPlay[i]
-    game.to(
-      clock,
-      {
-        time: 3,
-        duration: 3,
-        ease: 'none',
-        onUpdate() {
-          const t = clock.time
-          const pose = throwingArm(t)
-          arm.rotation.x = pose.upper
-          elbow.rotation.x = pose.elbow
-          const { flight, x, y, z, pitch } = dartPose(t, darts, dy, dz)
-          head.rotation.x = -0.16 - 0.11 * Math.sin(flight * Math.PI)
-          watcher.rotation.y =
-            0.16 +
-            1.13 * (smooth((t - 1.46) / 0.65) - smooth((t - 2.47) / 0.53))
-          watcher.rotation.x = -0.18 * Math.sin(flight * Math.PI)
-          dart.visible = t > 0
-          dart.scale.setScalar(smooth(t / 0.2))
-          dart.position.set(x, y, z)
-          dart.rotation.z = pitch
-          invalidate()
-        },
-      },
-      i * 4.4,
-    )
-  })
-  const reset = { amount: 0 }
-  game.to(
-    reset,
-    {
-      amount: 1,
-      duration: 0.32,
-      onUpdate() {
-        for (const dart of dartsInPlay) dart.scale.setScalar(1 - reset.amount)
-        invalidate()
-      },
+    const clock = { time: 0 }
+    function render(t: number) {
+      const pose = throwingArm(t)
+      arm.rotation.x = pose.upper
+      elbow.rotation.x = pose.elbow
+      const { flight, x, y, z, pitch } = dartPose(t, darts, dy, dz)
+      head.rotation.x = -0.16 - 0.11 * Math.sin(flight * Math.PI)
+      watcher.rotation.y =
+        0.16 + 1.13 * (smooth((t - 1.46) / 0.65) - smooth((t - 2.47) / 0.53))
+      watcher.rotation.x = -0.18 * Math.sin(flight * Math.PI)
+      dart.visible = t > 0
+      dart.scale.setScalar(smooth(t / 0.2))
+      dart.position.set(x, y, z)
+      dart.rotation.z = pitch
+      if (flight === 1) dartsInPlay[(i + 1) % hits.length].visible = false
+      invalidate()
+    }
+    function finish() {
+      count++
+      busy = false
+      if (queued > 0) {
+        queued--
+        start(true)
+      } else schedule(count % 3 === 0 ? 13 : 1.4)
+    }
+    if (reduced) {
+      render(3)
+      finish()
+      return
+    }
+    tween = gsap.to(clock, {
+      time: 3,
+      duration: manual ? 1.18 : 3,
+      ease: 'none',
+      onUpdate: () => render(clock.time),
+      onComplete: finish,
+    })
+  }
+  player.userData.throwDart = () => {
+    if (paused) return
+    if (busy) {
+      queued++
+      tween.duration(1.18)
+      return
+    }
+    tween.kill()
+    start(true)
+  }
+  schedule(2)
+  return {
+    update(stop: boolean, still: boolean) {
+      paused = stop
+      reduced = still
+      if (still && busy) {
+        queued = 0
+        tween.progress(1)
+      }
+      tween.paused(paused || reduced)
     },
-    15,
-  )
-  room.add(game, 2)
+    dispose() {
+      tween.kill()
+      delete player.userData.throwDart
+    },
+  }
 }
