@@ -1,3 +1,4 @@
+import { Carl } from './Carl'
 import { PubLife } from './PubLife'
 import { Lily, Marshall, Robin } from './BoothFriends'
 import { useBoothWalk } from './useBoothWalk'
@@ -235,6 +236,7 @@ const Scenery = memo(function Scenery() {
   return (
     <>
       <PubRoom />
+      <Carl />
       <PubLife />
       <pointLight
         position={[0, 3.5, 3.7]}

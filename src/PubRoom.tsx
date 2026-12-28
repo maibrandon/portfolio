@@ -150,7 +150,7 @@ function Counter({ count }: { count: number }) {
         <group position-x={2 * i - count + 1}>
           {box(0, 1, 0.6, 1.8, 1.6, 0.06, trim)}
           {box(0, 1, 0.65, 1.58, 1.38, 0.064, '#83482a')}
-          {(count !== 3 || i > 0) && (
+          {(count === 3 ? i > 0 : i !== 4) && (
             <group>
               {cyl(0, 0.74, 1.66, 0.43, 0.12, gold)}
               {cyl(0, 0.7, 1.66, 0.119, 1.4, trim)}
@@ -167,7 +167,7 @@ function Counter({ count }: { count: number }) {
       <group position={[count === 3 ? -2.41 : -1.73, 2.27, 0]}>
         <Pint />
       </group>
-      <group position={[1.4, 2.27, 0.18]}>
+      <group position={[count === 3 ? 1.4 : 4, 2.27, 0.18]}>
         <Pint />
       </group>
     </>
@@ -544,7 +544,7 @@ function Pendants() {
       <StaticParts>
         {' '}
         {row(4, (i) => (
-          <Lights x={bar.x} z={bar.z + (i - 1.5) * 3.5} />
+          <Lights x={bar.x} z={bar.z + [-5.25, -1.75, 0.8, 5.25][i]} />
         ))}
         {pendants.map(([x, z]) => (
           <Lights key={x + ',' + z} x={x} z={z} />
