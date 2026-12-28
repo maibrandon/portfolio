@@ -342,7 +342,7 @@ p {
   visibility: hidden;
 }
 .indoors {
-  background: radial-gradient(ellipse, #354736, #162920 54%, #081610 80%);
+  background: radial-gradient(ellipse, #ad8370, #865c52 54%, #533640 90%);
 }
 .indoors::after {
   content: '';

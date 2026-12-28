@@ -42,7 +42,7 @@ export const contact = {
 }
 // The opening composition sits between the entrance and the full overview.
 export const openingProgress = 0.56
-export const boothProgress = 0.36
+export const boothProgress = 0.566
 export const views = {
   Opening: {
     eye: [5.6, 12.42, 22.68],

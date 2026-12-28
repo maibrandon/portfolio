@@ -1,5 +1,6 @@
 import {
   room,
+  jukebox,
   width,
   depth,
   cx,
@@ -89,6 +90,29 @@ export function Candle() {
     </>
   )
 }
+export function Chair() {
+  return (
+    <>
+      {row(4, (j) =>
+        box(
+          j % 2 ? 0.38 : -0.38,
+          0.47,
+          j > 1 ? 0.36 : -0.36,
+          0.105,
+          0.94,
+          0.105,
+          oak,
+        ),
+      )}
+      {box(0, 0.94, 0, 1, 0.2, 1, oak)}
+      {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, 0.07)}
+      {row(4, (j) =>
+        box((j - 1.5) * 0.285, 1.51, 0.41, 0.095, 1.07, 0.11, oak),
+      )}
+      {box(0, 2, 0.41, 1.1, 0.22, 0.17, oak)}
+    </>
+  )
+}
 function Table({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 0, z]}>
@@ -105,23 +129,7 @@ function Table({ x, z }: { x: number; z: number }) {
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group position-z={1.67}>
-            {row(4, (j) =>
-              box(
-                j % 2 ? 0.38 : -0.38,
-                0.47,
-                j > 1 ? 0.36 : -0.36,
-                0.105,
-                0.94,
-                0.105,
-                oak,
-              ),
-            )}
-            {box(0, 0.94, 0, 1, 0.2, 1, oak)}
-            {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, 0.07)}
-            {row(4, (j) =>
-              box((j - 1.5) * 0.285, 1.51, 0.41, 0.095, 1.07, 0.11, oak),
-            )}
-            {box(0, 2, 0.41, 1.1, 0.22, 0.17, oak)}
+            <Chair />
           </group>
         </group>
       ))}
@@ -149,7 +157,7 @@ function Counter({ count }: { count: number }) {
         <group position-x={2 * i - count + 1}>
           {box(0, 1, 0.6, 1.8, 1.6, 0.06, trim)}
           {box(0, 1, 0.65, 1.58, 1.38, 0.064, '#83482a')}
-          {(count !== 3 || i > 0) && (
+          {(count === 3 ? i > 0 : i !== 4) && (
             <group>
               {cyl(0, 0.74, 1.66, 0.43, 0.12, gold)}
               {cyl(0, 0.7, 1.66, 0.119, 1.4, trim)}
@@ -166,7 +174,7 @@ function Counter({ count }: { count: number }) {
       <group position={[count === 3 ? -2.41 : -1.73, 2.27, 0]}>
         <Pint />
       </group>
-      <group position={[1.4, 2.27, 0.18]}>
+      <group position={[count === 3 ? 1.4 : 4, 2.27, 0.18]}>
         <Pint />
       </group>
     </>
@@ -260,6 +268,32 @@ function WindowBay() {
     </group>
   )
 }
+function Paneling({ w }: { w: number }) {
+  return (
+    <>
+      {' '}
+      {box(0, 3, 0, w, 6, 0.32, pine)}
+      {box(0, 0.24, -0.19, w, 0.46, 0.08, trim)}
+      {box(0, 5.71, -0.18, w, 0.06, 0.04, gold)}
+      {row(Math.round(w / 4) + 1, (i) =>
+        box(
+          (w - 0.36) * (i / Math.round(w / 4) - 0.5),
+          3,
+          -0.18,
+          0.21,
+          5.84,
+          0.08,
+          trim,
+        ),
+      )}
+      {box(0, 0.92, 0.16, w, 1.84, 0.22, oak)}
+      {row(Math.floor(w), (i) =>
+        box(i - (Math.floor(w) - 1) / 2, 0.96, 0.28, 0.85, 1.44, 0.06, trim),
+      )}
+      {box(0, 1.89, 0.25, w, 0.18, 0.35, trim)}
+    </>
+  )
+}
 function Wall({
   x,
   z,
@@ -273,20 +307,24 @@ function Wall({
   yaw: number
   children: ReactNode
 }) {
-  const wall = useRef<Group>(null!)
-  useFrame(({ camera }) => {
-    const m = camera.matrixWorld.elements
-    wall.current.visible = m[8] * Math.sin(yaw) + m[10] * Math.cos(yaw) > -0.02
-  })
   return (
-    <group ref={wall} position={[x, 0, z]} rotation-y={yaw}>
+    <group position={[x, 0, z]} rotation-y={yaw}>
       <StaticParts>
-        {box(0, 3, 0, w, 6, 0.32, pine)}
-        {box(0, 0.92, 0.16, w, 1.84, 0.22, oak)}
-        {row(Math.floor(w), (i) =>
-          box(i - (Math.floor(w) - 1) / 2, 0.96, 0.28, 0.85, 1.44, 0.06, trim),
+        {z === room.back ? (
+          <>
+            {[-1, 1].map((side) => {
+              const edge = side < 0 ? room.left - 0.2 : room.right + 0.2
+              return (
+                <group key={side} position-x={(edge + side * 1.94) / 2 - cx}>
+                  <Paneling w={Math.abs(edge) - 1.94} />
+                </group>
+              )
+            })}
+            {box(-cx, 5.45, 0, 3.88, 1.1, 0.32, pine)}
+          </>
+        ) : (
+          <Paneling w={w} />
         )}
-        {box(0, 1.89, 0.25, w, 0.18, 0.35, trim)}
         {box(0, 5.95, 0.1, w, 0.32, 0.6, trim)}
         {box(0, 5.74, 0.24, w, 0.07, 0.22, gold)}
         {children}
@@ -346,18 +384,33 @@ const wayOut = paint(256, 80, (c) => {
 })
 function Entry() {
   return (
-    <group position-z={0.42}>
-      {box(0, 2.56, 0, 4.31, 5.12, 0.38, trim)}
+    <group position={[0, 0, room.back + 0.42]}>
+      <StaticParts>
+        {box(0, 2.5, -2.7, 4.26, 5, 0.2, trim)}
+        {box(0, 2.4, -2.56, 3.88, 4.8, 0.05, '!#915941')}
+        {box(0, 4.94, -1.23, 4.3, 0.22, 3.05, trim)}
+        {box(0, 0, -1.23, 4.3, 0.11, 3.05, oak)}
+        {row(2, (i) =>
+          box(i ? 2.04 : -2.04, 2.45, -1.23, 0.24, 4.9, 3.05, trim),
+        )}
+      </StaticParts>
       {row(2, (i) => (
-        <group position-x={i ? 0.976 : -0.976}>
-          {box(0, 2.34, 0.22, 1.88, 4.68, 0.14, oak)}
-          {box(0, 3.17, 0.32, 1.52, 2.48, 0.1, '#2c3731')}
-          {box(0, 1, 0.32, 1.52, 1.48, 0.11, trim)}
-          {row(2, (j) =>
-            box(0, 2.85 + j * 0.73, 0.395, 1.59, 0.083, 0.06, oak),
-          )}
-          {box(0, 3.18, 0.394, 0.07, 2.48, 0.064, oak)}
-          {box(i ? -0.73 : 0.73, 1.97, 0.46, 0.07, 0.68, 0.11, gold)}
+        <group
+          name={i ? 'door-right' : 'door-left'}
+          position={[i ? 1.92 : -1.92, 0, 0.22]}
+        >
+          <group position={[i ? -0.96 : 0.96, 0, -0.22]}>
+            <StaticParts>
+              {box(0, 2.34, 0.22, 1.88, 4.68, 0.14, oak)}
+              {box(0, 3.17, 0.32, 1.52, 2.48, 0.1, '#2c3731')}
+              {box(0, 1, 0.32, 1.52, 1.48, 0.11, trim)}
+              {row(2, (j) =>
+                box(0, 2.85 + j * 0.73, 0.395, 1.59, 0.083, 0.06, oak),
+              )}
+              {box(0, 3.18, 0.394, 0.07, 2.48, 0.064, oak)}
+              {box(i ? -0.73 : 0.73, 1.97, 0.46, 0.07, 0.68, 0.11, gold)}
+            </StaticParts>
+          </group>
         </group>
       ))}
       <group position={[0, 5.19, 0.24]}>
@@ -370,7 +423,7 @@ function Entry() {
 
 function Jukebox() {
   return (
-    <group position={[room.left + 1.6, 0, 3.6]} rotation-y={Math.PI / 2}>
+    <group position={[jukebox.x, 0, jukebox.z]} rotation-y={0.73}>
       {box(0, 1.31, 0, 2.22, 2.62, 1.28, pine, 0.19)}
       <group rotation-x={Math.PI / 2}>
         {cyl(0, 0, -2.4, 1.11, 1.23, pine)}
@@ -535,7 +588,10 @@ function Pendants() {
       <StaticParts>
         {' '}
         {row(4, (i) => (
-          <Lights x={bar.x} z={bar.z + (i - 1.5) * 3.5} />
+          <Lights
+            x={i === 3 ? barEnd.x : bar.x}
+            z={i === 3 ? barEnd.z : bar.z + [-5.25, -2.1, 0.8][i]}
+          />
         ))}
         {pendants.map(([x, z]) => (
           <Lights key={x + ',' + z} x={x} z={z} />
@@ -575,6 +631,7 @@ export function PubRoom() {
         />
       </StaticParts>
       <Pendants />
+      <Entry />
       <Wall x={cx} z={room.back} w={width + 0.4} yaw={0}>
         <group position-x={rearWindows[0] - cx}>
           <WindowBay />
@@ -591,9 +648,7 @@ export function PubRoom() {
             <Panel map={sign} w={8.4} h={1.55} />
           </group>
         </group>
-        <group position-x={-cx}>
-          <Entry />
-        </group>
+
         <group position-x={4.12}>
           <Lamp />
         </group>

@@ -25,7 +25,7 @@ function SeatedTop({
   arm = -0.8,
 }: Look) {
   return (
-    <StaticParts>
+    <>
       <mesh geometry={coat} castShadow receiveShadow>
         <meshStandardMaterial
           map={map}
@@ -36,6 +36,7 @@ function SeatedTop({
       </mesh>
       {row(2, (i) => (
         <group
+          name={i ? 'rightSleeve' : 'leftSleeve'}
           position={[i ? 0.305 : -0.305, 1.126, 0]}
           rotation={[arm, 0, i ? 0.11 : -0.11]}
         >
@@ -45,11 +46,13 @@ function SeatedTop({
           {ball(i ? -0.054 : 0.054, -0.51, 0.078, 0.049, 0.057, 0.045, skin)}
         </group>
       ))}
-      <group position-y={1.573} rotation-y={turn}>
-        <Features skin={skin} hair={hair} />
-        {children}
+      <group name="neck" position-y={1.573} rotation-y={turn}>
+        <StaticParts>
+          <Features skin={skin} hair={hair} />
+          {children}
+        </StaticParts>
       </group>
-    </StaticParts>
+    </>
   )
 }
 const plum = '#6b3562'

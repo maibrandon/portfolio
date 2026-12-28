@@ -1,0 +1,74 @@
+import { Features, FriendLegs } from './FriendModel'
+import { coat, fabric } from './tailoring'
+import { StaticParts } from './StaticParts'
+import { ball, cyl, row } from './parts'
+import { service } from './roomPlan'
+import { Pint } from './PubRoom'
+
+const hair = '#281915',
+  skin = '#ce8962',
+  tee = '#212026'
+const shirt = fabric(tee, (_, patch) => {
+  patch('#39343a', -106, 0, 106, 0, 0, 106)
+  patch(skin, -88, 0, 88, 0, 0, 86)
+})
+
+export function Carl() {
+  return (
+    <>
+      <group
+        position={[service.x + 3.05, 0, service.z - 0.48]}
+        rotation-y={-1.42}
+        scale={1.8}
+      >
+        <StaticParts>
+          <FriendLegs barney />
+          <mesh geometry={coat} castShadow receiveShadow>
+            <meshStandardMaterial map={shirt} />
+          </mesh>
+        </StaticParts>
+        <group name="carl-head" position-y={1.57}>
+          <StaticParts>
+            <Features skin={skin} hair={hair} />
+            {ball(0, 0.131, -0.079, 0.392, 0.311, 0.362, hair)}
+            {ball(0, 0.272, 0.061, 0.312, 0.165, 0.237, hair)}
+            {row(2, (i) => (
+              <group position-x={i ? 0.353 : -0.353}>
+                {ball(0, 0.068, 0.024, 0.038, 0.155, 0.09, hair)}
+              </group>
+            ))}
+            {row(21, (i) => {
+              const a = (i - 10) * 0.135
+              const y = -0.252 + 0.126 * Math.abs(a) ** 2
+              const r = Math.sqrt(1 - (y / 0.395) ** 2)
+              return ball(
+                0.385 * r * Math.sin(a),
+                y,
+                0.371 * r * Math.cos(a),
+                0.016,
+                0.02,
+                0.013,
+                '#734432',
+              )
+            })}
+          </StaticParts>
+        </group>
+        {row(2, (i) => (
+          <group
+            name={i ? 'carl-serve' : 'carl-rest'}
+            position={[i ? 0.32 : -0.32, 1.11, 0]}
+            rotation={[-0.48, 0, i ? 0.2 : -0.2]}
+          >
+            {ball(0, -0.12, 0, 0.132, 0.208, 0.14, tee)}
+            {cyl(0, -0.239, 0, 0.128, 0.08, tee)}
+            {ball(0, -0.381, 0, 0.1, 0.203, 0.1, skin)}
+            {ball(0, -0.544, 0, 0.108, 0.11, 0.1, skin)}
+          </group>
+        ))}
+      </group>
+      <group name="order" position={[service.x + 1.45, service.top, service.z]}>
+        <Pint />
+      </group>
+    </>
+  )
+}

@@ -96,10 +96,19 @@ function Camera({
       const reveal = T.MathUtils.smoothstep(progress, 0.45, 0.82)
       const framing = T.MathUtils.lerp(progress, 1, reveal)
       target.lerp(new T.Vector3(cx, 1.7, cz), framing)
+      // Include the service counter in the opening shot. Ease back to the
+      // booth for close inspection and to the room centre at overview scale.
+      target.x += 1.95 * Math.sin(Math.PI * framing) ** 2
       orbit.theta = yaw + orbit.theta * (1 - overhead)
       const side = Math.abs(Math.sin(orbit.theta))
       const inclined = T.MathUtils.lerp(orbit.phi, 1.08 - 0.3 * side, progress)
-      orbit.phi = inclined * (1 - overhead)
+      // Rise above the permanent side and back walls on reverse orbits.
+      const away = T.MathUtils.smoothstep(
+        Math.abs(nearestAngle(0, orbit.theta)),
+        0.48,
+        1.55,
+      )
+      orbit.phi = T.MathUtils.lerp(inclined, 0.73, away) * (1 - overhead)
       const plan = planSize(yaw)
       const wideZoom = Math.min(
         size.width / plan.width,

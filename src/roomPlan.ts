@@ -14,7 +14,7 @@ export const rearWindows = [leftBay, innerBay]
 export const booths = [
   ...rearWindows.map((x) => [x, backRow, 0]),
   [room.left + 3.75, middleRow, Math.PI / 2],
-  [innerBay, 1.31, 0],
+  [innerBay - 1.15, 1.31, 0],
 ]
 export const tables = [
   [leftBay, frontRow],
@@ -45,3 +45,6 @@ export function planSize(yaw: number) {
     height: (width + 5) * z + (depth + 5) * x,
   }
 }
+
+export const jukebox = { x: room.left + 1.6, z: 3.6 }
+export const service = { x: bar.x - 1.46, z: bar.z + 2, top: 2.27 }
