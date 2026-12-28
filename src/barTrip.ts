@@ -11,7 +11,7 @@ export const doorway = { x: 0, z: -15.6 }
 export const firstOrder = 10
 export const restBetweenOrders = 32
 type Point = [number, number]
-const speed = 3.05
+const speed = 3.6
 const pause = 3.4
 export function smooth(x: number) {
   const t = Math.min(1, Math.max(0, x))
@@ -21,21 +21,43 @@ export function turn(from: number, to: number, t: number) {
   return from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * t
 }
 export function chairOffset(p: Person, active: Person) {
-  if (p === active) return p.z ? [Math.sign(p.x) * 1.03, 0] : [0, -1.26]
-  if (active.z) return [0, 0]
-  if (p.name === 'Robin' && active.name === 'Marshall') return [0, -2.14]
-  if (p.z && Math.sign(p.x) === (active.x < 0 ? -1 : 1))
-    return [Math.sign(p.x) * 1.18, 1.04]
-  return [0, 0]
+  if (p !== active) return [0, 0]
+  if (p.name === 'Marshall') return [-0.92, -1.38]
+  return p.z ? [Math.sign(p.x) * 1.03, 0] : [0, -1.26]
+}
+
+// Helpers rise before sidestepping. Reverse the same motion on re-entry.
+export function makeRoom(p: Person, active: Person, elapsed: number) {
+  const middle = active.name === 'Marshall' && p.name === 'Robin'
+  const end =
+    !active.z && p.z !== 0 && Math.sign(p.x) === (active.x < 0 ? -1 : 1)
+  const time =
+    middle || end
+      ? Math.min(elapsed, (active.name === 'Marshall' ? 5.25 : 4.5) - elapsed)
+      : 0
+  const stand = smooth(time / 0.5)
+  const step = smooth((time - 0.45) / (middle ? 1 : 0.81))
+  const side = Math.sign(p.x)
+  return {
+    stand,
+    x: p.x + (middle ? 2.72 : side < 0 ? 0.28 : 0.42) * step,
+    z: p.z + (middle ? -1.92 * step : 1.56) * step,
+    angle: -p.x * 0.285 - side * 0.88 * step,
+    swing: Math.sin(step * Math.PI * (middle ? 4 : 2)) * 0.8,
+  }
 }
 
 export function barTrip(p: Person, service: { x: number; z: number }) {
-  const side = p.x < 0 ? -1 : 1
   const path: Point[] = [[p.x, p.z]]
-  if (!p.z) path.push([side * 3.12, 0], [side * 3.14, 0.65])
-  if (side < 0)
-    path.push([-3.1, 4.42], [-2.52, 5.55], [5.56, 5.55], [6.18, 4.36])
-  else path.push([4.95, 1.05], [6.22, 0.72])
+  if (p.x < 0) {
+    if (!p.z) path.push([-5.08, 0.05], [-5.08, 4.15], [-4.35, 5.55])
+    else path.push([-3.1, 4.42], [-2.52, 5.55])
+    path.push([5.56, 5.55], [6.18, 4.36])
+  } else {
+    if (p.name === 'Marshall')
+      path.push([0.55, -1.72], [2.35, -1.75], [3.52, 0])
+    path.push([5.21, p.z ? 1.05 : 0.06], [6.22, 0.72])
+  }
   path.push(
     [6.88, -1.3],
     [7.95, -6.96],
@@ -49,7 +71,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   const length = segments.reduce((n, s) => n + s.length, 0)
   const arrival = 1.25 + length / speed
   const hold = p.name === 'Ted' ? 3.85 : 0
-  const meet = arrival - 2.21
+  const meet = arrival - 6.74 / speed
   const duration = arrival * 2 + pause + hold
   function at(distance: number) {
     let d = Math.min(length, Math.max(0, distance))
@@ -71,7 +93,11 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       : 0
     const local = time - Math.min(hold, Math.max(0, since))
     const elapsed = Math.min(local, duration - time)
-    const distance = Math.max(0, Math.min(length, (elapsed - 1.25) * speed))
+    const travel = Math.max(0, Math.min(length, (elapsed - 1.25) * speed))
+    const edge = Math.min(travel, length - travel)
+    const ramp = Math.min(1, edge / 0.65)
+    const distance =
+      travel + Math.sign(travel - length / 2) * edge * (1 - ramp) ** 2
     const before = at(distance - 0.7),
       after = at(distance + 0.7)
     const heading = Math.atan2(after.x - before.x, after.z - before.z)
@@ -84,7 +110,13 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       heading + Math.PI * reverse,
       smooth((elapsed - 0.53) / 0.72),
     )
+    // Smooth corners over a short stride without shifting either endpoint.
     const position = at(distance)
+    const radius = Math.min(0.54, distance, length - distance)
+    const a = at(distance - radius),
+      b = at(distance + radius)
+    position.x = (2 * position.x + a.x + b.x) / 4
+    position.z = (2 * position.z + a.z + b.z) / 4
     const bearing = Math.atan2(position.x - doorway.x, position.z - doorway.z)
     const glance = turn(angle, bearing + Math.PI, look) - angle
     return {
@@ -97,14 +129,12 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       stand,
       order,
       slide: smooth(elapsed / 0.74),
-      clear:
-        smooth(elapsed / 0.82) *
-        (1 - smooth((distance - (p.x <= 0 ? 5.9 : 3.6)) / 2)),
+      elapsed,
       swing:
         (hold
           ? 1 - smooth((since + 0.3) / 0.3) + smooth((since - hold) / 0.3)
           : 1) *
-        Math.sin(distance * 4.2) *
+        Math.sin(distance * 3.5) *
         Math.min(1, distance * 2, (length - distance) * 2),
     }
   }

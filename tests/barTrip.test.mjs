@@ -4,6 +4,7 @@ import {
   barTrip,
   doorway,
   chairOffset,
+  makeRoom,
   orderQueue,
   firstOrder,
 } from '../src/barTrip.ts'
@@ -26,22 +27,27 @@ for (const p of people)
         assert.equal(pose.x, p.x)
         assert.equal(pose.z, p.z)
         assert.equal(pose.stand, 0)
-        assert.equal(pose.clear, 0)
+        assert.equal(pose.elapsed, 0)
       }
       const order = sample(arrival + 1)
       assert.ok(Math.hypot(order.x - service.x, order.z - service.z) < 0.001)
       for (let time = 0; time < duration; time += 0.03) {
-        const { x, z, clear, stand } = sample(time)
+        const { x, z, elapsed, stand } = sample(time)
         if (stand < 1) continue
         assert.ok(Math.hypot(x, z - 2.65) > 2.45)
         for (const [tx, tz] of tables)
           assert.ok(Math.hypot(x - tx, z - tz) > 2.4)
         for (const other of people) {
           if (other === p) continue
-          const [dx, dz] = chairOffset(other, p)
+          assert.deepEqual(chairOffset(other, p), [0, 0])
+          const helper = makeRoom(other, p, elapsed)
           assert.ok(
-            Math.hypot(x - other.x - dx * clear, z - other.z - dz * clear) >
-              1.38,
+            Math.hypot(x - other.x, z - other.z) > 1.2,
+            other.name + ' chair ' + time,
+          )
+          assert.ok(
+            Math.hypot(x - helper.x, z - helper.z) > 1.38,
+            other.name + ' ' + time,
           )
         }
       }
@@ -73,4 +79,20 @@ test('Only Ted pauses to look back toward the door, breaks eye contact and conti
     assert.ok(trip.sample(trip.meet + 3.5).shy > 0.5)
     assert.equal(trip.sample(trip.arrival).look, 0)
   }
+})
+
+test('Barney stands and clears Robin’s path both ways without shifting his chair', () => {
+  const robin = people.find((p) => p.name === 'Robin')
+  const barney = people.find((p) => p.name === 'Barney')
+  const trip = barTrip(robin, service)
+  for (const t of [1.6, trip.duration - 1.6]) {
+    const pose = makeRoom(barney, robin, trip.sample(t).elapsed)
+    assert.equal(pose.stand, 1)
+    assert.ok(pose.z > barney.z + 1.4)
+    assert.deepEqual(chairOffset(barney, robin), [0, 0])
+  }
+  assert.equal(
+    makeRoom(barney, robin, trip.sample(trip.duration).elapsed).stand,
+    0,
+  )
 })

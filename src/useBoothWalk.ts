@@ -8,6 +8,7 @@ import { service } from './roomPlan'
 import {
   barTrip,
   chairOffset,
+  makeRoom,
   firstOrder,
   orderQueue,
   restBetweenOrders,
@@ -29,8 +30,7 @@ function rig(root: Group, p: Person) {
     other = part('rightSleeve')
   const armRest = arm.rotation.x,
     headRest = neck.rotation.y,
-    hipRest = hips.rotation.y,
-    chairRest = chair.rotation.y
+    hipRest = hips.rotation.y
   const scale = figure.scale.y
   return {
     p,
@@ -44,33 +44,30 @@ function rig(root: Group, p: Person) {
     ) {
       const moving = active === p
       const [dx, dz] = chairOffset(p, active)
-      const slide = moving ? frame.slide : frame.clear
-      const stand = moving ? frame.stand : 0
-      const swing = moving ? frame.swing : 0
+      const { x, z, angle, stand, swing } = moving
+        ? frame
+        : makeRoom(p, active, frame.elapsed)
+      const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
-      const swivel = moving ? 0 : dx * slide * 0.48
-      chair.rotation.y = chairRest + swivel
       model.position.set(
-        (moving ? frame.x : p.x) + dx * slide * (1 - stand),
-        1.09 + (0.4 * scale - 1.05) * stand + Math.abs(swing) * 0.055,
-        (moving ? frame.z : p.z) + dz * slide * (1 - stand),
+        x + dx * slide * (1 - stand),
+        1.09 + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
+        z + dz * slide * (1 - stand),
       )
-      model.rotation.y = moving ? frame.angle : -p.x * 0.285 + swivel
+      model.rotation.y = angle
       hips.rotation.y = hipRest * (1 - stand)
       shins.position.z = 0.67 * (1 - stand)
       thighs.visible = stand < 0.999
       thighs.scale.z = Math.max(0.001, 1 - stand)
       neck.rotation.y =
-        headRest * (1 - stand) -
-        swivel * 1.4 +
-        (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
+        headRest * (1 - stand) + (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
       neck.rotation.x = moving ? 0.17 * frame.shy : 0
       left.rotation.x = swing * 0.46
       right.rotation.x = -left.rotation.x
       const rest = armRest * (1 - stand) - 0.14 * stand
       arm.rotation.x = moving
         ? (rest - swing * 0.33) * (1 - carry) - carry * 1.37 - reach * 1.96
-        : rest
+        : rest - swing * 0.33
       other.rotation.x = rest + swing * 0.33
     },
   }
