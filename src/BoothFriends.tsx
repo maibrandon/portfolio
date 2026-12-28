@@ -197,3 +197,65 @@ export function Marshall() {
     </SeatedTop>
   )
 }
+
+const emerald = '#167052'
+const knit = fabric(emerald, (c) => {
+  c.fillStyle = '#23906a'
+  for (let i = -512; i < 512; i += 11) c.fillRect(i, 0, 2, 384)
+  c.fillStyle = '#134d3e'
+  c.fillRect(-512, 0, 1024, 68)
+  c.fillRect(-512, 339, 1024, 45)
+  c.fillStyle = '#22815d'
+  for (let i = -512; i < 512; i += 9) {
+    c.fillRect(i, 0, 4, 59)
+    c.fillRect(i, 347, 4, 37)
+  }
+})
+export function Robin() {
+  const hair = '#322023'
+  return (
+    <SeatedTop
+      skin="#f2b88b"
+      hair={hair}
+      sleeve={emerald}
+      map={knit}
+      turn={0.105}
+    >
+      {cyl(0, -0.359, 0, 0.257, 0.142, '#165d45')}
+      {ball(0, 0.106, -0.097, 0.429, 0.352, 0.374, hair)}
+      {row(9, (i) => {
+        const angle = (i - 4) * 0.367
+        return (
+          <group
+            position={[
+              Math.sin(angle) * 0.345,
+              -0.083,
+              -Math.cos(angle) * 0.302,
+            ]}
+            rotation-z={Math.sin(angle) * 0.17}
+          >
+            {ball(0, 0, 0, 0.122, 0.371, 0.157, i % 2 ? '#392324' : hair)}
+            <group position-y={-0.254} rotation-z={Math.sin(i * 2) * 0.4}>
+              {ball(0, 0, 0, 0.112, 0.211, 0.129, i % 2 ? '#392324' : hair)}
+            </group>
+          </group>
+        )
+      })}
+      <group position={[0.098, 0.296, 0.211]} rotation-z={-0.58}>
+        {ball(0, 0, 0, 0.348, 0.157, 0.176, hair)}
+        {ball(0.034, 0.065, 0.143, 0.248, 0.031, 0.035, '#52312c')}
+      </group>
+      <group position={[-0.272, 0.203, 0.155]} rotation-z={0.91}>
+        {ball(0, 0, 0, 0.228, 0.11, 0.163, hair)}
+      </group>
+      {row(2, (i) => (
+        <group position={[i ? 0.356 : -0.356, -0.132, 0.134]}>
+          <mesh>
+            <torusGeometry args={[0.067, 0.009, 6, 18]} />
+            <meshStandardMaterial color="#ffd585" />
+          </mesh>
+        </group>
+      ))}
+    </SeatedTop>
+  )
+}

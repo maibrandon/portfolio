@@ -1,4 +1,4 @@
-import { Lily, Marshall } from './BoothFriends'
+import { Lily, Marshall, Robin } from './BoothFriends'
 import { FriendModel } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { useState } from 'react'
@@ -145,37 +145,11 @@ function Figure({ p }: { p: Person }) {
         <Marshall />
       </group>
     )
-  const skin = '#f5ae77'
   return (
-    <>
-      {row(2, (i) => (
-        <group position={[i ? 0.22 : -0.22, 0, 0]}>
-          {box(0, 0.18, 0.49, 0.37, 0.35, 1.23, '#25263b', 0.13)}
-          {box(0, -0.16, 0.99, 0.36, 0.82, 0.36, '#25263b', 0.13)}
-          {box(0, -0.61, 1.09, 0.39, 0.26, 0.58, '#261720', 0.1)}
-        </group>
-      ))}
-      {box(0, 0.55, 0, 0.89, 1.1, 0.76, p.shirt, 0.27)}
-      {row(2, (i) => (
-        <group position={[i ? 0.51 : -0.51, 0, 0]}>
-          {ball(0, 0.61, 0, 0.19, 0.43, 0.21, p.shirt)}
-          {ball(0, 0.33, 0.16, 0.18, 0.18, 0.2, skin)}
-          {ball(0, 1.46, 0, 0.17, 0.2, 0.18, skin)}
-        </group>
-      ))}
-      {ball(0, 1.51, 0, 0.64, 0.64, 0.62, skin)}
-      {ball(0, 1.87, -0.1, 0.69, 0.45, 0.65, p.hair)}
-      {ball(-0.28, 1.97, 0.32, 0.41, 0.23, 0.32, p.hair)}
-      {row(2, (i) =>
-        ball(i ? 0.23 : -0.23, 1.54, 0.565, 0.055, 0.091, 0.045, '#281629'),
-      )}
-      {ball(0, 1.4, 0.59, 0.072, 0.063, 0.061, '#cc694a')}
-
-      {p.name === 'Robin' &&
-        row(2, (i) =>
-          ball(i ? 0.59 : -0.59, 1.41, -0.07, 0.21, 0.72, 0.4, p.hair),
-        )}
-    </>
+    <group position-y={-0.62} scale={1.56}>
+      <SeatedLegs pants="#232531" />
+      <Robin />
+    </group>
   )
 }
 function Guest({ p, go }: { p: Person; go: (s: string) => void }) {
