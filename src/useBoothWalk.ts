@@ -62,8 +62,8 @@ function rig(root: Group, p: Person) {
       thighs.scale.z = Math.max(0.001, 1 - stand)
       neck.rotation.y =
         headRest * (1 - stand) -
-        swivel * 1.4 -
-        (moving ? frame.look * 0.72 - frame.shy * 0.22 : 0)
+        swivel * 1.4 +
+        (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
       neck.rotation.x = moving ? 0.17 * frame.shy : 0
       left.rotation.x = swing * 0.46
       right.rotation.x = -left.rotation.x
@@ -94,8 +94,8 @@ export function useBoothWalk(paused: boolean) {
     timeline.to(
       entrance,
       {
-        time: 14,
-        duration: 14,
+        time: 5.6,
+        duration: 5.6,
         ease: 'none',
         onUpdate() {
           tracy.place(entrance.time)
@@ -118,8 +118,7 @@ export function useBoothWalk(paused: boolean) {
           ease: 'none',
           onUpdate() {
             const frame = trip.sample(clock.time)
-            if (name === 'Ted' && frame.order > -3)
-              tracy.glance(frame.look, frame.shy)
+            if (name === 'Ted') tracy.glance(frame.tracyYaw, frame.shy)
             const t = frame.order
             const push = smooth((t - 0.65) / 0.93)
             const grip = smooth((t - 1.88) / 0.62)
