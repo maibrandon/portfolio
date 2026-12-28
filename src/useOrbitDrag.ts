@@ -17,7 +17,7 @@ type Drag = {
 }
 
 export function useOrbitDrag(
-  outside: boolean,
+  exploring: boolean,
   turn: (angle: number) => void,
   zoom: (delta: number, span: number, fresh: boolean, pinch?: boolean) => void,
 ) {
@@ -62,7 +62,7 @@ export function useOrbitDrag(
         e.currentTarget.clientWidth,
       )
       if (step?.zoom) zoom(step.zoom, pinchSpan, step.fresh, true)
-      if (outside && step?.turn) turn(step.turn)
+      if (exploring && step?.turn) turn(step.turn)
     },
     onTouchEndCapture: finishTouch,
     onTouchCancelCapture: finishTouch,
@@ -76,7 +76,7 @@ export function useOrbitDrag(
         return
       }
       suppressClick.current = false
-      if (e.button !== 0 || (!outside && e.pointerType !== 'touch')) return
+      if (e.button !== 0 || (!exploring && e.pointerType !== 'touch')) return
       active.current = {
         id: e.pointerId,
         x: e.clientX,
@@ -102,9 +102,9 @@ export function useOrbitDrag(
       }
       drag.x = e.clientX
       drag.y = e.clientY
-      if (!outside && drag.axis === 'vertical')
+      if (!exploring && drag.axis === 'vertical')
         zoom(-dy, e.currentTarget.clientHeight * 0.8, fresh)
-      else if (outside) {
+      else if (exploring) {
         e.currentTarget.dataset.dragging = 'true'
         turn(
           dragAngle(

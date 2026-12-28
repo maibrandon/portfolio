@@ -52,6 +52,7 @@ export const contact = {
 }
 // The opening composition sits between the entrance and the full overview.
 export const openingProgress = 0.56
+export const boothProgress = 0.36
 export const views = {
   Opening: {
     eye: [5.6, 12.42, 22.68],
@@ -71,7 +72,8 @@ export const views = {
     width: 53,
     height: 47,
   },
-  Booth: { eye: [4, 10, 21], target: [0, 2, 0], width: 13, height: 12 },
+  Booth: { eye: [-3, 10, 22], target: [0, 2, 1.1], width: 10, height: 7.6 },
+  Room: { eye: [-3, 21, 20], target: [1, 1.6, -2], width: 34, height: 27 },
 }
 export type SceneName = 'street' | 'booth'
 export const props: {
