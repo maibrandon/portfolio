@@ -102,15 +102,21 @@ test('Barney stands and clears Robin’s path both ways without shifting his cha
 
 test('Sips drain one glass at a time per guest and only an empty glass sends its owner to Carl', () => {
   const levels = new Map()
+  const initial = { Ted: 3, Robin: 3, Barney: 4, Lily: 5, Marshall: 4 }
   for (const [index, guest] of orderQueue.entries()) {
     const { sips, departure } = round(index)
-    for (const { name, first, remaining, portions, start } of sips) {
+    const lastEnd = new Map()
+    for (const { name, first, remaining, start } of sips) {
+      assert.ok(start >= (lastEnd.get(name) ?? 0))
+      lastEnd.set(name, start + sipDuration)
       assert.equal(first, !levels.has(name))
-      const sample = (t) => sipPose(t, remaining, portions)
+      const sample = (t) => sipPose(t, remaining)
       const before = sample(0),
-        during = sample(1.4),
+        during = sample(sipDuration / 2),
         after = sample(sipDuration)
-      if (!first) assert.equal(before.level, levels.get(name))
+      assert.equal(before.level, first ? initial[name] / 5 : levels.get(name))
+      assert.ok(Math.abs(before.level - after.level - 0.2) < 1e-9)
+      assert.equal(after.level, (remaining - 1) / 5)
       assert.ok(
         before.level <= 1 &&
           before.level > during.level &&
@@ -120,7 +126,10 @@ test('Sips drain one glass at a time per guest and only an empty glass sends its
       assert.equal(before.lift, 0)
       assert.equal(during.lift, 1)
       assert.equal(after.lift, 0)
-      assert.equal(after.level === 0, name === guest)
+      if (after.level === 0) {
+        assert.equal(name, guest)
+        assert.equal(start + sipDuration, departure - 1)
+      }
       assert.ok(start >= 0 && start + sipDuration < departure)
       levels.set(name, after.level)
     }

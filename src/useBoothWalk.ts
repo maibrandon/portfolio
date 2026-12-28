@@ -49,8 +49,8 @@ function rig(root: Group, p: Person) {
     drink,
     fill,
     handle,
-    sip(time: number, remaining: number, portions: number) {
-      const { lift, tilt, level } = sipPose(time, remaining, portions)
+    sip(time: number, remaining: number) {
+      const { lift, tilt, level } = sipPose(time, remaining)
       const forward = 0.52 * scale + 0.12 * tilt
       const lateral = -0.13 * scale
       drink.position
@@ -155,7 +155,7 @@ export function useBoothWalk(paused: boolean) {
       for (const sip of sips) {
         const friend = guests.find((g) => g.p.name === sip.name)!
         const timer = { time: 0 }
-        if (sip.first) friend.fill(sip.remaining / sip.portions)
+        if (sip.first) friend.fill(sipPose(0, sip.remaining).level)
         timeline.to(
           timer,
           {
@@ -163,7 +163,7 @@ export function useBoothWalk(paused: boolean) {
             duration: sipDuration,
             ease: 'none',
             onUpdate() {
-              friend.sip(timer.time, sip.remaining, sip.portions)
+              friend.sip(timer.time, sip.remaining)
               invalidate()
             },
           },

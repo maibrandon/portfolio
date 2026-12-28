@@ -141,33 +141,61 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   return { sample, duration, arrival: arrival + hold, meet }
 }
 
-// Each round ends when the next person finishes their last sip.
-// Stagger smaller sips in the quiet gaps, away from the chair choreography.
-export const sipDuration = 2.8
-export function round(index: number) {
-  const gap = index === 0 ? firstOrder : restBetweenOrders
-  // Only the first two guests sip during the short entrance sequence.
-  const drinkers =
-    index === 0 ? orderQueue.slice(0, 2) : orderQueue.slice(index)
-  const refillAt = gap - sipDuration - 1
-  const sips = drinkers.map((name, i) => {
-    const turnIndex = index + i
-    const firstRound = turnIndex < 2 ? 0 : 1
-    const count = turnIndex - firstRound + 1
-    return {
-      name,
-      start: i === 0 ? refillAt : i * 5.7 - 2,
-      first: index === firstRound,
-      remaining: i + 1,
-      portions: Math.max(count, 3),
-    }
-  })
-  return { sips, departure: refillAt + sipDuration + 1 }
+// Each entry is one fifth of a pint, taken during a seated interval.
+// The final fifth is reserved for just before the guest leaves for Carl.
+type Guest = (typeof orderQueue)[number]
+const earlySips: Record<Guest, [round: number, seconds: number][]> = {
+  Ted: [
+    [0, 0.55],
+    [0, 3.7],
+  ],
+  Robin: [
+    [0, 5],
+    [1, 11],
+  ],
+  Barney: [
+    [1, 3],
+    [1, 21],
+    [2, 14],
+  ],
+  Lily: [
+    [1, 7],
+    [1, 25],
+    [2, 19],
+    [3, 10],
+  ],
+  Marshall: [
+    [1, 16],
+    [2, 6],
+    [3, 21],
+  ],
 }
-export function sipPose(time: number, remaining: number, portions: number) {
+export const sipDuration = 2.2
+export function round(index: number) {
+  const departure = index === 0 ? firstOrder : restBetweenOrders
+  const sips = orderQueue.flatMap((name, turnIndex) => {
+    const early = earlySips[name]
+    const events = early.flatMap(([interval, start], i) =>
+      interval === index
+        ? [{ name, start, remaining: early.length + 1 - i, first: i === 0 }]
+        : [],
+    )
+    if (turnIndex === index)
+      events.push({
+        name,
+        start: departure - sipDuration - 1,
+        remaining: 1,
+        first: early.length === 0,
+      })
+    return events
+  })
+  return { sips, departure }
+}
+export function sipPose(time: number, remaining: number) {
+  const t = time / sipDuration
   return {
-    lift: smooth(time / 0.9) - smooth((time - 1.9) / 0.9),
-    tilt: smooth((time - 0.74) / 0.46) - smooth((time - 1.63) / 0.4),
-    level: (remaining - smooth((time - 1) / 0.78)) / portions,
+    lift: smooth(t / 0.32) - smooth((t - 0.68) / 0.32),
+    tilt: smooth((t - 0.26) / 0.16) - smooth((t - 0.58) / 0.14),
+    level: (remaining - smooth((t - 0.36) / 0.28)) / 5,
   }
 }
