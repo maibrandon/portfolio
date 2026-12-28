@@ -1,0 +1,47 @@
+// The main booth and its walking aisle stay fixed at the origin.
+export const room = { left: -22, right: 20, back: -19, front: 7 }
+export const width = room.right - room.left
+export const depth = room.front - room.back
+export const cx = room.left + width / 2
+export const cz = room.back + depth / 2
+
+const frontRow = room.front - 3.5
+const backRow = room.back + 4
+const middleRow = cz
+const leftBay = room.left + 6
+const innerBay = leftBay + 8
+export const rearWindows = [leftBay, innerBay]
+export const booths = [
+  ...rearWindows.map((x) => [x, backRow, 0]),
+  [room.left + 3.75, middleRow, Math.PI / 2],
+  [innerBay, 1.31, 0],
+]
+export const tables = [
+  [leftBay, frontRow],
+  [-10, middleRow],
+  [-3, middleRow],
+  [4, middleRow],
+  [4, -12.5],
+  [9, frontRow],
+  [16, frontRow],
+]
+export const pendants = [...booths, tables[4], tables[6]]
+export const signX = (leftBay + innerBay) / 2
+export const columnX = signX - 1.5
+export const bar = { x: room.right - 6.5, z: room.back + 9, length: 14 }
+// The return's outside edge lines up with the long counter's outer edge.
+export const barEnd = {
+  x: bar.x - 0.81 + 3.14,
+  z: bar.z + bar.length / 2 + 0.14 + 0.81,
+}
+
+// Fit the rotated footprint at any aspect ratio. The border and margin
+// rotate with the room so the corners stay visible throughout a turn.
+export function planSize(yaw: number) {
+  const x = Math.abs(Math.cos(yaw)),
+    z = Math.abs(Math.sin(yaw))
+  return {
+    width: (width + 5) * x + (depth + 5) * z,
+    height: (width + 5) * z + (depth + 5) * x,
+  }
+}

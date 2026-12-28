@@ -1,3 +1,18 @@
+import {
+  room,
+  width,
+  depth,
+  cx,
+  cz,
+  booths,
+  tables,
+  pendants,
+  rearWindows,
+  signX,
+  columnX,
+  bar,
+  barEnd,
+} from './roomPlan'
 import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode } from 'react'
 import type { Group, Texture } from 'three'
@@ -88,7 +103,7 @@ function Table({ x, z }: { x: number; z: number }) {
         <Pint />
       </group>
       {row(3, (i) => (
-        <group rotation-y={i * 2.094 + 0.42}>
+        <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group position-z={1.67}>
             {row(4, (j) =>
               box(
@@ -135,7 +150,7 @@ function Counter({ count }: { count: number }) {
           {box(0, 1, 0.6, 1.8, 1.6, 0.06, trim)}
           {box(0, 1, 0.65, 1.58, 1.38, 0.064, '#83482a')}
           {(count !== 3 || i > 0) && (
-            <group position-x={count === 3 ? -0.35 : 0}>
+            <group>
               {cyl(0, 0.74, 1.66, 0.43, 0.12, gold)}
               {cyl(0, 0.7, 1.66, 0.119, 1.4, trim)}
               {cyl(0, 0.09, 1.66, 0.49, 0.15, trim)}
@@ -160,13 +175,13 @@ function Counter({ count }: { count: number }) {
 function Bar() {
   return (
     <>
-      <group position={[13.6, 0, -10]} rotation-y={-Math.PI / 2}>
-        <Counter count={7} />
+      <group position={[bar.x, 0, bar.z]} rotation-y={-Math.PI / 2}>
+        <Counter count={bar.length / 2} />
       </group>
-      <group position={[16.95, 0, -2.045]}>
+      <group position={[barEnd.x, 0, barEnd.z]}>
         <Counter count={3} />
       </group>
-      <group position={[13.6, 2.26, -10]} rotation-y={-Math.PI / 2}>
+      <group position={[bar.x, 2.26, bar.z]} rotation-y={-Math.PI / 2}>
         {row(3, (i) => (
           <group position-x={(i - 1) * 0.44}>
             {cyl(0, 0.42, 0, 0.091, 0.84, gold)}
@@ -176,23 +191,20 @@ function Bar() {
           </group>
         ))}
       </group>
-      {row(4, (i) => (
-        <Lights x={13.6} z={-15.5 + 3.74 * i} />
-      ))}
       <pointLight
         position={[14, 4, -9]}
         intensity={32}
         color="#ffae56"
         distance={13}
       />
-      <group position={[17.3, 2.27, -2.1]}>
+      <group position={[barEnd.x + 0.35, 2.27, barEnd.z]}>
         {box(0, 0.18, 0, 1, 0.36, 0.78, trim, 0.06)}
         {box(0, 0.45, 0, 0.8, 0.29, 0.61, '#282424')}
         {box(0, 0.59, 0.26, 0.72, 0.33, 0.11, trim)}
         {box(0, 0.6, 0.325, 0.57, 0.18, 0.025, '!#a1c891')}
       </group>
       {row(4, (i) => (
-        <group position={[13.6, 2.27, -15.7 + i * 0.44]}>
+        <group position={[bar.x, 2.27, bar.z - 5.66 + i * 0.44]}>
           <Pint />
         </group>
       ))}
@@ -275,7 +287,7 @@ function Wall({
           box(i - (Math.floor(w) - 1) / 2, 0.96, 0.28, 0.85, 1.44, 0.06, trim),
         )}
         {box(0, 1.89, 0.25, w, 0.18, 0.35, trim)}
-        {box(0, 5.95, 0.1, w + 0.18, 0.32, 0.6, trim)}
+        {box(0, 5.95, 0.1, w, 0.32, 0.6, trim)}
         {box(0, 5.74, 0.24, w, 0.07, 0.22, gold)}
         {children}
       </StaticParts>
@@ -358,7 +370,7 @@ function Entry() {
 
 function Jukebox() {
   return (
-    <group position={[-20.32, 0, 4.29]} rotation-y={1.08}>
+    <group position={[room.left + 1.6, 0, 3.6]} rotation-y={Math.PI / 2}>
       {box(0, 1.31, 0, 2.22, 2.62, 1.28, pine, 0.19)}
       <group rotation-x={Math.PI / 2}>
         {cyl(0, 0, -2.4, 1.11, 1.23, pine)}
@@ -381,35 +393,6 @@ function Jukebox() {
   )
 }
 
-const room = { left: -22, right: 20, back: -19, front: 7 }
-const width = room.right - room.left,
-  depth = room.front - room.back
-const cx = room.left + width / 2,
-  cz = room.back + depth / 2
-const booths = [
-  [-15.5, -15.3, 0],
-  [-7.5, -15.3, 0],
-  [-18.4, -6.1, Math.PI / 2],
-  [-8, 1.57, 0],
-]
-const tables = [
-  [-15.35, 3.24],
-  [-10.7, -7.42],
-  [-4.22, -6.08],
-  [2.32, -11.56],
-  [4.3, -5.36],
-  [9.04, 2.43],
-  [16.68, 3.23],
-]
-const pendants = [
-  [-15.5, -15.3],
-  [-7.5, -15.3],
-  [-18.4, -6.1],
-  [-8, 1.57],
-  [2.32, -11.56],
-  [16.68, 3.23],
-]
-
 // One painted layer for candle pools and diffused window reflections.
 const floorLight = paint(width * 28, depth * 28, (c) => {
   c.scale(28, 28)
@@ -429,9 +412,9 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
     c.fillStyle = g
     c.fillRect(x - r, z - r, 2 * r, 2 * r)
   }
-  for (const x of [-15.5, -7.5, 8, 16.7]) {
+  for (const x of rearWindows) {
     for (let i = 0; i < 160; i++) {
-      const z = -19 + i * 0.068
+      const z = room.back + i * 0.068
       c.fillStyle =
         'rgba(255,211,148,' +
         0.15 * (1 - i / 160) * (1 + Math.sin(i * 17)) * 0.5 +
@@ -448,8 +431,48 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
 function Floor() {
   return (
     <>
-      {box(cx, -0.36, cz, width + 0.4, 0.58, depth + 0.4, trim, 0.17)}
-      {box(cx, -0.17, cz, width + 0.45, 0.065, depth + 0.45, gold)}
+      {box(cx, -0.36, cz, width + 0.4, 0.58, depth + 0.4, trim)}
+      {box(cx, -0.17, cz, width + 0.42, 0.065, depth + 0.42, gold)}
+      {row(2, (i) => (
+        <group>
+          {box(
+            cx,
+            0.01,
+            i ? room.front + 0.1 : room.back - 0.1,
+            width + 0.4,
+            0.065,
+            0.2,
+            oak,
+          )}
+          {box(
+            i ? room.right + 0.1 : room.left - 0.1,
+            0.01,
+            cz,
+            0.2,
+            0.065,
+            depth,
+            oak,
+          )}
+          {box(
+            cx,
+            0.045,
+            i ? room.front + 0.1 : room.back - 0.1,
+            width + 0.24,
+            0.012,
+            0.035,
+            gold,
+          )}
+          {box(
+            i ? room.right + 0.1 : room.left - 0.1,
+            0.045,
+            cz,
+            0.035,
+            0.012,
+            depth + 0.2,
+            gold,
+          )}
+        </group>
+      ))}
       {row(depth * 2, (j) => (
         <group position-z={room.back + 0.25 + j * 0.5}>
           {row(8, (i) => {
@@ -501,6 +524,27 @@ function Gallery() {
     </group>
   )
 }
+// Keep the hanging shades out of the line of sight in the floor plan.
+function Pendants() {
+  const group = useRef<Group>(null!)
+  useFrame(({ camera }) => {
+    group.current.visible = camera.matrixWorld.elements[9] < 0.97
+  })
+  return (
+    <group ref={group}>
+      <StaticParts>
+        {' '}
+        {row(4, (i) => (
+          <Lights x={bar.x} z={bar.z + (i - 1.5) * 3.5} />
+        ))}
+        {pendants.map(([x, z]) => (
+          <Lights key={x + ',' + z} x={x} z={z} />
+        ))}
+      </StaticParts>
+    </group>
+  )
+}
+
 export function PubRoom() {
   return (
     <>
@@ -508,17 +552,14 @@ export function PubRoom() {
         <Floor />
         <Bar />
         {tables.map(([x, z]) => (
-          <Table key={x} x={x} z={z} />
+          <Table key={x + ',' + z} x={x} z={z} />
         ))}
         {booths.map(([x, z, yaw]) => (
-          <Banquette key={x} x={x} z={z} yaw={yaw} />
-        ))}
-        {pendants.map(([x, z]) => (
-          <Lights key={x} x={x} z={z} />
+          <Banquette key={x + ',' + z} x={x} z={z} yaw={yaw} />
         ))}
         <Jukebox />
         {row(2, (i) => (
-          <group position={[-13.66, 0, i ? -0.25 : -10.9]}>
+          <group position={[columnX, 0, cz + (i ? 4.5 : -4.5)]}>
             {box(0, 2.75, 0, 1.02, 5.5, 1.02, pine)}
             {box(0, 1.24, 0, 1.14, 2.48, 1.14, oak)}
             {row(2, (j) => box(0, j ? 5.42 : 2.49, 0, 1.28, 0.2, 1.28, trim))}
@@ -533,23 +574,24 @@ export function PubRoom() {
           color="#ffb659"
         />
       </StaticParts>
-      <Wall x={cx} z={room.back} w={width} yaw={0}>
-        <group position-x={-14.5}>
+      <Pendants />
+      <Wall x={cx} z={room.back} w={width + 0.4} yaw={0}>
+        <group position-x={rearWindows[0] - cx}>
           <WindowBay />
         </group>
-        <group position-x={-6.5}>
+        <group position-x={rearWindows[1] - cx}>
           <WindowBay />
         </group>
-        <group position-x={-10.5}>
+        <group position-x={signX - cx}>
           <Lamp />
         </group>
-        <group position={[-10.5, 6.87, 0]}>
+        <group position={[signX - cx, 6.87, 0]}>
           {box(0, 0, 0, 8.5, 1.64, 0.32, gold)}
           <group position-z={0.17}>
             <Panel map={sign} w={8.4} h={1.55} />
           </group>
         </group>
-        <group position-x={0.86}>
+        <group position-x={-cx}>
           <Entry />
         </group>
         <group position-x={4.12}>
@@ -568,7 +610,7 @@ export function PubRoom() {
           <Bottles />
         </group>
       </Wall>
-      <Wall x={room.left} z={cz} w={depth} yaw={Math.PI / 2}>
+      <Wall x={room.left} z={cz + 0.2} w={depth - 0.4} yaw={Math.PI / 2}>
         {row(2, (i) => (
           <group position-x={i ? 8 : -8}>
             <WindowBay />
@@ -581,7 +623,7 @@ export function PubRoom() {
           </group>
         ))}
       </Wall>
-      <Wall x={room.right} z={cz} w={depth} yaw={-Math.PI / 2}>
+      <Wall x={room.right} z={cz + 0.2} w={depth - 0.4} yaw={-Math.PI / 2}>
         <group position-x={-5}>
           <Bottles />
         </group>
