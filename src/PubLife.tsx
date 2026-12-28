@@ -1,3 +1,4 @@
+import { DartGame } from './DartGame'
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3, type Group, type Sprite } from 'three'
@@ -5,7 +6,7 @@ import { gsap } from 'gsap'
 import { ServingGlass } from './ServingGlass'
 import { WinterFigure } from './Neighbours'
 import { walkers } from './districtPlan'
-import { booths, jukebox, bar } from './roomPlan'
+import { booths, jukebox, bar, dartTable, darts, chairRadius } from './roomPlan'
 import { paint } from './parts'
 
 const notes = [false, true].map((pair) =>
@@ -127,6 +128,15 @@ export function PubLife() {
   return (
     <>
       <MusicNotes />
+      <DartGame />
+      <group
+        position={[dartTable[0], 0, dartTable[1]]}
+        rotation-y={darts.chairAngle}
+      >
+        <group position={[0, 0.45, chairRadius]} rotation-y={Math.PI}>
+          <Regular index={5} outfit={0} />
+        </group>
+      </group>
       {[0, 3].map((id, i) => (
         <group key={id} position={[booths[id][0], 0, booths[id][1]]}>
           <group position={[-1.76, 0.72, 0.37]} rotation-y={1.48}>

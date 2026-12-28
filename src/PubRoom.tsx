@@ -581,7 +581,7 @@ export function PubRoom() {
     <>
       <StaticParts>
         <Floor />
-        <group position={[darts.playerX, 0.063, darts.z + 0.25]}>
+        <group position={[darts.playerX, 0.063, darts.playerZ]}>
           {box(0, 0, 0, 2.24, 0.047, 2.04, trim, 0.02)}
           {box(0, 0.026, 0, 2.13, 0.012, 1.93, gold)}
           {box(0, 0.036, 0, 2.06, 0.012, 1.86, pine)}

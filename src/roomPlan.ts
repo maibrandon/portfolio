@@ -24,6 +24,8 @@ export const darts = {
   y: 3.34,
   z: room.front - 1.85,
   playerX: 13.05,
+  playerZ: room.front - 2.08,
+  floor: 0.116,
   playerScale: 1.44,
   chairAngle: (2 * Math.PI) / 3,
 }

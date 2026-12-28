@@ -25,3 +25,26 @@ test('The throwing lane clears the counter, table tops and all chair corners', (
   assert.ok(dartTable[0] > darts.playerX)
   assert.ok(dartTable[0] < darts.boardX)
 })
+
+import {
+  throwingArm,
+  dartPose,
+  releaseTime,
+  flightTime,
+  shoulder,
+} from '../src/dartThrow.ts'
+
+test('The right hand drives up and forward through release before following through', () => {
+  assert.ok(shoulder.x < 0)
+  const before = throwingArm(releaseTime - 0.03),
+    after = throwingArm(releaseTime + 0.03)
+  assert.ok(after.height > before.height)
+  assert.ok(after.forward > before.forward)
+  const start = dartPose(releaseTime, darts, 0.34, -0.47)
+  const free = dartPose(releaseTime + 0.05, darts, 0.34, -0.47)
+  assert.ok(free.x > start.x && free.y > start.y)
+  const hit = dartPose(releaseTime + flightTime, darts, 0.34, -0.47)
+  assert.equal(hit.x, darts.boardX)
+  assert.equal(hit.y, darts.y + 0.34)
+  assert.equal(hit.z, darts.z - 0.47)
+})

@@ -1,3 +1,4 @@
+import { animateDarts } from './DartGame'
 import { barService } from './barService'
 import { liquid } from './ServingGlass'
 import { arrival } from './arrival'
@@ -137,6 +138,7 @@ export function useBoothWalk(paused: boolean) {
       0,
     )
     animateRegulars(group, timeline, invalidate)
+    animateDarts(group, timeline, invalidate)
     motion.current = timeline
     let start = 0
     for (const [index, name] of orderQueue.entries()) {

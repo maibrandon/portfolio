@@ -95,6 +95,7 @@ export function WinterFigure({
   person,
   seated = false,
   cup,
+  throwingArm,
   torso,
   head,
   mitten,
@@ -103,6 +104,7 @@ export function WinterFigure({
   person: Pick<Outfit, 'coat' | 'scarf' | 'skin' | 'pose'>
   seated?: boolean
   cup?: ReactNode
+  throwingArm?: ReactNode
   torso?: RefObject<Group | null>
   head?: RefObject<Group | null>
   mitten?: RefObject<Group | null>
@@ -134,7 +136,7 @@ export function WinterFigure({
           {cyl(0, 1.164, 0, 0.347, 0.158, scarf)}
           {box(-0.124, 0.979, 0.263, 0.141, 0.39, 0.09, scarf)}
         </StaticParts>
-        <group ref={head} position-y={1.47}>
+        <group name="winter-head" ref={head} position-y={1.47}>
           <group position-y={-1.47}>
             <StaticParts>
               {ball(0, 1.47, 0, 0.383, 0.369, 0.365, skin)}
@@ -159,24 +161,29 @@ export function WinterFigure({
             </StaticParts>
           </group>
         </group>
-        {row(2, (i) => (
-          <group
-            position={[i ? 0.276 : -0.276, 1.026, 0]}
-            name={i ? 'rightArm' : 'leftArm'}
-            rotation={
-              walking
-                ? [0, 0, i ? 0.22 : -0.22]
-                : [-1.23, i ? -0.43 : 0.43, 0, 'YXZ']
-            }
-          >
-            {!(i && pose === 'wave') && (
-              <group ref={i === (leftHand ? 0 : 1) ? mitten : undefined}>
-                {ball(0, -0.201, 0, 0.119, 0.271, 0.118, coat)}
-                {ball(0, -0.408, 0, 0.111, 0.126, 0.12, scarf)}
-              </group>
-            )}
-          </group>
-        ))}
+        {/* Figures face +Z, so their anatomical right shoulder is on -X. */}
+        {row(2, (i) =>
+          !i && throwingArm ? (
+            throwingArm
+          ) : (
+            <group
+              position={[i ? 0.276 : -0.276, 1.026, 0]}
+              name={i ? 'rightArm' : 'leftArm'}
+              rotation={
+                walking
+                  ? [0, 0, i ? 0.22 : -0.22]
+                  : [-1.23, i ? -0.43 : 0.43, 0, 'YXZ']
+              }
+            >
+              {!(i && pose === 'wave') && (
+                <group ref={i === (leftHand ? 0 : 1) ? mitten : undefined}>
+                  {ball(0, -0.201, 0, 0.119, 0.271, 0.118, coat)}
+                  {ball(0, -0.408, 0, 0.111, 0.126, 0.12, scarf)}
+                </group>
+              )}
+            </group>
+          ),
+        )}
         {pose === 'wave' && (
           <group ref={hand} position={[0.277, 1.02, 0]} rotation-z={2.04}>
             <group ref={mitten}>
