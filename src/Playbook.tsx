@@ -59,9 +59,7 @@ function Leaf({
       className="leaf"
       aria-label={'Page ' + (page + 1)}
     >
-      <div className="running-title">
-        {page === 0 ? 'The Playbook' : item.section}
-      </div>
+      <div className="running-title">{page > 0 && item.section}</div>
       <div className="paper-text" tabIndex={0}>
         {page === 0 ? (
           <div className="title-page">
@@ -83,9 +81,6 @@ function Leaf({
                 />
               </svg>
               <h1>{item.section}</h1>
-              <span>
-                {'name' in item ? 'with ' + item.name : 'Brandon Mai'}
-              </span>
             </div>
             <Umbrella />
           </div>
@@ -111,6 +106,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
   const total = item.pages.length + 1
+  const outside = useRef(false)
   const book = useRef<HTMLElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   function flip(direction: number) {
@@ -153,7 +149,20 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     )
   }
   return (
-    <div className="reading">
+    <div
+      className="reading"
+      onPointerDownCapture={(e) => {
+        outside.current = e.isPrimary && e.target === e.currentTarget
+      }}
+      onPointerCancel={() => {
+        outside.current = false
+      }}
+      onClick={(e) => {
+        // A drag or selection that started on the paper must never dismiss it.
+        if (outside.current && e.target === e.currentTarget) back()
+        outside.current = false
+      }}
+    >
       <button className="return" onClick={back}>
         ← Back to booth
       </button>
@@ -161,7 +170,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
         className="playbook"
         ref={book}
         tabIndex={-1}
-        aria-label={item.section + ' · The Playbook'}
+        aria-label={item.section}
         onKeyDown={(e) => {
           if (e.altKey || e.metaKey || e.ctrlKey) return
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
