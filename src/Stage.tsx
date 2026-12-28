@@ -8,9 +8,10 @@ import { gsap } from 'gsap'
 import { DoorGlints, Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
 import { Interior } from './Interior'
-import { openingProgress, people, views } from './world'
+import { boothProgress, openingProgress, people, views } from './world'
 import * as T from 'three'
 // Scrolling should update the camera without rebuilding hundreds of meshes.
+const Room = memo(Interior)
 const Building = memo(Exterior)
 const { eye, target } = views.Overview
 const overviewAngle = Math.atan2(eye[0] - target[0], eye[2] - target[2])
@@ -89,6 +90,23 @@ function Camera({
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, t)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
+    if (page === 'Booth') {
+      const far = views.Room
+      target.lerp(new T.Vector3(...far.target), progress)
+      orbit.theta += yaw
+      const side = Math.abs(Math.sin(orbit.theta))
+      orbit.phi = T.MathUtils.lerp(orbit.phi, 1.08 - 0.3 * side, progress)
+      logZoom = T.MathUtils.lerp(
+        logZoom,
+        Math.log(
+          Math.min(
+            size.width / (far.width + 6 * side),
+            size.height / (far.height + 18 * side),
+          ),
+        ),
+        progress,
+      )
+    }
     if (guest) target.set(guest.x + (wide ? 1.8 : 0), wide ? 2 : 1, guest.z)
     if (entering) target.set(1.41, 1.56, 3.4)
     const current = pose.current
@@ -100,8 +118,8 @@ function Camera({
       phi: orbit.phi,
       // Orthographic scale is independent of distance. Allow foreground road
       // to extend below the camera on tall screens without near clipping.
-      radius: orbit.radius + (outside ? 100 : 0),
-      logZoom: logZoom + Math.log(entering ? 5 : guest ? 2 : 1),
+      radius: orbit.radius + 100,
+      logZoom: logZoom + Math.log(entering ? 5 : guest ? 1.55 : 1),
     }
     function renderPose() {
       target.set(current.x, current.y, current.z)
@@ -120,7 +138,9 @@ function Camera({
       renderPose()
       return
     }
-    const turning = outside && last === 'Home' && !entering
+    const turning =
+      (outside && last === 'Home' && !entering) ||
+      (page === 'Booth' && last === page)
     const tween = gsap.to(current, {
       ...destination,
       duration: turning ? (manual ? 0.105 : 1.55) : entering ? 0.84 : 0.62,
@@ -149,27 +169,33 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     return controls
   })
   const home = page === 'Home'
+  const exploring = home || page === 'Booth'
+  const inputWasInside = useRef(false)
   const wheel = useRef(-Infinity)
   const [yaw, setYaw] = useState(0)
   function turn(delta: number) {
-    if (!home || entering) return
+    if (!exploring || entering) return
     setManual(true)
     setYaw(input.turn(delta))
   }
-  const { touching, pickup, ...drag } = useOrbitDrag(home, turn, move)
+  const { touching, pickup, ...drag } = useOrbitDrag(exploring, turn, move)
   useLayoutEffect(() => {
-    if (!home || entering) return
+    if (!exploring || entering) return
     function key(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         turn(((e.key === 'ArrowLeft' ? -1 : 1) * Math.PI) / 12)
       }
-      if (e.key === 'Escape') seek(0)
+      if (home && e.key === 'Escape') seek(0)
+      if (!home && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault()
+        move(e.key === 'ArrowUp' ? 120 : -120, 1100, true)
+      }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [home, entering])
+  }, [home, exploring, entering])
   function seek(value: number) {
     setYaw(0)
     input.reset(value)
@@ -177,11 +203,13 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     setProgress(value)
   }
   function move(delta: number, span: number, fresh: boolean, pinch = false) {
-    if (entering) return
+    if (!exploring || entering) return
     const next = input.move(delta, span, home, fresh, pinch)
     if (next === 'enter') enter()
-    else if (next === 'exit') go('Home')
-    else if (home) {
+    else if (next === 'exit') {
+      seek(0)
+      go('Home')
+    } else {
       setManual(true)
       setProgress(next)
       setYaw(input.yaw)
@@ -224,7 +252,9 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
   }, [entering, go])
   useLayoutEffect(() => {
     setEntering(false)
-    if (page !== 'Home') seek(0)
+    if (page !== 'Home') seek(page === 'Booth' ? boothProgress : 0)
+    else if (inputWasInside.current) seek(0)
+    inputWasInside.current = page !== 'Home'
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
       gsap.fromTo(
@@ -239,7 +269,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
     <>
       <div
         ref={el}
-        className="scene"
+        className={home ? 'scene' : 'scene indoors'}
         {...drag}
         onWheel={(e) => {
           if (
@@ -277,13 +307,13 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           />
           <hemisphereLight
             args={
-              home ? ['#ffefe0', '#b9a698', 0.98] : ['#ffeae5', '#bd90b2', 1.55]
+              home ? ['#ffefe0', '#b9a698', 0.98] : ['#ffebcd', '#bd9494', 0.92]
             }
           />
           <directionalLight
-            position={home ? [4, 9, 7] : [4, 9, -5]}
-            color={home ? '#eee1c9' : '#adc7ff'}
-            intensity={home ? 0.83 : 2}
+            position={home ? [4, 9, 7] : [3, 11, 4]}
+            color={home ? '#eee1c9' : '#ffdfac'}
+            intensity={home ? 0.83 : 0.86}
             castShadow
             shadow-mapSize={[1024, 1024]}
             shadow-camera-left={-10}
@@ -296,7 +326,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
               <Building enter={enter} aura={aura} />
             </PickupContext.Provider>
           ) : (
-            <Interior go={go} />
+            <Room go={go} />
           )}
           {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />

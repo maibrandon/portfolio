@@ -35,6 +35,12 @@ export function createOrbitInput(overviewAngle = 0) {
       if (!blocked) {
         // Only desktop approach follows the return arc. A pinch changes
         // distance while the fingers independently control the heading.
+        if (!outside && (progress < 1 || pixels > 0)) {
+          crossing = 0
+          progress = Math.max(0, Math.min(1, progress - pixels / span))
+          if (progress === 1) blocked = true
+          return progress
+        }
         if (outside && pinch) {
           arc = undefined
           crossing = 0

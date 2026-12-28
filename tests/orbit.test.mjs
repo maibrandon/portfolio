@@ -19,8 +19,12 @@ test('reaching the door consumes the rest of the gesture', () => {
 })
 test('small booth scrolls do not exit and exit momentum stays at the door', () => {
   const input = createOrbitInput()
-  assert.equal(input.move(-5, 1024, false, true), 0)
+  input.reset(0.35)
+  assert.equal(input.move(-1024, 1024, false, true), 1)
+  assert.equal(input.move(-100, 1024, false, false), 1)
+  assert.equal(input.move(-5, 1024, false, true), 1)
   assert.equal(input.move(-60, 1024, false, false), 'exit')
+  input.reset(0)
   assert.equal(input.move(-120, 1024, true, false), 0)
 })
 
@@ -136,8 +140,13 @@ test('pinch can reverse at the door without accidentally entering', () => {
 })
 test('a deliberate pinch exits the booth once and consumes the remaining motion', () => {
   const input = createOrbitInput()
-  assert.equal(input.move(-30, 200, false, true, true), 0)
+  input.reset(0.5)
+  input.turn(0.4)
+  assert.equal(input.move(-100, 200, false, true, true), 1)
+  assert.ok(Math.abs(input.yaw - 0.4) < 0.001)
+  assert.equal(input.move(-30, 200, false, true, true), 1)
   assert.equal(input.move(-40, 200, false, false, true), 'exit')
+  input.reset(0)
   assert.equal(input.move(-30, 200, true, false, true), 0)
 })
 

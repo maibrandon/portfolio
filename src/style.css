@@ -341,3 +341,18 @@ p {
 .scene:is([data-away-barney], [data-away-ted]) .invitation {
   visibility: hidden;
 }
+.indoors {
+  background: radial-gradient(ellipse, #354736, #162920 54%, #081610 80%);
+}
+.indoors::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse,
+    transparent 47%,
+    #0e08053b 78%,
+    #07040273
+  );
+}
