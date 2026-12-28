@@ -96,6 +96,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const step = portrait ? 1 : 2
   const [cursor, setCursor] = useState(0)
   const [previous, setPrevious] = useState<number | null>(null)
+  // Keep the same leaf in view when a phone rotates mid-book.
   const first = cursor - (cursor % step)
   const total = item.pages.length + 1
   const book = useRef<HTMLElement>(null)
@@ -153,13 +154,24 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
         <div className={'spread' + (portrait ? ' single' : '')}>
           <Leaf key={first} item={item} page={first} />
           {!portrait && <Leaf key={first + 1} item={item} page={first + 1} />}
+          {previous !== null && !portrait && (
+            <div
+              inert
+              aria-hidden="true"
+              className={'under-page ' + (forward ? 'left-page' : 'right-page')}
+            >
+              <Leaf item={item} page={previous + (forward ? 0 : 1)} />
+            </div>
+          )}
           {previous !== null && (
             <div
               key={'turn' + first}
               aria-hidden="true"
               inert
               className={'turn ' + (forward ? 'forward' : 'reverse')}
-              onAnimationEnd={() => setPrevious(null)}
+              onAnimationEnd={(event) => {
+                if (event.animationName === 'flip') setPrevious(null)
+              }}
             >
               <Leaf item={item} page={previous + (forward ? step - 1 : 0)} />
               {!portrait && (
@@ -182,7 +194,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              →
+              {portrait && first === 0 && <span>Read </span>}→
             </button>
           )}
         </div>

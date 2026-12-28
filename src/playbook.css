@@ -319,3 +319,51 @@
     display: none;
   }
 }
+/* Keep the stationary half of the old spread visible beneath the turning sheet. */
+.under-page {
+  position: absolute;
+  inset: 0 50% 0 0;
+  display: flex;
+  pointer-events: none;
+}
+.right-page {
+  inset: 0 0 0 50%;
+  --direction: to right;
+}
+.turn .leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #62381566,
+    transparent 38%,
+    #ffffff45 73%,
+    #51300d40
+  );
+  animation: paper-light 0.56s ease-in-out both;
+}
+@keyframes paper-light {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.corner span {
+  font:
+    italic 1rem Georgia,
+    serif;
+  vertical-align: middle;
+}
+.corner:has(span) {
+  padding-right: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .under-page {
+    display: none;
+  }
+}

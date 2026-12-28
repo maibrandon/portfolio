@@ -101,3 +101,9 @@ Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera 
 - Keep the shop corners and crossing waypoints aligned with the street. `src/groundRoute.ts` plans around static scenery once on release and checks for a gap in traffic. `src/traversal.ts` samples live clearance as a fallback for unavoidable obstacles. Prefer a single drop to pavement. Only spawn the short dust effect on ground contact and cancel it on a new drag. Only display the circular marker while held.
 - Define new seats in `src/districtPlan.ts` alongside their model positions. Supply cushion height, usable width and facing along Z. Check drops from both sides of a bench, over a roof edge, on a vehicle and on road paint.
 - Verify a tap, short drag, distant drop, camera drag, and two-finger takeover in the same session. Grab the same character again during landing and mid-return. A tap should wave and resume the return, while a second drag should start from the current position and preserve the original destination. Check that the walker resumes their route and that dialogue reappears after both friends return.
+
+## Character Playbooks
+
+In `src/world.ts`, each character owns a separate `pages` list. The title page is generated automatically. Each inner array represents one content page. For example, `pages: [[largeProject], [smallProject, anotherSmallProject]]` puts one project on the first content page and two on the second. Each entry has a unique title within its page and a body of plain text. Split long entries at meaningful breaks. Oversized text scrolls within its page so increased font sizes remain usable.
+
+Test Projects from both the menu and Barney. Check the page corners, left and right arrow keys, and horizontal swipes. Rotate a phone mid-book and confirm the same page remains visible. Portrait uses one page, wider landscape views use two. Check that switching characters opens the new title and that Escape returns to the booth.
