@@ -1,0 +1,80 @@
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #090503;
+  transition: opacity 350ms ease;
+  touch-action: none;
+}
+#intro canvas {
+  position: absolute;
+  width: min(122vw, 212vh);
+  max-width: none;
+  mask-image:
+    linear-gradient(90deg, transparent, black 14% 80%, transparent),
+    linear-gradient(transparent, black 12% 88%, transparent);
+  mask-composite: intersect;
+  left: 34%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(
+      ellipse at 37% 48%,
+      transparent 18%,
+      #10070066 52%,
+      #050302ed 92%
+    ),
+    linear-gradient(90deg, transparent 40%, #0703019c 74%);
+}
+#intro img {
+  position: absolute;
+  z-index: 2;
+  left: 56%;
+  top: 62%;
+  width: min(32vw, 56vh);
+  transform: translateY(-50%) rotate(-6deg);
+  filter: drop-shadow(0 2px 6px #140801);
+  animation: expose 0.65s ease-out both;
+}
+@keyframes expose {
+  from {
+    opacity: 0;
+    transform: translateY(-46%) rotate(-4deg);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #intro canvas {
+    width: min(184vw, 105vh);
+    left: 48%;
+    top: 37%;
+    mask-image: linear-gradient(transparent, black 23% 73%, transparent);
+  }
+  #intro::before {
+    background: radial-gradient(
+      ellipse at 50% 37%,
+      transparent 16%,
+      #07030066 51%,
+      #050302 90%
+    );
+  }
+  #intro img {
+    left: 22%;
+    top: 70%;
+    width: min(68%, 54vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro {
+    transition: none;
+  }
+  #intro img {
+    animation: none;
+  }
+}

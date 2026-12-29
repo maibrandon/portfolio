@@ -107,3 +107,14 @@ Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera 
 In `src/world.ts`, each character owns a separate `pages` list. The title page is generated automatically. Each inner array represents one content page. For example, `pages: [[largeProject], [smallProject, anotherSmallProject]]` puts one project on the first content page and two on the second. Each entry has a unique title within its page and a body of plain text. Split long entries at meaningful breaks. Oversized text scrolls within its page so increased font sizes remain usable.
 
 Test Projects from both the menu and Barney. Check the page corners, left and right arrow keys, and horizontal swipes. Rotate a phone mid-book and confirm the same page remains visible. Portrait uses one page, wider landscape views use two. Check that switching characters opens the new title and that Escape returns to the booth.
+
+## Opening title
+
+The review version draws the yellow umbrella from normalized time in
+`src/umbrella.ts`. The background is a softened orthographic render of Exterior
+at [0, 4.42, 6.6], zoom 96, 2560 × 850. Keep the lettering separate for
+responsive layout. After visual approval, export the animation at fixed frame
+intervals as a silent clip with a matching first-frame poster. Keep the
+editable source for future renders and exclude it from the playback bundle.
+Scene readiness, skip controls and reduced motion should work independently
+of media playback.

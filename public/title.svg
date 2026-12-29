@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 249 159" fill="none" stroke="#fff" stroke-width="3.8">
+  <title>how i met brandon's portfolio</title>
+  <defs>
+    <ellipse id="o" cx="10" cy="24" rx="10" ry="13"/>
+    <path id="i" d="M0 11V37M0 3v1" stroke-linecap="round"/>
+    <path id="t" d="M3 3V31Q3 39 11 36M-1 11H11"/>
+    <path id="r" d="M0 37V13Q4 10 11 11"/>
+    <path id="b" d="M0 0V35C9 40 20 36 20 24S10 8 0 14"/>
+    <path id="n" d="M0 37V13Q18 6 18 19V37"/>
+  </defs>
+  <g transform="translate(3 2) scale(1.14)">
+    <path d="M0 0V37M0 14Q18 5 18 19V37M47 11L54 37H55L63 12H64L71 37H72L80 11"/>
+    <use href="#o" x="24"/><use href="#i" x="96"/>
+  </g>
+  <g transform="translate(40 46) scale(.74 .88)">
+    <path d="M0 37V13Q17 6 17 19V37M15 14Q34 5 34 19V37M58 35C32 46 35 10 49 11Q59 11 59 23L39 26"/>
+    <use href="#t" x="64"/><use href="#b" x="92"/><use href="#r" x="118"/>
+    <path d="M133 13Q150 6 150 19V35C126 44 124 20 150 21M258 0L255 11M277 13C263 6 258 20 270 23S277 42 262 35"/>
+    <use href="#n" x="157"/><use href="#b" transform="translate(199 0) scale(-1 1)" x="0"/>
+    <use href="#o" x="205"/><use href="#n" x="231"/>
+  </g>
+  <g transform="translate(4 82) scale(1.47)">
+    <path d="M0 48V13C11 8 20 12 20 24S11 40 0 35M82 37V9Q82 -1 92 2M78 11H90M118 0V32Q118 37 122 37"/>
+    <use href="#o" x="25"/><use href="#r" x="51"/><use href="#t" x="64"/>
+    <use href="#o" x="93"/><use href="#i" x="129"/><use href="#o" x="135"/>
+  </g>
+</svg>
