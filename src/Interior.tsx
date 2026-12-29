@@ -3,9 +3,9 @@ import { ServingGlass } from './ServingGlass'
 import { Tracy } from './Tracy'
 import { Carl } from './Carl'
 import { PubLife } from './PubLife'
-import { Lily, Marshall, Robin } from './BoothFriends'
+import { GuestBody, trousers } from './GuestBody'
 import { useBoothWalk } from './useBoothWalk'
-import { FriendModel, FriendLegs } from './FriendModel'
+import { FriendLegs } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { memo, useState, useEffect } from 'react'
 import { Html } from '@react-three/drei'
@@ -70,13 +70,7 @@ function Furniture() {
 }
 function Figure({ p }: { p: Person }) {
   const barney = p.name === 'Barney'
-  const pants = barney
-    ? '#35353e'
-    : p.name === 'Ted'
-      ? '#354963'
-      : p.name === 'Lily'
-        ? '#342636'
-        : '#292936'
+  const pants = trousers(p)
   const size = p.name === 'Marshall' ? 1.72 : p.name === 'Lily' ? 1.48 : 1.57
   return (
     <group name="figure" position-y={-0.4 * size} scale={size}>
@@ -93,15 +87,7 @@ function Figure({ p }: { p: Person }) {
           ))}
         </group>
       </group>
-      {p.name === 'Lily' ? (
-        <Lily />
-      ) : p.name === 'Robin' ? (
-        <Robin />
-      ) : p.name === 'Marshall' ? (
-        <Marshall />
-      ) : (
-        <FriendModel barney={barney} seated />
-      )}
+      <GuestBody p={p} seated />
     </group>
   )
 }
