@@ -26,8 +26,17 @@ export function chairOffset(p: Person, active: Person) {
   return p.z ? [Math.sign(p.x) * 1.03, 0] : [0, -1.26]
 }
 
-// Helpers rise before sidestepping. Reverse the same motion on re-entry.
-export function makeRoom(p: Person, active: Person, elapsed: number) {
+// Pivot on the cushion, plant both feet outside the side edge, then rise
+// over those feet. Reverse the sequence after the returning guest passes.
+export function seatFacing(p: Person) {
+  return Math.atan2(-p.x, 2.65 - p.z)
+}
+export function makeRoom(
+  p: Person,
+  active: Person,
+  elapsed: number,
+  scale: number,
+) {
   const middle = active.name === 'Marshall' && p.name === 'Robin'
   const end =
     !active.z && p.z !== 0 && Math.sign(p.x) === (active.x < 0 ? -1 : 1)
@@ -35,15 +44,29 @@ export function makeRoom(p: Person, active: Person, elapsed: number) {
     middle || end
       ? Math.min(elapsed, (active.name === 'Marshall' ? 5.25 : 4.5) - elapsed)
       : 0
-  const stand = smooth(time / 0.5)
-  const step = smooth((time - 0.45) / (middle ? 1 : 0.81))
+  const pivot = smooth(time / 0.38)
+  // Clear the cushion before dropping from seat height to floor height.
+  const shift = smooth((time - 0.38) / 0.56)
+  const stand = smooth((shift * 0.67 * scale - 0.715) / (0.67 * scale - 0.715))
+  const step = smooth((time - 0.94) / (middle ? 0.97 : 0.44))
   const side = Math.sign(p.x)
+  const facing = seatFacing(p)
+  const aisle = facing + (side * Math.PI) / 2
+  const seated = -p.x * 0.285
+  const angle = turn(seated, aisle, pivot)
+  const planted = 0.67 * scale * shift
+  const x = p.x + Math.sin(aisle) * planted
+  const z = p.z + Math.cos(aisle) * planted
+  // Robin needs to round the outside corner of her seat before heading back.
+  const back = middle ? smooth((time - 1.05) / 0.86) : step
   return {
     stand,
-    x: p.x + (middle ? 2.72 : side < 0 ? 0.28 : 0.42) * step,
-    z: p.z + (middle ? -1.92 * step : 1.56) * step,
-    angle: -p.x * 0.285 - side * 0.88 * step,
-    swing: Math.sin(step * Math.PI * (middle ? 4 : 2)) * 0.8,
+    x: x + (p.x + (middle ? 2.72 : side < 0 ? 0.28 : 0.42) - x) * step,
+    z: z + (p.z + (middle ? -1.92 : 1.56) - z) * back,
+    angle: turn(angle, middle ? 2.45 : seated - side * 0.88, step),
+    legYaw: (facing - seated) * (1 - pivot),
+    legReach: 0.67 * (1 - shift) + 0.11 * Math.sin(pivot * Math.PI),
+    swing: Math.sin(step * Math.PI * (middle ? 4 : 2)) * 0.68,
   }
 }
 
@@ -145,10 +168,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
 // The final fifth is reserved for just before the guest leaves for Carl.
 type Guest = (typeof orderQueue)[number]
 const earlySips: Record<Guest, [round: number, seconds: number][]> = {
-  Ted: [
-    [0, 0.55],
-    [0, 3.7],
-  ],
+  Ted: [[0, 0.5]],
   Robin: [
     [0, 5],
     [1, 11],

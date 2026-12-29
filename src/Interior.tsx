@@ -1,3 +1,4 @@
+import { seatFacing } from './barTrip'
 import { ServingGlass } from './ServingGlass'
 import { Tracy } from './Tracy'
 import { Carl } from './Carl'
@@ -105,7 +106,7 @@ function Figure({ p }: { p: Person }) {
   )
 }
 function seatYaw(p: Person) {
-  return Math.atan2(-p.x, Math.max(0, 2.65 - p.z)) - Math.PI
+  return seatFacing(p) - Math.PI
 }
 function Guest({
   p,
