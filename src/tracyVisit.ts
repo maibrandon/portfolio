@@ -28,7 +28,7 @@ export function tracyVisit(root: Group) {
   const shoulder = fret.position.clone()
 
   function beer(t: number, meet: number, path: ReturnType<typeof tracyPath>) {
-    const { arrive, pickup, place, grip } = path
+    const { arrive, pickup, place, grip, slide } = path
     const elapsed = Math.max(0, t - meet - 18)
     const n = Math.min(9, Math.floor(elapsed / 34))
     const sip = regularSip(elapsed - n * 34, 10 - n)
@@ -60,26 +60,29 @@ export function tracyVisit(root: Group) {
     target.z += tracy.position.z
     target.y += tracy.position.y - 0.064
     pint.position.lerp(target, pickup)
+    // Pull the mug along the tabletop by its handle as she slides in.
+    const seatedGrip = smooth((slide - 0.1) / 0.55)
     target.set(
-      tablePint.x + 0.17 * lift,
+      tablePint.x + 0.17 * lift - 0.27 * tilt,
       tablePint.y + 0.56 * lift,
-      tablePint.z - 0.18 * lift,
+      tablePint.z - 0.39 * slide - 0.14 * lift,
     )
     pint.position.lerp(target, place)
     const carryYaw = turn(yaw - Math.PI / 2, Math.PI / 2, raise)
     pint.rotation.set(
       0.68 * tilt,
-      turn((Math.PI / 2) * (1 - serve), carryYaw, pickup),
+      turn((Math.PI / 2) * (1 - serve), carryYaw, pickup) +
+        0.98 * slide * (1 - lift),
       0,
       'YXZ',
     )
 
     // Solve from the handle back to the shoulder. Follow the handle before
     // lifting, and keep contact until the base has settled on the table.
-    const contact = grip + lift
+    const contact = grip + seatedGrip
     if (contact > 0) {
       palm
-        .set(-0.237, 0.252, 0)
+        .set(-0.32, 0.26, 0)
         .applyQuaternion(pint.quaternion)
         .add(pint.position)
         .sub(tracy.position)
@@ -87,7 +90,7 @@ export function tracyVisit(root: Group) {
         .divideScalar(size)
       const reach = smooth((t - meet - 3.15) / 0.52) * (1 - lower)
       fret.position.y += 0.105 * reach
-      fret.position.z += 0.095 * reach
+      fret.position.z += 0.095 * reach + 0.11 * seatedGrip * lift
       target
         .set(0, -0.491, 0)
         .applyQuaternion(fret.quaternion)
@@ -175,7 +178,7 @@ export function tracyVisit(root: Group) {
       const close = phase(0.05, 0.46) - phase(0.76, 0.58)
       arm(
         strum,
-        -0.38 + 0.49 * close,
+        -0.38 + 0.49 * close - 0.1 * slide,
         0.66 + 0.46 * close + 0.34 * slide,
         0.165 + 0.31 * close + 0.29 * slide - 0.12 * step,
       )
