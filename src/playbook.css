@@ -161,31 +161,6 @@
   margin: clamp(1.4rem, 5vh, 4rem) auto 0;
   color: #684122;
 }
-.entry:first-child {
-  margin-top: auto;
-}
-.entry:last-child {
-  margin-bottom: auto;
-}
-.entry h2 {
-  font:
-    italic clamp(1.5rem, 2.65vw, 3.1rem)/1.15 Georgia,
-    serif;
-  text-align: center;
-  text-wrap: balance;
-}
-.entry h2:after {
-  content: '◆';
-  display: block;
-  color: #904419;
-  font: 0.68rem Georgia;
-  margin: 1rem auto;
-}
-.entry p::first-letter {
-  font-size: 1.55em;
-  line-height: 1;
-  color: #742a20;
-}
 .folio {
   display: flex;
   gap: 1em;
@@ -405,22 +380,25 @@
   gap: 0.7em;
   padding-block: 0.65em;
 }
-.leaf:has(.role) {
+.leaf:has(.role, .story) {
   padding-top: 0.45rem;
 }
 .running-title .umbrella {
   width: 3rem;
   margin: 0 0 0 6%;
 }
-.role ul {
+.role ul,
+.story ul {
   list-style: disc;
   padding-left: 1.15em;
   margin: 0;
 }
-.role li + li {
+.role li + li,
+.story li + li {
   margin-top: 0.5em;
 }
-.role li::marker {
+.role li::marker,
+.story li::marker {
   color: #904419;
 }
 .role-heading {
@@ -536,12 +514,6 @@
     margin: 0;
     padding: 0.35rem 7%;
   }
-  .entry h2 {
-    font-size: 1.25rem;
-  }
-  .entry h2::after {
-    margin: 0.4rem auto;
-  }
   .plate h1 {
     font-size: clamp(1.25rem, 6dvh, 1.7rem);
   }
@@ -569,7 +541,72 @@
     font-size: 0.9375rem;
     line-height: 1.3;
   }
-  .entry h2::after {
-    margin: 0.2rem auto;
+}
+
+.paper-text:has(.story) {
+  padding: 0.5rem 8%;
+  font:
+    clamp(1rem, 1.28vw, 1.22rem)/1.48 Georgia,
+    serif;
+}
+.story h2 {
+  color: #592219;
+  font:
+    italic bold 1.6em/1.15 Georgia,
+    serif;
+  text-wrap: balance;
+}
+.story .byline,
+.story dd {
+  color: #714027;
+  font-style: italic;
+  font-size: 0.92em;
+  margin-top: 0.25rem;
+}
+.story p,
+.story ul,
+.story dl {
+  margin-top: 0.85em;
+}
+.story dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 0.75em;
+  padding: 0.45em 0;
+  border-bottom: 1px solid #a3784699;
+}
+.story dt {
+  font-weight: bold;
+}
+.story-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25em;
+  margin-top: 0.5em;
+}
+.story-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #762e1f;
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-height: 780px) {
+  .paper-text:has(.story) {
+    padding: 0 7%;
+    line-height: 1.35;
+    gap: 0.7em;
+  }
+  .story h2 {
+    font-size: 1.35em;
+  }
+  .story p,
+  .story ul,
+  .story dl {
+    margin-top: 0.55em;
   }
 }

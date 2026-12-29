@@ -10,7 +10,46 @@ import {
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
 import type { Role } from './experience'
+import type { Story } from './stories'
 import './playbook.css'
+
+function StoryEntry({ story }: { story: Story }) {
+  return (
+    <div className="story">
+      <h2>{story.title}</h2>
+      {story.subtitle && <p className="byline">{story.subtitle}</p>}
+      {story.terms && (
+        <dl>
+          {story.terms.map(([role, date]) => (
+            <div key={role}>
+              <dt>{role}</dt>
+              <dd>{date}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {story.paragraphs.map((text) => (
+        <p key={text}>{text}</p>
+      ))}
+      {story.bullets && (
+        <ul>
+          {story.bullets.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      )}
+      {story.links && (
+        <div className="story-links">
+          {story.links.map(([label, url]) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+              {label} ↗
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function ExperienceEntry({ role }: { role: Role }) {
   return (
@@ -170,10 +209,7 @@ function Leaf({
             'company' in entry ? (
               <ExperienceEntry role={entry} key={entry.title} />
             ) : (
-              <div className="entry" key={entry.title}>
-                <h2>{entry.title}</h2>
-                <p>{entry.body}</p>
-              </div>
+              <StoryEntry story={entry} key={entry.title} />
             ),
           )
         )}
