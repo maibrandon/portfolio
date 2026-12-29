@@ -86,16 +86,37 @@ function rig(root: Group, p: Person) {
       const { x, z, angle, stand, swing } = helper ?? frame
       const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
+      const lift = moving ? 0.14 * frame.rise * (1 - stand) : 0
       model.position.set(
-        x + dx * slide * (1 - frame.shift),
-        1.09 + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
-        z + dz * slide * (1 - frame.shift),
+        x,
+        1.09 + lift + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
+        z,
       )
       model.rotation.y = angle
-      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.shift)
-      shins.position.z = helper?.legReach ?? 0.67 * (1 - frame.shift)
+      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.stand)
+      // Bend at the hip with a rigid shin. Keep the knee attached to
+      // the thigh as the shoes settle onto the floor.
+      const drop = moving
+        ? ((1.05 / scale - 0.4) * (1 - stand) + lift / scale) * frame.rise
+        : 0
+      const reachZ =
+        helper?.legReach ?? Math.sqrt(0.67 ** 2 - drop ** 2) * (1 - frame.shift)
+      shins.position.set(0, -drop, reachZ)
+      const bend = Math.atan2(drop, reachZ)
+      thighs.rotation.x = bend
+      thighs.position.set(
+        0,
+        0.53 * (1 - Math.cos(bend)),
+        -0.53 * Math.sin(bend),
+      )
+      thighs.scale.z = Math.max(0.001, Math.hypot(reachZ, drop) / 0.67)
       thighs.visible = stand < 0.999
-      thighs.scale.z = Math.max(0.001, shins.position.z / 0.67)
+      const lean = moving ? frame.lean * 0.14 : 0
+      figure.rotation.x = lean
+      figure.position.z = -0.53 * Math.sin(lean)
+      hips.rotation.x = -lean
+      hips.position.z = 0.53 * Math.sin(lean)
+      hips.position.y = 0.53 * (1 - Math.cos(lean))
       neck.rotation.y =
         headRest * (1 - stand) + (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
       neck.rotation.x = moving ? 0.17 * frame.shy : 0

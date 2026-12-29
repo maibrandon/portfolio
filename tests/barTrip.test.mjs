@@ -230,8 +230,8 @@ test('Coats and cuffs clear the seat when guests stand or step aside', () => {
         const pose =
           p === active ? frame : makeRoom(p, active, frame.elapsed, size)
         if (pose.stand < 0.3) continue
-        const x = pose.x - p.x - dx * frame.slide * frame.shift
-        const z = pose.z - p.z - dz * frame.slide * frame.shift
+        const x = pose.x - p.x - dx * frame.slide
+        const z = pose.z - p.z - dz * frame.slide
         const facing = seatFacing(p)
         function distance(x, z) {
           return Math.hypot(
@@ -259,6 +259,25 @@ test('Coats and cuffs clear the seat when guests stand or step aside', () => {
           )
         }
       }
+    }
+  }
+})
+
+test('guests rise before the chair moves and stand before turning or walking', () => {
+  for (const p of people) {
+    const { sample, duration } = barTrip(p, service)
+    for (const time of [0.12, duration - 0.12]) {
+      const frame = sample(time)
+      assert.ok(frame.rise > 0)
+      assert.equal(frame.slide, 0)
+    }
+    for (let t = 0; t < duration; t += 1 / 120) {
+      const f = sample(t)
+      if (f.stand === 1) continue
+      assert.equal(f.x, p.x)
+      assert.equal(f.z, p.z)
+      assert.ok(Math.abs(f.angle + p.x * 0.285) < 1e-9)
+      assert.equal(f.swing, 0)
     }
   }
 })
