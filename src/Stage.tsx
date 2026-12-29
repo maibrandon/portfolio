@@ -4,7 +4,13 @@ import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
-import { createOrbitInput, nearestAngle, dragTilt, tiltedPolar } from './orbit'
+import {
+  createOrbitInput,
+  nearestAngle,
+  dragTilt,
+  tiltLimits,
+  tiltedPolar,
+} from './orbit'
 import { gsap } from 'gsap'
 import { DoorGlints, Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
@@ -25,6 +31,7 @@ function Camera({
   progress,
   manual,
   yaw,
+  limits,
   tilt,
 }: {
   page: string
@@ -32,6 +39,7 @@ function Camera({
   progress: number
   manual: boolean
   yaw: number
+  limits: React.RefObject<ReturnType<typeof tiltLimits>>
   tilt: number
 }) {
   const { camera, size, invalidate, scene } = useThree()
@@ -90,6 +98,7 @@ function Camera({
         Math.min(orbit.phi, 0.68),
         clearance,
       )
+      limits.current = tiltLimits(orbit.phi, clearance)
       orbit.phi = tiltedPolar(orbit.phi, tilt, clearance)
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, t)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
@@ -111,9 +120,10 @@ function Camera({
         0.48,
         1.55,
       )
-      orbit.phi =
-        tiltedPolar(T.MathUtils.lerp(inclined, 0.73, away), tilt, away) *
-        (1 - overhead)
+      const base = T.MathUtils.lerp(inclined, 0.73, away)
+      limits.current =
+        overhead === 1 ? { min: 0, max: 0 } : tiltLimits(base, away)
+      orbit.phi = tiltedPolar(base, tilt, away) * (1 - overhead)
       const plan = planSize(yaw)
       const wideZoom = Math.min(
         size.width / plan.width,
@@ -195,6 +205,7 @@ function Camera({
     manual,
     yaw,
     tilt,
+    limits,
     scene,
   ])
   return null
@@ -230,11 +241,14 @@ export function Stage({
   const exploring = home || page === 'Booth'
   const inputWasInside = useRef(false)
   const wheel = useRef(-Infinity)
+  const limits = useRef({ min: 0, max: 0 })
   const [tilt, setTilt] = useState(0)
   function raise(dy: number, height: number) {
     if (!exploring || entering) return
     setManual(true)
-    setTilt((value) => dragTilt(value, dy, height))
+    const bounds = limits.current
+    if (bounds.min === bounds.max) return
+    setTilt((value) => dragTilt(value, dy, height, bounds))
   }
   const [yaw, setYaw] = useState(0)
   function turn(delta: number) {
@@ -380,6 +394,7 @@ export function Stage({
             progress={progress}
             manual={manual}
             yaw={yaw}
+            limits={limits}
             tilt={tilt}
           />
           <hemisphereLight

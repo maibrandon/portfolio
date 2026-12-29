@@ -193,3 +193,31 @@ test('Vertical orbit is reversible, bounded and keeps reverse views above walls'
   assert.ok(tiltedPolar(0.68, dragTilt(0, -2000, 800), 1) <= 0.76)
   assert.ok(tiltedPolar(1.1, dragTilt(0, 2000, 800), 0) > 0.15)
 })
+
+import { tiltLimits } from '../src/orbit.ts'
+test('equal opposite drags cover equal angles at the street and booth', () => {
+  for (const base of [1.14676, 1.11169]) {
+    const bounds = tiltLimits(base, 0)
+    const move = (dy) =>
+      tiltedPolar(base, dragTilt(0, dy, 740, bounds), 0) - base
+    assert.ok(Math.abs(move(100) + move(-100)) < 1e-10)
+    assert.ok(Math.abs(move(100) + 125 / 740) < 1e-10)
+  }
+})
+test('a tighter wall limit never stores overshoot on reversal', () => {
+  const bounds = tiltLimits(0.73, 1)
+  const low = dragTilt(-1, -900, 800, bounds)
+  assert.equal(low, bounds.min)
+  assert.ok(
+    tiltedPolar(0.73, dragTilt(low, 8, 800, bounds), 1) <
+      tiltedPolar(0.73, low, 1),
+  )
+})
+test('parallel vertical fingers tilt without yaw or pinch', () => {
+  const gesture = createTwoFingerGesture()
+  gesture.start(left(0), right(100))
+  const step = gesture.move(left(0, 40), right(100, 40), 390)
+  assert.ok(step.turn === 0)
+  assert.equal(step.tilt, 40)
+  assert.equal(step.zoom, 0)
+})
