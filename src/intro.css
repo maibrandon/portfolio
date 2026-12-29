@@ -78,3 +78,14 @@
     animation: none;
   }
 }
+#intro canvas.canopy {
+  width: min(54.9vw, 95.4vh);
+  transform: translate(-55.5556%, -50%);
+  mask-image: linear-gradient(black 80%, transparent);
+}
+@media (max-aspect-ratio: 1/1) {
+  #intro canvas.canopy {
+    width: min(82.8vw, 47.25vh);
+    mask-image: linear-gradient(black 73%, transparent);
+  }
+}

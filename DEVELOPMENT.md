@@ -111,10 +111,16 @@ Test Projects from both the menu and Barney. Check the page corners, left and ri
 ## Opening title
 
 The review version draws the yellow umbrella from normalized time in
-`src/umbrella.ts`. The background is a softened orthographic render of Exterior
+`src/canopy.ts`. The background is a softened orthographic render of Exterior
 at [0, 4.42, 6.6], zoom 96, 2560 × 850. Keep the lettering separate for
 responsive layout. After visual approval, export the animation at fixed frame
 intervals as a silent clip with a matching first-frame poster. Keep the
 editable source for future renders and exclude it from the playback bundle.
 Scene readiness, skip controls and reduced motion should work independently
 of media playback.
+
+While prototyping, keep the motion on the worker clock so scene initialization
+cannot block its animation callbacks. The street is painted once on a separate
+canvas. When profiling, measure the worker intervals separately from the page
+and verify actual presentation with a screen capture. Test the fallback by
+disabling transferControlToOffscreen before navigation.
