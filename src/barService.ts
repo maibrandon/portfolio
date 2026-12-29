@@ -30,7 +30,7 @@ export function barService(group: Group, glassName = 'order') {
   const shoulder = arm.position.clone()
   return {
     mug,
-    wipe(t: number) {
+    wipe(t: number, reserved = 0) {
       const up = smooth(t / 0.8) - smooth((t - 4.2) / 0.8)
       const rub = Math.sin(t * 6) * up
       head.rotation.x = up * 0.22
@@ -53,7 +53,8 @@ export function barService(group: Group, glassName = 'order') {
       mug.position.x += (tap.x - mug.position.x) * rack
       mug.position.y +=
         (tap.tray - mug.position.y) * rack + 0.09 * Math.sin(Math.PI * rack)
-      mug.position.z += (tap.z + 0.46 - mug.position.z) * rack - 0.46 * slide
+      mug.position.z +=
+        (tap.z + 0.46 - mug.position.z) * rack - (0.46 + reserved) * slide
       mug.rotation.y = Math.PI / 2 + rub * 0.55 * (1 - rack)
       other.rotation.y = 0.32 * up - 0.73 * rack * (1 - slide)
       towel.position.set(0.05, 0.035 - 0.061 * rub, 0.085)

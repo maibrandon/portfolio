@@ -27,7 +27,7 @@ export function arrival(root: Group) {
     right.rotation.x = -left.rotation.x
     tracy.position.set(doorway.x, 0.064 + 0.04 * step * step, z)
     tracy.rotation.y = 0
-    // Scan the room, then settle before Ted catches her eye.
+    // Scan the room before folding the umbrella.
     const look = still
       ? 0
       : -0.55 * smooth((time - 2.45) / 1.02) +
@@ -40,11 +40,5 @@ export function arrival(root: Group) {
   return {
     place,
     settle: visit.settle,
-    glance(yaw: number, down: number) {
-      tracy.rotation.y = yaw * 0.32
-      head.rotation.y = yaw * 0.68 - 0.25 * down
-      head.rotation.x = 0.21 * down
-      visit.held()
-    },
   }
 }

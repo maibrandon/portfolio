@@ -1,3 +1,4 @@
+import { entranceDuration } from './tracyPath'
 import { animateDarts } from './DartGame'
 import { barService, counterPosition } from './barService'
 import { liquid } from './ServingGlass'
@@ -149,8 +150,8 @@ export function useBoothWalk(paused: boolean) {
     timeline.to(
       entrance,
       {
-        time: 5.6,
-        duration: 5.6,
+        time: entranceDuration,
+        duration: entranceDuration,
         ease: 'none',
         onUpdate() {
           tracy.place(entrance.time)
@@ -172,7 +173,7 @@ export function useBoothWalk(paused: boolean) {
           duration: 5,
           ease: 'none',
           onUpdate() {
-            carl.wipe(wipes.time)
+            carl.wipe(wipes.time, index === 0 ? 0.49 : 0)
             invalidate()
           },
         },
@@ -200,10 +201,10 @@ export function useBoothWalk(paused: boolean) {
       start += departure
       const guest = guests.find((g) => g.p.name === name)!
       const trip = barTrip(guest.p, service)
-      const afterGlance = trip.meet + 4.31
+      const meet = start + trip.meet - entranceDuration
       if (name === 'Ted') {
         const visit = { time: 0 }
-        const duration = 29 + 9 * 34 + regularSipDuration
+        const duration = meet + 18 + 9 * 34 + regularSipDuration
         timeline.to(
           visit,
           {
@@ -211,11 +212,11 @@ export function useBoothWalk(paused: boolean) {
             duration,
             ease: 'none',
             onUpdate() {
-              tracy.settle(visit.time)
+              tracy.settle(visit.time, meet)
               invalidate()
             },
           },
-          start + afterGlance,
+          entranceDuration,
         )
       }
       const { drink } = guest
@@ -228,8 +229,6 @@ export function useBoothWalk(paused: boolean) {
           ease: 'none',
           onUpdate() {
             const frame = trip.sample(clock.time)
-            if (name === 'Ted' && clock.time < afterGlance)
-              tracy.glance(frame.tracyYaw, frame.shy)
             const t = frame.order
             const counter = counterPosition(t)
             const grip = smooth((t - 1.88) / 0.62)
@@ -239,7 +238,9 @@ export function useBoothWalk(paused: boolean) {
               grip +
               0.32 * grip * (1 - smooth((t - 2.78) / 0.56))
             for (const g of guests) g.pose(guest.p, frame, carry, reach)
-            if (name !== 'Ted' || clock.time < afterGlance + 5.2) carl.pour(t)
+            if (t >= -2.6) carl.pour(t)
+            if (name === 'Ted')
+              counter.z -= 0.49 * (1 - smooth((t + 3.45) / 0.72))
             // Hold the glass above the lip until the guest has turned away.
             const lower = smooth((t - 2.78) / 0.56)
             const a = frame.angle

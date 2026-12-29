@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   barTrip,
-  doorway,
   chairOffset,
   makeRoom,
   seatFacing,
@@ -15,6 +14,7 @@ import {
   sipPose,
   firstOrder,
 } from '../src/barTrip.ts'
+import { barSpot, entranceDuration, tracyPath, seat } from '../src/tracyPath.ts'
 import { people } from '../src/world.ts'
 import { service, tables } from '../src/roomPlan.ts'
 
@@ -61,7 +61,7 @@ for (const p of people)
     },
   )
 
-test('Only Ted pauses to look back toward the door, breaks eye contact and continues to Carl', () => {
+test('Only Ted exchanges a glance with Tracy at the bar before his refill', () => {
   for (const person of people) {
     const trip = barTrip(person, service)
     const frame = trip.sample(trip.meet + 1)
@@ -74,9 +74,10 @@ test('Only Ted pauses to look back toward the door, breaks eye contact and conti
     assert.equal(later.look, 1)
     assert.equal(later.x, frame.x)
     assert.equal(later.z, frame.z)
-    assert.equal(
-      frame.tracyYaw,
-      Math.atan2(frame.x - doorway.x, frame.z - doorway.z),
+    assert.ok(
+      Math.abs(
+        frame.tracyYaw - Math.atan2(frame.x - barSpot.x, frame.z - barSpot.z),
+      ) < 1e-6,
     )
     assert.ok(
       Math.abs(Math.cos(frame.angle + frame.tedYaw - frame.tracyYaw) + 1) <
@@ -280,4 +281,35 @@ test('guests rise before the chair moves and stand before turning or walking', (
       assert.equal(f.swing, 0)
     }
   }
+})
+
+test('Tracy meets Ted at adjacent spots and sets down her pint before sitting', () => {
+  const trip = barTrip(
+    people.find((p) => p.name === 'Ted'),
+    service,
+  )
+  const start = firstOrder - entranceDuration
+  const meet = start + trip.meet
+  const at = (t) => tracyPath(t, meet)
+  const { leave, arrive } = at(meet)
+  assert.ok(Math.hypot(at(meet).x - barSpot.x, at(meet).z - barSpot.z) < 1e-6)
+  for (let t = start; t < arrive; t += 0.02) {
+    const a = at(t),
+      b = trip.sample(t - start)
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 1.5)
+    if (t > leave + 0.65 && t < arrive - 0.65) {
+      const next = at(t + 0.02)
+      assert.ok(Math.hypot(next.x - a.x, next.z - a.z) > 0.05)
+      for (const [x, z] of tables) assert.ok(Math.hypot(a.x - x, a.z - z) > 3)
+    }
+  }
+  assert.equal(at(meet + 3.75).grip, 1)
+  assert.equal(at(meet + 3.75).pickup, 0)
+  assert.equal(at(arrive + 0.74).place, 1)
+  assert.equal(at(arrive + 0.74).grip, 1)
+  assert.equal(at(arrive + 1.4).grip, 0)
+  assert.equal(at(arrive + 1.4).sit, 0)
+  assert.ok(
+    Math.hypot(at(arrive + 4).x - seat.x, at(arrive + 4).z - seat.z) < 1e-6,
+  )
 })
