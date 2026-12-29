@@ -9,7 +9,7 @@ import {
 } from 'react'
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
-import { experience, singleRoles, type Role } from './experience'
+import type { Role } from './experience'
 import './playbook.css'
 
 function ExperienceEntry({ role }: { role: Role }) {
@@ -29,6 +29,11 @@ function ExperienceEntry({ role }: { role: Role }) {
         <span>{role.dates}</span>
       </div>
       <p>{role.body}</p>
+      <ul>
+        {role.bullets.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
       {role.editions && (
         <div className="editions">
           {role.editions.map(({ season, feature, url }) => (
@@ -124,7 +129,8 @@ function Leaf({
   page: number
   active: boolean
 }) {
-  const entries = item.pages[page - 1]
+  const cover = item.cover !== false
+  const entries = item.pages[cover ? page - 1 : page]
   return (
     <section
       inert={!active}
@@ -132,9 +138,11 @@ function Leaf({
       className="leaf"
       aria-label={'Page ' + (page + 1)}
     >
-      <div className="running-title">{page > 0 && item.section}</div>
+      <div className="running-title">
+        {cover ? page > 0 && item.section : <Umbrella />}
+      </div>
       <div className="paper-text" tabIndex={0}>
-        {page === 0 ? (
+        {cover && page === 0 ? (
           <div className="title-page">
             <div className="plate">
               <svg
@@ -177,27 +185,17 @@ function Leaf({
   )
 }
 
-export function Playbook({
-  item: section,
-  back,
-}: {
-  item: Book
-  back: () => void
-}) {
+export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const showViewer = useSyncExternalStore(
     watchLayout,
     () => viewerLayout.matches,
   )
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
-  const roles = section.pages === experience
-  const grouped = roles && showViewer
-  const item = !grouped && roles ? { ...section, pages: singleRoles } : section
   const step = portrait ? 1 : 2
-  const previous = useRef({ step, grouped })
-  const lastRole = useRef(0)
+  const lastSinglePage = useRef(0)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
-  const total = item.pages.length + 1
+  const total = item.pages.length + (item.cover === false ? 0 : 1)
   const outside = useRef(false)
   const book = useRef<HTMLElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
@@ -207,25 +205,18 @@ export function Playbook({
     book.current?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
-    // Remember the role, since a spread can contain different roles after rotation.
-    const before = previous.current
-    previous.current = { step, grouped }
-    if (roles && (before.step !== step || before.grouped !== grouped)) {
-      const spread = (role: number, layout: typeof before) => {
-        const page = layout.grouped ? Math.ceil(role / 2) : role
-        return page - (page % layout.step)
-      }
-      if (spread(lastRole.current, before) !== turn.page) {
-        lastRole.current =
-          singleRoles.findIndex((_, i) => spread(i + 1, before) === turn.page) +
-          1
-      }
-      setTurn(resting(spread(lastRole.current, { step, grouped })))
-    } else {
-      setTurn((state) => resting(state.page - (state.page % step)))
-    }
+    // Return to the same leaf if the reader rotates back without flipping.
+    if (!portrait) lastSinglePage.current = turn.page
+    const saved = lastSinglePage.current
+    setTurn((state) =>
+      resting(
+        portrait && Math.floor(saved / 2) === Math.floor(state.page / 2)
+          ? saved
+          : state.page - (state.page % step),
+      ),
+    )
     book.current?.focus({ preventScroll: true })
-  }, [step, grouped])
+  }, [step])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
     const sheet = book.current?.querySelector('.turning')
@@ -345,7 +336,10 @@ export function Playbook({
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              {portrait && first === 0 && <span>Read </span>}→
+              {portrait && item.cover !== false && first === 0 && (
+                <span>Read </span>
+              )}
+              →
             </button>
           )}
         </div>

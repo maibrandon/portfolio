@@ -401,12 +401,27 @@
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.7em;
   padding-block: 0.65em;
 }
-.role + .role {
-  border-top: 1px solid #a3784699;
+.leaf:has(.role) {
+  padding-top: 0.45rem;
+}
+.running-title .umbrella {
+  width: 3rem;
+  margin: 0 0 0 6%;
+}
+.role ul {
+  list-style: disc;
+  padding-left: 1.15em;
+  margin: 0;
+}
+.role li + li {
+  margin-top: 0.5em;
+}
+.role li::marker {
+  color: #904419;
 }
 .role-heading {
   display: flex;
@@ -497,9 +512,9 @@
   text-align: center;
 }
 .single .role {
-  font-size: 1.1rem;
-  line-height: 1.5;
-  gap: 1em;
+  font-size: 1rem;
+  line-height: 1.35;
+  gap: 0.6em;
 }
 
 /* On landscape phones the browser chrome leaves very little vertical space.

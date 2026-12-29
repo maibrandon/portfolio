@@ -2,7 +2,7 @@ import { experience, type Role } from './experience.ts'
 
 // Each inner array is one paper page. Group shorter entries together.
 export type BookPage = readonly ({ title: string; body: string } | Role)[]
-type Section = { section: string; pages: readonly BookPage[] }
+type Section = { section: string; cover?: boolean; pages: readonly BookPage[] }
 export type Person = Section & { name: string; x: number; z: number }
 const placeholder: BookPage = [
   {
@@ -24,6 +24,7 @@ export const people: Person[] = [
     section: 'Experience',
     x: 0,
     z: 0,
+    cover: false,
     pages: experience,
   },
   {
