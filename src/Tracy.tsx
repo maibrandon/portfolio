@@ -29,15 +29,19 @@ const trench = fabric(camel, (c, patch) => {
   patch('#ffdf97', -35, 207, 35, 207, 35, 236, -35, 236)
 })
 
-function Umbrella() {
+export function Umbrella({ folded = false }: { folded?: boolean } = {}) {
   return (
-    <group name="umbrella" scale={1.54}>
+    <group name="umbrella" scale={folded ? 1 : 1.54}>
       {cyl(0, 0.88, 0, 0.016, 1.94, '#33241d')}
       <mesh position={[0.068, -0.082, 0]} rotation-z={Math.PI}>
         <torusGeometry args={[0.068, 0.018, 6, 12, Math.PI]} />
         <meshStandardMaterial color={brass} />
       </mesh>
-      <group name="canopy" position-y={1.78}>
+      <group
+        name="canopy"
+        position-y={1.78}
+        scale={folded ? [0.11, 1.84, 0.11] : 1}
+      >
         <group position-y={-1.78}>
           {row(10, (i) => (
             <group rotation-y={(i * Math.PI) / 5}>
