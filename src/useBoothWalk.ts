@@ -181,16 +181,16 @@ export function useBoothWalk(paused: boolean) {
       const trip = barTrip(guest.p, service)
       const afterGlance = trip.meet + 4.31
       if (name === 'Ted') {
-        const music = { time: 0 }
-        const duration = 180
+        const visit = { time: 0 }
+        const duration = 14 + 8 * 34 + regularSipDuration
         timeline.to(
-          music,
+          visit,
           {
             time: duration,
             duration,
             ease: 'none',
             onUpdate() {
-              tracy.play(music.time)
+              tracy.settle(visit.time)
               invalidate()
             },
           },

@@ -10,6 +10,12 @@ const landing = 3.74,
 const run = start - end
 const tread = 0.072
 const pitch = Math.atan2(landing, run)
+const seatStep = 7
+export const stairSeat: [number, number, number] = [
+  4.5,
+  (seatStep * landing) / count - 0.35,
+  start - ((seatStep - 0.84) * run) / count,
+]
 
 function Entry() {
   return (

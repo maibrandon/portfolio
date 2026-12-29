@@ -1,4 +1,4 @@
-import { Ukulele } from './Ukulele'
+import { ServingGlass } from './ServingGlass'
 import { DoubleSide } from 'three'
 import { Features, FriendLegs } from './FriendModel'
 import { StaticParts } from './StaticParts'
@@ -73,97 +73,114 @@ export function Tracy() {
   return (
     <>
       <Umbrella />
-      <Ukulele />
-      <group name="tracy" position={[0, 0.08, -15.6]} scale={1.54}>
-        <group name="tracy-shins">
-          <FriendLegs barney={false} pants="#362434" />
-        </group>
-        <group name="tracy-lap" visible={false}>
-          {row(2, (i) => (
-            <group position-x={i ? 0.143 : -0.143} rotation-x={Math.PI / 2}>
-              {cyl(0, 0.28, -0.5, 0.13, 0.56, '#362434')}
-            </group>
-          ))}
-        </group>
-        <StaticParts>
-          <mesh geometry={coat} castShadow>
-            <meshStandardMaterial map={trench} />
-          </mesh>
-          <mesh position-y={0.49} scale-z={0.78}>
-            <cylinderGeometry args={[0.325, 0.398, 0.29, 24]} />
-            <meshStandardMaterial color={camel} />
-          </mesh>
-        </StaticParts>
+      <group name="tracy-pint">
+        <ServingGlass />
+      </group>
+      <TracyModel />
+    </>
+  )
+}
+export function TracyModel({ seated = false }: { seated?: boolean }) {
+  return (
+    <group name="tracy" scale={seated ? 1 : 1.54}>
+      <group name="tracy-shins" position-z={seated ? 0.56 : 0}>
+        <FriendLegs barney={false} pants="#362434" />
+      </group>
+      <group name="tracy-lap" visible={seated}>
         {row(2, (i) => (
-          <group
-            name={i ? 'tracy-fret' : 'tracy-strum'}
-            position={[i ? 0.31 : -0.31, 1.115, 0]}
-            rotation={i ? [-1.34, -0.2, 0, 'YXZ'] : [-0.34, 0, -0.14]}
-          >
-            {ball(0, -0.126, 0, 0.114, 0.226, 0.119, camel)}
-            <group name="elbow" position-y={-0.25}>
-              {ball(0, -0.081, 0, 0.106, 0.18, 0.111, camel)}
-              {cyl(0, -0.14, 0, 0.106, 0.057, brass)}
-              {ball(0, -0.241, 0, 0.096, 0.099, 0.1, skin)}
-            </group>
+          <group position-x={i ? 0.143 : -0.143} rotation-x={Math.PI / 2}>
+            {cyl(0, 0.28, -0.5, 0.13, 0.56, '#362434')}
           </group>
         ))}
-        <StaticParts>
-          <group position={[-0.35, 0.65, -0.119]} rotation-z={-0.12}>
-            {box(0, 0, 0, 0.176, 0.39, 0.44, '#673525', 0.063)}
-            {box(-0.09, 0.02, 0, 0.028, 0.069, 0.088, '#e5ad52')}
-            {box(0, 0.334, 0, 0.061, 0.47, 0.08, '#673525')}
-          </group>
-        </StaticParts>
-        <group name="tracy-head" position-y={1.57}>
-          <StaticParts>
-            <Features skin={skin} hair={hair} />
-            {ball(0, 0.061, -0.152, 0.442, 0.419, 0.337, hair)}
-            {row(2, (i) => (
-              <group
-                rotation-z={i ? -0.62 : 0.62}
-                position={[i ? 0.204 : -0.204, 0.318, 0.157]}
-              >
-                {ball(0, 0, 0, 0.273, 0.118, 0.178, i ? hair : '#61372a')}
-              </group>
-            ))}
-            {row(8, (i) => {
-              const a = (i - 3.5) * 0.435
-              return (
-                <group
-                  position={[
-                    Math.sin(a) * 0.388,
-                    -0.115,
-                    -Math.cos(a) * 0.352 + 0.058,
-                  ]}
-                  rotation-y={-a}
-                >
-                  {row(4, (j) => (
-                    <group
-                      position={[
-                        0.031 * Math.sin(j * 3 + i),
-                        0.241 - j * 0.165,
-                        0,
-                      ]}
-                      rotation-z={0.32 * Math.sin(j * 3 + i)}
-                    >
-                      {ball(
-                        0,
-                        0,
-                        0,
-                        0.122,
-                        0.214,
-                        0.117,
-                        (i + j) % 3 ? hair : '#583126',
-                      )}
-                    </group>
-                  ))}
-                </group>
-              )
-            })}
-          </StaticParts>
-        </group>
       </group>
-    </>
+      <StaticParts>
+        <mesh geometry={coat} castShadow>
+          <meshStandardMaterial map={trench} />
+        </mesh>
+        <mesh position-y={0.49} scale-z={0.78}>
+          <cylinderGeometry args={[0.325, 0.398, 0.29, 24]} />
+          <meshStandardMaterial color={camel} />
+        </mesh>
+      </StaticParts>
+      {row(2, (i) => (
+        <group
+          name={i ? 'tracy-fret' : 'tracy-strum'}
+          position={[i ? 0.31 : -0.31, 1.115, 0]}
+          rotation={i ? [-1.34, -0.2, 0, 'YXZ'] : [-0.34, 0, -0.14]}
+        >
+          {ball(0, -0.126, 0, 0.114, 0.226, 0.119, camel)}
+          <group name="elbow" position-y={-0.25}>
+            {ball(0, -0.081, 0, 0.106, 0.18, 0.111, camel)}
+            {cyl(0, -0.14, 0, 0.106, 0.057, brass)}
+            {ball(0, -0.241, 0, 0.096, 0.099, 0.1, skin)}
+          </group>
+        </group>
+      ))}
+      <StaticParts>
+        <group position={[-0.35, 0.65, -0.119]} rotation-z={-0.12}>
+          {box(0, 0, 0, 0.176, 0.39, 0.44, '#673525', 0.063)}
+          {box(-0.09, 0.02, 0, 0.028, 0.069, 0.088, '#e5ad52')}
+          {box(0, 0.334, 0, 0.061, 0.47, 0.08, '#673525')}
+        </group>
+      </StaticParts>
+      <group name="tracy-head" position-y={1.57}>
+        {seated && (
+          <group
+            name="singing-mouth"
+            position={[0, -0.16, 0.344]}
+            rotation-x={0.42}
+          >
+            {ball(0, 0, 0, 0.059, 0.046, 0.014, '#642626')}
+            {ball(0, -0.018, 0.009, 0.036, 0.014, 0.007, '#d17767')}
+          </group>
+        )}
+        <StaticParts>
+          <Features skin={skin} hair={hair} singing={seated} />
+          {ball(0, 0.061, -0.152, 0.442, 0.419, 0.337, hair)}
+          {row(2, (i) => (
+            <group
+              rotation-z={i ? -0.62 : 0.62}
+              position={[i ? 0.204 : -0.204, 0.318, 0.157]}
+            >
+              {ball(0, 0, 0, 0.273, 0.118, 0.178, i ? hair : '#61372a')}
+            </group>
+          ))}
+          {row(8, (i) => {
+            const a = (i - 3.5) * 0.435
+            return (
+              <group
+                position={[
+                  Math.sin(a) * 0.388,
+                  -0.115,
+                  -Math.cos(a) * 0.352 + 0.058,
+                ]}
+                rotation-y={-a}
+              >
+                {row(4, (j) => (
+                  <group
+                    position={[
+                      0.031 * Math.sin(j * 3 + i),
+                      0.241 - j * 0.165,
+                      0,
+                    ]}
+                    rotation-z={0.32 * Math.sin(j * 3 + i)}
+                  >
+                    {ball(
+                      0,
+                      0,
+                      0,
+                      0.122,
+                      0.214,
+                      0.117,
+                      (i + j) % 3 ? hair : '#583126',
+                    )}
+                  </group>
+                ))}
+              </group>
+            )
+          })}
+        </StaticParts>
+      </group>
+    </group>
   )
 }

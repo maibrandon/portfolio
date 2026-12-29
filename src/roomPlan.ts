@@ -61,4 +61,3 @@ export function planSize(yaw: number) {
 
 export const jukebox = { x: room.left + 1.6, z: 3.6 }
 export const service = { x: bar.x - 1.46, z: bar.z + 2, top: 2.27 }
-export const musicSeat = { index: 1, radius: 2.62, yaw: -0.27 }
