@@ -158,7 +158,7 @@ export function createTwoFingerGesture() {
       // Re-evaluate each sample so parallel drags can become twists or pinches.
       const parallel = pan > Math.max(twist, pinch)
       const turn = parallel
-        ? dragAngle(Math.abs(dx) > Math.abs(dy) ? dx : -dy, width)
+        ? dragAngle(dx, width)
         : twist > pinch * 0.08
           ? angle
           : 0
@@ -179,7 +179,7 @@ export function createTwoFingerGesture() {
         axis = next.angle
       }
       last = next
-      return { turn, zoom, fresh }
+      return { turn, tilt: parallel ? dy : 0, zoom, fresh }
     },
     end() {
       last = undefined
@@ -187,14 +187,36 @@ export function createTwoFingerGesture() {
   }
 }
 
-// Dragging the scene down raises the eye. Keep offsets relative to the
-// authored view so wheel and pinch still interpolate their usual camera path.
-export function dragTilt(current: number, dy: number, height: number) {
-  return Math.max(-1, Math.min(1, current + (dy * 1.9) / Math.max(440, height)))
+// Offsets are radians relative to the authored view. Positive means a
+// higher eye (smaller polar angle). Preserve the roof and wall clearances.
+export function tiltLimits(base: number, clearance: number) {
+  return {
+    min: Math.min(0, base - (1.42 - 0.66 * clearance)),
+    max: Math.max(0, base - 0.16),
+  }
+}
+
+export function dragTilt(
+  current: number,
+  dy: number,
+  height: number,
+  limits = { min: -Math.PI / 2, max: Math.PI / 2 },
+) {
+  const clamp = (angle: number) =>
+    Math.max(limits.min, Math.min(limits.max, angle))
+  // Rebase if an orbit or zoom narrowed the available range. Reversing
+  // must respond immediately, even after dragging far beyond a stop.
+  return clamp(clamp(current) + (dy * 1.25) / Math.max(440, height))
 }
 
 export function tiltedPolar(base: number, tilt: number, clearance: number) {
-  const limit =
-    tilt > 0 ? Math.min(0.16, base) : Math.max(base, 1.42 - 0.66 * clearance)
-  return base + (limit - base) * Math.abs(tilt)
+  const { min, max } = tiltLimits(base, clearance)
+  const limit = tilt > 0 ? max : -min
+  const distance = Math.min(Math.abs(tilt), limit)
+  // Ease only the final few degrees, leaving the middle linear.
+  const zone = Math.min(0.08, limit / 2)
+  if (!zone || distance <= limit - zone)
+    return base - Math.sign(tilt) * distance
+  const t = (distance - limit + zone) / zone
+  return base - Math.sign(tilt) * (distance + zone * t * t * (1 - t))
 }
