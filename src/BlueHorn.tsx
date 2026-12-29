@@ -21,13 +21,13 @@ function pipe(radius: number, ...points: number[][]) {
 function makeHorn() {
   const pieces = [
     new TorusGeometry(0.61, 0.056, 10, 64).translate(-0.29, 0, 0),
-    pipe(0.048, [-0.88, 0.15, 0], [-1.01, 0.39, 0], [-1.12, 0.55, 0]),
+    pipe(0.048, [-0.88, 0.15, 0], [-0.94, 0.28, 0], [-1.02, 0.41, 0]),
     new LatheGeometry(
       [new Vector2(0.04, 0), new Vector2(0.046, 0.05), new Vector2(0.1, 0.11)],
       16,
     )
       .rotateZ(0.57)
-      .translate(-1.12, 0.55, 0),
+      .translate(-1.02, 0.41, 0),
     pipe(
       0.067,
       [-0.5, -0.575, 0],
@@ -98,7 +98,7 @@ export function BlueHorn() {
           </group>
         ))}
       </group>
-      <group position={[0, 0, 0.33]} rotation-z={0.04} scale={0.92}>
+      <group position={[0, 0, 0.33]} rotation-z={0.04} scale={0.84}>
         <mesh geometry={horn.body}>
           <meshStandardMaterial
             color="#194df8"

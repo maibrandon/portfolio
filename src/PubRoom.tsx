@@ -21,7 +21,7 @@ import {
 import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode } from 'react'
 import type { Group, Texture } from 'three'
-import { box, ball, cyl, glow, row, paint, glass, sign, brick } from './parts'
+import { box, ball, cyl, glow, row, paint, glass, sign } from './parts'
 import { StaticParts } from './StaticParts'
 
 const oak = '#6a3622',
@@ -639,15 +639,11 @@ export function PubRoom() {
           </group>
         </group>
 
-        <group position={[-3.8 - cx, 3.8, 0.18]}>
-          <Panel map={brick} w={3.54} h={3.6} />
+        <group position={[-3.9 - cx, 3.82, 0.17]} scale={0.72}>
           <BlueHorn />
         </group>
         <group position-x={4.12}>
           <Lamp />
-        </group>
-        <group position={[8.25, 3.77, 0.175]}>
-          <Panel map={brick} w={7} h={3.44} />
         </group>
         <group position-x={8.25}>
           <Gallery />
