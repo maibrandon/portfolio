@@ -1,3 +1,4 @@
+import { introDuration } from './introTiming'
 // Orthographic projection in a 1600 × 900 frame. Keep the intro independent
 // of the lazy WebGL bundle so the same shot works without a GPU.
 type Point = [number, number]
@@ -143,7 +144,7 @@ export function renderRoll(
   ctx.scale(scale, scale)
   const start = performance.now()
   const frame = (now: number) => {
-    const t = reduced ? 0 : Math.max(0, Math.min(1, (now - start) / 2540))
+    const t = reduced ? 0 : Math.max(0, Math.min(1, (now - start) / introDuration))
     brush.clearRect(400, 0, 720, 900)
     drawCanopy(brush, t)
     ctx.clearRect(0, 0, 720, 900)

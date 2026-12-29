@@ -1,3 +1,4 @@
+import { introDuration } from './introTiming'
 import { animateUmbrella } from './umbrella'
 export function startIntro() {
   const intro = document.querySelector<HTMLElement>('#intro')!
@@ -32,7 +33,7 @@ export function startIntro() {
     clearTimeout(timeout)
     timeout = window.setTimeout(
       dismiss,
-      reduced ? 0 : Math.max(0, 2400 - (performance.now() - start)),
+      reduced ? 0 : Math.max(0, introDuration - (performance.now() - start)),
     )
   }
 }
