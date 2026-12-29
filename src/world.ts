@@ -2,100 +2,53 @@
 export type BookPage = readonly { title: string; body: string }[]
 type Section = { section: string; pages: readonly BookPage[] }
 export type Person = Section & { name: string; x: number; z: number }
+const placeholder: BookPage = [
+  {
+    title: 'Lorem ipsum',
+    body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+  },
+]
+
 export const people: Person[] = [
   {
     name: 'Ted',
     section: 'About',
     x: -3.55,
     z: 2.25,
-    pages: [
-      [
-        {
-          title: 'Brandon Mai',
-          body: 'I’m Brandon Mai. I work with React and TypeScript, and I’m learning how to build miniature worlds for the web.',
-        },
-      ],
-    ],
+    pages: [placeholder],
   },
   {
     name: 'Marshall',
     section: 'Experience',
     x: 0,
     z: 0,
-    pages: [
-      [
-        {
-          title: 'Work & résumé',
-          body: 'Work history and a downloadable résumé will go here.',
-        },
-      ],
-    ],
+    pages: [placeholder],
   },
   {
     name: 'Barney',
     section: 'Projects',
     x: 3.68,
     z: 1.98,
-    pages: [
-      [
-        {
-          title: 'Brandon’s Pub',
-          body: 'I built this interactive portfolio as a miniature Toronto neighbourhood. Follow the streetcar down Dundas, step into the pub and meet the five friends around the table.',
-        },
-      ],
-      [
-        {
-          title: 'Building the block',
-          body: 'The brickwork, shop windows and tiny streetcars are built from reusable shapes in Three.js. A shared map places the buildings, lights and paths on the block.',
-        },
-      ],
-      [
-        {
-          title: 'Inside the pub',
-          body: 'Each friend opens a different book. The same React components handle page turns whether you arrive through the menu or by tapping a character.',
-        },
-      ],
-    ],
+    pages: [placeholder, placeholder, placeholder],
   },
   {
     name: 'Robin',
     section: 'Interests',
     x: 1.95,
     z: 0,
-    pages: [
-      [
-        {
-          title: 'Off the clock',
-          body: 'Badminton, Japanese food, bubble tea and League of Legends are a few of my interests.',
-        },
-      ],
-    ],
+    pages: [placeholder],
   },
   {
     name: 'Lily',
     section: 'Leadership',
     x: -1.95,
     z: 0,
-    pages: [
-      [
-        {
-          title: 'Community',
-          body: 'Community work and leadership stories will go here.',
-        },
-      ],
-    ],
+    pages: [placeholder],
   },
 ]
 export const contact: Section = {
   section: 'Contact',
-  pages: [
-    [
-      {
-        title: 'Get in touch',
-        body: 'Contact details will be added before launch.',
-      },
-    ],
-  ],
+  pages: [placeholder],
 }
 // The opening composition sits between the entrance and the full overview.
 export const openingProgress = 0.56
