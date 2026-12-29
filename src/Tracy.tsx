@@ -72,9 +72,8 @@ function Umbrella() {
 export function Tracy() {
   return (
     <>
-      {' '}
       <Umbrella />
-      <Ukulele />{' '}
+      <Ukulele />
       <group name="tracy" position={[0, 0.08, -15.6]} scale={1.54}>
         <group name="tracy-shins">
           <FriendLegs barney={false} pants="#362434" />
@@ -101,9 +100,12 @@ export function Tracy() {
             position={[i ? 0.31 : -0.31, 1.115, 0]}
             rotation={i ? [-1.34, -0.2, 0, 'YXZ'] : [-0.34, 0, -0.14]}
           >
-            {ball(0, -0.201, 0, 0.114, 0.31, 0.125, camel)}
-            {cyl(0, -0.39, 0, 0.106, 0.057, brass)}
-            {ball(0, -0.491, 0, 0.096, 0.099, 0.1, skin)}
+            {ball(0, -0.126, 0, 0.114, 0.226, 0.119, camel)}
+            <group name="elbow" position-y={-0.25}>
+              {ball(0, -0.081, 0, 0.106, 0.18, 0.111, camel)}
+              {cyl(0, -0.14, 0, 0.106, 0.057, brass)}
+              {ball(0, -0.241, 0, 0.096, 0.099, 0.1, skin)}
+            </group>
           </group>
         ))}
         <StaticParts>

@@ -118,8 +118,14 @@ function Table({ x, z }: { x: number; z: number }) {
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group
-            position-z={music && !i ? musicSeat.radius : chairRadius}
-            rotation-y={music && !i ? Math.PI + musicSeat.yaw : 0}
+            position-z={
+              music && i === musicSeat.index ? musicSeat.radius : chairRadius
+            }
+            rotation-y={
+              music && i === musicSeat.index
+                ? Math.PI + musicSeat.yaw - (i * 2 * Math.PI) / 3
+                : 0
+            }
           >
             <Chair />
           </group>

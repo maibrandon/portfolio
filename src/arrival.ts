@@ -27,8 +27,14 @@ export function arrival(root: Group) {
     right.rotation.x = -left.rotation.x
     tracy.position.set(doorway.x, 0.064 + 0.04 * step * step, z)
     tracy.rotation.y = 0
-    head.rotation.y = 0
-    head.rotation.x = 0
+    // Scan the room, then settle before Ted catches her eye.
+    const look = still
+      ? 0
+      : -0.55 * smooth((time - 2.45) / 1.02) +
+        1.18 * smooth((time - 3.58) / 1.14) -
+        0.63 * smooth((time - 4.76) / 0.84)
+    head.rotation.y = look
+    head.rotation.x = -0.1 * Math.abs(look)
     music.held(1 - smooth((progress - 0.62) / 0.38))
   }
   return {
