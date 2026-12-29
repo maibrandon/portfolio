@@ -66,20 +66,6 @@ function Panel({ map, w, h }: { map: Texture; w: number; h: number }) {
     </mesh>
   )
 }
-export function Pint() {
-  return (
-    <>
-      {cyl(0, 0.012, 0, 0.205, 0.024, '#dbc597')}
-      {cyl(0, 0.25, 0, 0.145, 0.45, '#cd6d14')}
-      {cyl(0, 0.495, 0, 0.151, 0.068, '#fff1c5')}
-      {box(-0.065, 0.265, 0.13, 0.024, 0.34, 0.013, '#ffd989')}
-      <mesh position={[0.145, 0.26, 0]}>
-        <torusGeometry args={[0.114, 0.026, 6, 12]} />
-        <meshStandardMaterial color="#eacba0" />
-      </mesh>
-    </>
-  )
-}
 export function Candle() {
   return (
     <>
@@ -122,9 +108,6 @@ function Table({ x, z }: { x: number; z: number }) {
       {cyl(0, 1.52, 0, 1.26, 0.15, '#975335')}
       <group position-y={1.6}>
         <Candle />
-      </group>
-      <group position={[0.55, 1.6, 0.35]}>
-        <Pint />
       </group>
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
@@ -171,12 +154,6 @@ function Counter({ count }: { count: number }) {
       {box(0, 0.38, 0.79, w, 0.07, 0.07, gold)}
       {box(0, 2, 0, w + 0.24, 0.14, 1.55, gold)}
       {box(0, 2.15, 0, w + 0.28, 0.23, 1.62, '#984f2c', 0.08)}
-      <group position={[count === 3 ? -2.41 : -1.73, 2.27, 0]}>
-        <Pint />
-      </group>
-      <group position={[count === 3 ? 1.4 : 4, 2.27, 0.18]}>
-        <Pint />
-      </group>
     </>
   )
 }
@@ -211,11 +188,6 @@ function Bar() {
         {box(0, 0.59, 0.26, 0.72, 0.33, 0.11, trim)}
         {box(0, 0.6, 0.325, 0.57, 0.18, 0.025, '!#a1c891')}
       </group>
-      {row(4, (i) => (
-        <group position={[bar.x, 2.27, bar.z - 5.66 + i * 0.44]}>
-          <Pint />
-        </group>
-      ))}
     </>
   )
 }
@@ -363,11 +335,6 @@ function Banquette({ x, z, yaw = 0 }: { x: number; z: number; yaw?: number }) {
       <group position-y={1.95}>
         <Candle />
       </group>
-      {row(2, (i) => (
-        <group position={[i ? 0.68 : -0.68, 1.95, i ? 1.04 : -1.04]}>
-          <Pint />
-        </group>
-      ))}
       {box(0, 2, -1.7, 0.75, 0.12, 0.44, trim)}
       {box(0, 2.43, -1.7, 0.63, 0.86, 0.14, '#f9ddb1')}
     </group>

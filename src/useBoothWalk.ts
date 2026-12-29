@@ -1,3 +1,5 @@
+import { barService } from './barService'
+import { liquid } from './ServingGlass'
 import { arrival } from './arrival'
 import { useLayoutEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
@@ -8,9 +10,12 @@ import { service } from './roomPlan'
 import {
   barTrip,
   chairOffset,
-  firstOrder,
+  makeRoom,
+  round,
+  sipDuration,
+  sipPose,
+  turn,
   orderQueue,
-  restBetweenOrders,
   smooth,
 } from './barTrip'
 
@@ -29,10 +34,39 @@ function rig(root: Group, p: Person) {
     other = part('rightSleeve')
   const armRest = arm.rotation.x,
     headRest = neck.rotation.y,
-    hipRest = hips.rotation.y,
-    chairRest = chair.rotation.y
+    hipRest = hips.rotation.y
   const scale = figure.scale.y
+  const drink = root.getObjectByName('drink-' + p.name)!
+  const home = drink.position.clone()
+  const fill = liquid(drink)
+  const yaw = -p.x * 0.285
+  const handX = p.x - 0.32 * scale * Math.cos(yaw)
+  const handZ = p.z + 0.32 * scale * Math.sin(yaw)
+  const handle = Math.atan2(handZ - home.z, home.x - handX)
+  drink.rotation.set(0, handle, 0, 'YXZ')
+  const armZ = arm.rotation.z
   return {
+    drink,
+    fill,
+    handle,
+    sip(time: number, remaining: number) {
+      const { lift, tilt, level } = sipPose(time, remaining)
+      const forward = 0.52 * scale + 0.12 * tilt
+      const lateral = -0.13 * scale
+      drink.position
+        .set(
+          p.x + forward * Math.sin(yaw) + lateral * Math.cos(yaw),
+          1.09 + scale - 0.5 + 0.12 * tilt,
+          p.z + forward * Math.cos(yaw) - lateral * Math.sin(yaw),
+        )
+        .lerp(home, 1 - lift)
+      drink.rotation.set(-0.68 * tilt, turn(handle, yaw, lift), 0, 'YXZ')
+      arm.rotation.x = armRest * (1 - lift) - 1.87 * lift - 0.12 * tilt
+      arm.rotation.z = armZ * (1 - lift)
+      neck.rotation.x = 0.12 * lift - 0.18 * tilt
+      neck.rotation.y = headRest * (1 - lift) - 0.18 * lift
+      fill(level)
+    },
     p,
     model,
     scale,
@@ -44,33 +78,30 @@ function rig(root: Group, p: Person) {
     ) {
       const moving = active === p
       const [dx, dz] = chairOffset(p, active)
-      const slide = moving ? frame.slide : frame.clear
-      const stand = moving ? frame.stand : 0
-      const swing = moving ? frame.swing : 0
+      const { x, z, angle, stand, swing } = moving
+        ? frame
+        : makeRoom(p, active, frame.elapsed)
+      const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
-      const swivel = moving ? 0 : dx * slide * 0.48
-      chair.rotation.y = chairRest + swivel
       model.position.set(
-        (moving ? frame.x : p.x) + dx * slide * (1 - stand),
-        1.09 + (0.4 * scale - 1.05) * stand + Math.abs(swing) * 0.055,
-        (moving ? frame.z : p.z) + dz * slide * (1 - stand),
+        x + dx * slide * (1 - stand),
+        1.09 + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
+        z + dz * slide * (1 - stand),
       )
-      model.rotation.y = moving ? frame.angle : -p.x * 0.285 + swivel
+      model.rotation.y = angle
       hips.rotation.y = hipRest * (1 - stand)
       shins.position.z = 0.67 * (1 - stand)
       thighs.visible = stand < 0.999
       thighs.scale.z = Math.max(0.001, 1 - stand)
       neck.rotation.y =
-        headRest * (1 - stand) -
-        swivel * 1.4 +
-        (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
+        headRest * (1 - stand) + (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
       neck.rotation.x = moving ? 0.17 * frame.shy : 0
       left.rotation.x = swing * 0.46
       right.rotation.x = -left.rotation.x
       const rest = armRest * (1 - stand) - 0.14 * stand
       arm.rotation.x = moving
         ? (rest - swing * 0.33) * (1 - carry) - carry * 1.37 - reach * 1.96
-        : rest
+        : rest - swing * 0.33
       other.rotation.x = rest + swing * 0.33
     },
   }
@@ -85,9 +116,8 @@ export function useBoothWalk(paused: boolean) {
   useLayoutEffect(() => {
     const group = root.current
     const guests = people.map((p) => rig(group, p))
-    const head = group.getObjectByName('carl-head')!,
-      serve = group.getObjectByName('carl-serve')!,
-      mug = group.getObjectByName('order')!
+    const carl = barService(group)
+    const { mug } = carl
     const timeline = gsap.timeline({ paused: true })
     const tracy = arrival(group)
     const entrance = { time: 0 }
@@ -105,10 +135,45 @@ export function useBoothWalk(paused: boolean) {
       0,
     )
     motion.current = timeline
-    for (const name of orderQueue) {
+    let start = 0
+    for (const [index, name] of orderQueue.entries()) {
+      const wipes = { time: 0 }
+      timeline.to(
+        wipes,
+        {
+          time: 5,
+          duration: 5,
+          ease: 'none',
+          onUpdate() {
+            carl.wipe(wipes.time)
+            invalidate()
+          },
+        },
+        start + (index === 0 ? 0.6 : 11),
+      )
+      const { sips, departure } = round(index)
+      for (const sip of sips) {
+        const friend = guests.find((g) => g.p.name === sip.name)!
+        const timer = { time: 0 }
+        if (sip.first) friend.fill(sipPose(0, sip.remaining).level)
+        timeline.to(
+          timer,
+          {
+            time: sipDuration,
+            duration: sipDuration,
+            ease: 'none',
+            onUpdate() {
+              friend.sip(timer.time, sip.remaining)
+              invalidate()
+            },
+          },
+          start + sip.start,
+        )
+      }
+      start += departure
       const guest = guests.find((g) => g.p.name === name)!
       const trip = barTrip(guest.p, service)
-      const drink = group.getObjectByName('drink-' + name)!
+      const { drink } = guest
       const clock = { time: 0 }
       timeline.to(
         clock,
@@ -128,10 +193,7 @@ export function useBoothWalk(paused: boolean) {
               grip +
               0.32 * grip * (1 - smooth((t - 2.78) / 0.56))
             for (const g of guests) g.pose(guest.p, frame, carry, reach)
-            head.rotation.x = 0.24 * Math.sin(Math.PI * smooth(t / 0.82))
-            serve.rotation.x =
-              -0.48 -
-              1.56 * (smooth((t - 0.3) / 0.7) - smooth((t - 1.48) / 0.75))
+            carl.pour(t)
             // Hold the glass above the lip until the guest has turned away.
             const lower = smooth((t - 2.78) / 0.56)
             const a = frame.angle
@@ -140,24 +202,31 @@ export function useBoothWalk(paused: boolean) {
             const handZ =
               frame.z + guest.scale * (0.54 * Math.cos(a) + 0.23 * Math.sin(a))
             mug.position.set(
-              (service.x + 1.92 - push * 1.05) * (1 - grip) + handX * grip,
+              (service.x + 2.28 - push * 1.41) * (1 - grip) + handX * grip,
               service.top * (1 - lower) +
                 (guest.scale * 1.02 - 0.23) * lower +
                 0.27 * Math.sin(grip * Math.PI),
-              (service.z + 0.36 * push) * (1 - grip) + handZ * grip,
+              (service.z + 0.34) * (1 - grip) + handZ * grip,
             )
-            mug.rotation.y = a * grip
+
             const settle =
               grip * smooth((1.24 - trip.duration + clock.time) / 0.83)
-            drink.visible = frame.slide === 0 || settle >= 1
+            mug.rotation.y = turn(
+              turn(Math.PI / 2, a, grip),
+              guest.handle,
+              settle,
+            )
+            guest.fill(settle >= 1 ? 1 : 0)
+            drink.visible = settle < 0.55 || settle >= 1
             mug.position.lerp(drink.position, settle)
-            mug.visible = settle < 1
-            mug.scale.setScalar(smooth(clock.time / 0.6))
+            mug.visible = t > -2.6 && settle < 1
+            mug.scale.setScalar(smooth((t + 2.6) / 0.45))
             invalidate()
           },
         },
-        name === 'Ted' ? firstOrder : '+=' + restBetweenOrders,
+        start,
       )
+      start += trip.duration
     }
     return () => {
       timeline.kill()

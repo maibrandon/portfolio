@@ -4,7 +4,11 @@ import {
   barTrip,
   doorway,
   chairOffset,
+  makeRoom,
   orderQueue,
+  round,
+  sipDuration,
+  sipPose,
   firstOrder,
 } from '../src/barTrip.ts'
 import { people } from '../src/world.ts'
@@ -26,22 +30,27 @@ for (const p of people)
         assert.equal(pose.x, p.x)
         assert.equal(pose.z, p.z)
         assert.equal(pose.stand, 0)
-        assert.equal(pose.clear, 0)
+        assert.equal(pose.elapsed, 0)
       }
       const order = sample(arrival + 1)
       assert.ok(Math.hypot(order.x - service.x, order.z - service.z) < 0.001)
       for (let time = 0; time < duration; time += 0.03) {
-        const { x, z, clear, stand } = sample(time)
+        const { x, z, elapsed, stand } = sample(time)
         if (stand < 1) continue
         assert.ok(Math.hypot(x, z - 2.65) > 2.45)
         for (const [tx, tz] of tables)
           assert.ok(Math.hypot(x - tx, z - tz) > 2.4)
         for (const other of people) {
           if (other === p) continue
-          const [dx, dz] = chairOffset(other, p)
+          assert.deepEqual(chairOffset(other, p), [0, 0])
+          const helper = makeRoom(other, p, elapsed)
           assert.ok(
-            Math.hypot(x - other.x - dx * clear, z - other.z - dz * clear) >
-              1.38,
+            Math.hypot(x - other.x, z - other.z) > 1.2,
+            other.name + ' chair ' + time,
+          )
+          assert.ok(
+            Math.hypot(x - helper.x, z - helper.z) > 1.38,
+            other.name + ' ' + time,
           )
         }
       }
@@ -73,4 +82,62 @@ test('Only Ted pauses to look back toward the door, breaks eye contact and conti
     assert.ok(trip.sample(trip.meet + 3.5).shy > 0.5)
     assert.equal(trip.sample(trip.arrival).look, 0)
   }
+})
+
+test('Barney stands and clears Robin’s path both ways without shifting his chair', () => {
+  const robin = people.find((p) => p.name === 'Robin')
+  const barney = people.find((p) => p.name === 'Barney')
+  const trip = barTrip(robin, service)
+  for (const t of [1.6, trip.duration - 1.6]) {
+    const pose = makeRoom(barney, robin, trip.sample(t).elapsed)
+    assert.equal(pose.stand, 1)
+    assert.ok(pose.z > barney.z + 1.4)
+    assert.deepEqual(chairOffset(barney, robin), [0, 0])
+  }
+  assert.equal(
+    makeRoom(barney, robin, trip.sample(trip.duration).elapsed).stand,
+    0,
+  )
+})
+
+test('Sips drain one glass at a time per guest and only an empty glass sends its owner to Carl', () => {
+  const levels = new Map()
+  const initial = { Ted: 3, Robin: 3, Barney: 4, Lily: 5, Marshall: 4 }
+  for (const [index, guest] of orderQueue.entries()) {
+    const { sips, departure } = round(index)
+    const lastEnd = new Map()
+    for (const { name, first, remaining, start } of sips) {
+      assert.ok(start >= (lastEnd.get(name) ?? 0))
+      lastEnd.set(name, start + sipDuration)
+      assert.equal(first, !levels.has(name))
+      const sample = (t) => sipPose(t, remaining)
+      const before = sample(0),
+        during = sample(sipDuration / 2),
+        after = sample(sipDuration)
+      assert.equal(before.level, first ? initial[name] / 5 : levels.get(name))
+      assert.ok(Math.abs(before.level - after.level - 0.2) < 1e-9)
+      assert.equal(after.level, (remaining - 1) / 5)
+      assert.ok(
+        before.level <= 1 &&
+          before.level > during.level &&
+          during.level > after.level &&
+          after.level >= 0,
+      )
+      assert.equal(before.lift, 0)
+      assert.equal(during.lift, 1)
+      assert.equal(after.lift, 0)
+      if (after.level === 0) {
+        assert.equal(name, guest)
+        assert.equal(start + sipDuration, departure - 1)
+      }
+      assert.ok(start >= 0 && start + sipDuration < departure)
+      levels.set(name, after.level)
+    }
+    assert.equal(levels.get(guest), 0)
+    levels.set(guest, 1)
+  }
+  assert.deepEqual(
+    [...levels.values()],
+    orderQueue.map(() => 1),
+  )
 })
