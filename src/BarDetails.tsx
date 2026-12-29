@@ -1,3 +1,4 @@
+import { tap } from './tap'
 import { box, cyl, ball, row, paint } from './parts'
 import { bar, service } from './roomPlan'
 
@@ -11,7 +12,7 @@ const brass = '#e6ad59',
 export function DraftTower() {
   return (
     <group
-      position={[bar.x, service.top, bar.z - 0.4]}
+      position={[bar.x, service.top, tap.z - 1.5 * 0.49]}
       rotation-y={Math.PI / 2}
     >
       {box(0, 0.025, 0.38, 2.08, 0.05, 0.67, bronze, 0.02)}
@@ -41,11 +42,7 @@ export function DraftTower() {
           </group>
           {cyl(0, 0.81, 0.33, 0.057, 0.24, brass)}
           {cyl(0, 0.684, 0.33, 0.041, 0.016, ebony)}
-          <group position={[0, 0.92, 0.23]} rotation-x={0.18}>
-            {cyl(0, 0.145, 0, 0.045, 0.29, brass)}
-            {ball(0, 0.385, 0, 0.082, 0.201, 0.082, colour)}
-            {cyl(0, 0.27, 0, 0.085, 0.052, brass)}
-          </group>
+          {i !== 0 && <Lever colour={colour} />}
         </group>
       ))}
     </group>
@@ -159,6 +156,33 @@ function Bottle({ x, seed }: { x: number; seed: number }) {
       {cyl(0, 1.02, 0, 0.077, 0.085, brass)}
       {cyl(0, 0.36, 0, 0.162, 0.29, seed % 3 ? '#f7d49b' : '#922f20')}
       {box(-0.075, 0.49, 0.138, 0.019, 0.35, 0.016, '#dbbd83')}
+    </group>
+  )
+}
+
+function Lever({
+  colour,
+  active = false,
+}: {
+  colour: string
+  active?: boolean
+}) {
+  return (
+    <group
+      name={active ? 'tap-lever' : undefined}
+      position={[0, 0.92, 0.23]}
+      rotation-x={0.18}
+    >
+      {cyl(0, 0.145, 0, 0.045, 0.29, brass)}
+      {ball(0, 0.385, 0, 0.082, 0.201, 0.082, colour)}
+      {cyl(0, 0.27, 0, 0.085, 0.052, brass)}
+    </group>
+  )
+}
+export function ServiceLever() {
+  return (
+    <group position={[bar.x, service.top, tap.z]} rotation-y={Math.PI / 2}>
+      <Lever active colour="#822e27" />
     </group>
   )
 }
