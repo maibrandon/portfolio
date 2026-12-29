@@ -1,8 +1,7 @@
-import { introDuration } from './introTiming'
 // Orthographic projection in a 1600 × 900 frame. Keep the intro independent
 // of the lazy WebGL bundle so the same shot works without a GPU.
 type Point = [number, number]
-type Brush = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
+type Brush = CanvasRenderingContext2D
 
 function drawCanopy(ctx: Brush, t: number) {
   // One gust, then ease to rest. Stay on the same face throughout.
@@ -97,9 +96,9 @@ function drawCanopy(ctx: Brush, t: number) {
   ctx.restore()
 }
 
-export function reflection(
+function reflection(
   ctx: Brush,
-  source: HTMLCanvasElement | OffscreenCanvas,
+  source: HTMLCanvasElement,
   water: number,
   opacity: number,
   width = 1600,
@@ -123,34 +122,38 @@ export function reflection(
   ctx.restore()
 }
 
-export function renderRoll(
-  canvas: HTMLCanvasElement | OffscreenCanvas,
-  reduced: boolean,
-  schedule: (cb: FrameRequestCallback) => void,
-) {
-  const ctx = canvas.getContext('2d') as Brush | null
-  if (!ctx) return
-  // Only redraw the rectangle swept by the canopy and its reflection.
-  const scale = canvas.width / 720
-  const layer =
-    'ownerDocument' in canvas
-      ? document.createElement('canvas')
-      : new OffscreenCanvas(canvas.width, canvas.height)
-  layer.width = canvas.width
-  layer.height = canvas.height
-  const brush = layer.getContext('2d')!
-  brush.scale(scale, scale)
-  brush.translate(-400, 0)
-  ctx.scale(scale, scale)
-  const start = performance.now()
-  const frame = (now: number) => {
-    const t = reduced ? 0 : Math.max(0, Math.min(1, (now - start) / introDuration))
-    brush.clearRect(400, 0, 720, 900)
-    drawCanopy(brush, t)
-    ctx.clearRect(0, 0, 720, 900)
-    ctx.drawImage(layer, 0, 0, 720, 900)
-    reflection(ctx, layer, 655, 0.24, 720)
-    if (!reduced && t < 1) schedule(frame)
+export async function prepare() {
+  const image = new Image()
+  image.src = new URL('./pub-street.jpg', import.meta.url).href
+  await image.decode()
+  function surface() {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1920
+    canvas.height = 1080
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+    ctx.scale(1.2, 1.2)
+    return ctx
   }
-  frame(start)
+  const bg = surface(),
+    layer = surface(),
+    frame = surface()
+  bg.fillStyle = '#1e1820'
+  bg.fillRect(0, 0, 1600, 900)
+  bg.globalAlpha = 0.63
+  bg.drawImage(image, -4, -4, 1608, 536)
+  bg.globalAlpha = 1
+  reflection(bg, bg.canvas, 532, 0.52)
+  const shade = bg.createLinearGradient(0, 520, 0, 900)
+  shade.addColorStop(0, '#140e1600')
+  shade.addColorStop(1, '#080609ce')
+  bg.fillStyle = shade
+  bg.fillRect(0, 520, 1600, 380)
+  return (t: number) => {
+    layer.clearRect(0, 0, 1600, 900)
+    drawCanopy(layer, t)
+    frame.drawImage(bg.canvas, 0, 0, 1600, 900)
+    frame.drawImage(layer.canvas, 0, 0, 1600, 900)
+    reflection(frame, layer.canvas, 655, 0.24)
+    return frame.canvas.toDataURL('image/jpeg', 0.98).split(',')[1]
+  }
 }
