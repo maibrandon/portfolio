@@ -16,11 +16,11 @@ export function arrival(root: Group) {
     const swing = still
       ? 0
       : smooth((time - 1.2) / 1.12) - smooth((time - 4.47) / 1.04)
-    doors[0].rotation.y = -1.48 * swing
-    doors[1].rotation.y = 1.48 * swing
+    doors[0].rotation.y = (-Math.PI / 2) * swing
+    doors[1].rotation.y = (Math.PI / 2) * swing
     const progress = still ? 1 : smooth((time - 2.28) / 1.8)
-    // The vestibule is shallower than the open canopy's diameter.
-    const startZ = room.back - 1.24
+    // Leave room for the forward grip and the full canopy radius.
+    const startZ = room.back - 1.95
     const z = startZ + (doorway.z - startZ) * progress
     const step = Math.sin(progress * Math.PI * 6)
     left.rotation.x = 0.42 * step
@@ -35,7 +35,7 @@ export function arrival(root: Group) {
         0.63 * smooth((time - 4.76) / 0.84)
     head.rotation.y = look
     head.rotation.x = -0.1 * Math.abs(look)
-    visit.held(1 - smooth((progress - 0.62) / 0.38))
+    visit.held()
   }
   return {
     place,

@@ -359,15 +359,19 @@ const wayOut = paint(256, 80, (c) => {
   c.fillText('EXIT', 128, 62)
 })
 function Entry() {
+  const extraDepth = 0.95
+  const centre = -1.23 - extraDepth / 2
+  const depth = 3.05 + extraDepth
   return (
     <group position={[0, 0, room.back + 0.42]}>
       <StaticParts>
-        {box(0, 2.5, -2.7, 4.26, 5, 0.2, trim)}
-        {box(0, 2.4, -2.56, 3.88, 4.8, 0.05, '!#915941')}
-        {box(0, 4.94, -1.23, 4.3, 0.22, 3.05, trim)}
-        {box(0, 0, -1.23, 4.3, 0.11, 3.05, oak)}
+        {box(0, 2.5, -2.7 - extraDepth, 4.26, 5, 0.2, trim)}
+        {box(0, 2.4, -2.56 - extraDepth, 3.88, 4.8, 0.05, '!#915941')}
+        {box(0, 4.76, 0.2, 3.84, 0.16, 0.24, trim)}
+        {box(0, 4.94, centre, 4.3, 0.22, depth, trim)}
+        {box(0, 0, centre, 4.3, 0.11, depth, oak)}
         {row(2, (i) =>
-          box(i ? 2.04 : -2.04, 2.45, -1.23, 0.24, 4.9, 3.05, trim),
+          box(i ? 2.04 : -2.04, 2.45, centre, 0.24, 4.9, depth, trim),
         )}
       </StaticParts>
       {row(2, (i) => (
