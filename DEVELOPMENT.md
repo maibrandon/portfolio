@@ -110,17 +110,18 @@ Test Projects from both the menu and Barney. Check the page corners, left and ri
 
 ## Opening title
 
-The review version draws the yellow umbrella from normalized time in
-`src/canopy.ts`. The background is a softened orthographic render of Exterior
-at [0, 4.42, 6.6], zoom 96, 2560 × 850. Keep the lettering separate for
-responsive layout. After visual approval, export the animation at fixed frame
-intervals as a silent clip with a matching first-frame poster. Keep the
-editable source for future renders and exclude it from the playback bundle.
-Scene readiness, skip controls and reduced motion should work independently
-of media playback.
+The intro plays public/umbrella.mp4 (silent H.264, 1080p, 60 fps) with
+public/umbrella.jpg as the poster. The title remains a responsive SVG.
+Reduced motion and blocked autoplay use the poster. The first scene frame
+and the timer control dismissal independently of playback.
 
-While prototyping, keep the motion on the worker clock so scene initialization
-cannot block its animation callbacks. The street is painted once on a separate
-canvas. When profiling, measure the worker intervals separately from the page
-and verify actual presentation with a screen capture. Test the fallback by
-disabling transferControlToOffscreen before navigation.
+Edit scripts/intro/frame.ts and src/introTiming.ts to change the animation.
+The street is a softened orthographic render of Exterior at [0, 4.42, 6.6],
+zoom 96, 2560 × 850. With Chrome, FFmpeg with libx264 and playwright-core
+available as for profiling, run from the project root
+
+    node --experimental-strip-types scripts/intro/export.mjs
+
+The exporter samples fixed timestamps so recording speed cannot drop frames.
+Commit both generated files. Verify portrait and desktop playback and skip
+controls in the production build. The renderer stays outside the site bundle.
