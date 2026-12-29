@@ -1,8 +1,10 @@
+import { tracyMusic } from './tracyMusic'
 import type { Group } from 'three'
 import { room } from './roomPlan'
 import { smooth, doorway } from './barTrip'
 
 export function arrival(root: Group) {
+  const music = tracyMusic(root)
   const tracy = root.getObjectByName('tracy')!
   const head = tracy.getObjectByName('tracy-head')!
   const left = tracy.getObjectByName('leftLeg')!
@@ -25,13 +27,16 @@ export function arrival(root: Group) {
     tracy.rotation.y = 0
     head.rotation.y = 0
     head.rotation.x = 0
+    music.held()
   }
   return {
     place,
+    play: music.play,
     glance(yaw: number, down: number) {
       tracy.rotation.y = yaw * 0.32
       head.rotation.y = yaw * 0.68 - 0.25 * down
       head.rotation.x = 0.21 * down
+      music.held()
     },
   }
 }

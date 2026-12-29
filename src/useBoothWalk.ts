@@ -179,6 +179,24 @@ export function useBoothWalk(paused: boolean) {
       start += departure
       const guest = guests.find((g) => g.p.name === name)!
       const trip = barTrip(guest.p, service)
+      const afterGlance = trip.meet + 4.31
+      if (name === 'Ted') {
+        const music = { time: 0 }
+        const duration = 180
+        timeline.to(
+          music,
+          {
+            time: duration,
+            duration,
+            ease: 'none',
+            onUpdate() {
+              tracy.play(music.time)
+              invalidate()
+            },
+          },
+          start + afterGlance,
+        )
+      }
       const { drink } = guest
       const clock = { time: 0 }
       timeline.to(
@@ -189,7 +207,8 @@ export function useBoothWalk(paused: boolean) {
           ease: 'none',
           onUpdate() {
             const frame = trip.sample(clock.time)
-            if (name === 'Ted') tracy.glance(frame.tracyYaw, frame.shy)
+            if (name === 'Ted' && clock.time < afterGlance)
+              tracy.glance(frame.tracyYaw, frame.shy)
             const t = frame.order
             const push = smooth((t - 0.65) / 0.93)
             const grip = smooth((t - 1.88) / 0.62)

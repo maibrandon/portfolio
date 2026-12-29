@@ -4,6 +4,7 @@ import {
   room,
   darts,
   chairRadius,
+  musicSeat,
   jukebox,
   width,
   depth,
@@ -104,6 +105,7 @@ export function Chair() {
   )
 }
 function Table({ x, z }: { x: number; z: number }) {
+  const music = x === tables[4][0] && z === tables[4][1]
   return (
     <group position={[x, 0, z]}>
       {cyl(0, 0.12, 0, 0.63, 0.16, trim)}
@@ -115,7 +117,10 @@ function Table({ x, z }: { x: number; z: number }) {
       </group>
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
-          <group position-z={chairRadius}>
+          <group
+            position-z={music && !i ? musicSeat.radius : chairRadius}
+            rotation-y={music && !i ? Math.PI + musicSeat.yaw : 0}
+          >
             <Chair />
           </group>
         </group>
