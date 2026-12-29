@@ -1,3 +1,4 @@
+import { BlueHorn } from './BlueHorn'
 import { DraftTower, DisplayCabinet } from './BarDetails'
 import {
   room,
@@ -638,6 +639,10 @@ export function PubRoom() {
           </group>
         </group>
 
+        <group position={[-3.8 - cx, 3.8, 0.18]}>
+          <Panel map={brick} w={3.54} h={3.6} />
+          <BlueHorn />
+        </group>
         <group position-x={4.12}>
           <Lamp />
         </group>
