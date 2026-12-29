@@ -1,7 +1,7 @@
 import { cx, cz, planSize } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { useOrbitDrag } from './useOrbitDrag'
 import { createOrbitInput, nearestAngle, dragTilt, tiltedPolar } from './orbit'
@@ -199,7 +199,25 @@ function Camera({
   ])
   return null
 }
-export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
+function FirstFrame({ onReady }: { onReady: () => void }) {
+  const sent = useRef(false)
+  useFrame(() => {
+    if (sent.current) return
+    sent.current = true
+    requestAnimationFrame(onReady)
+  })
+  return null
+}
+
+export function Stage({
+  page,
+  go,
+  onReady,
+}: {
+  onReady: () => void
+  page: string
+  go: (s: string) => void
+}) {
   const [entering, setEntering] = useState(false)
   const [progress, setProgress] = useState(openingProgress)
   const [manual, setManual] = useState(false)
@@ -355,6 +373,7 @@ export function Stage({ page, go }: { page: string; go: (s: string) => void }) {
           dpr={[1, 1.65]}
           gl={{ toneMapping: T.NoToneMapping }}
         >
+          <FirstFrame onReady={onReady} />
           <Camera
             page={page}
             entering={entering}

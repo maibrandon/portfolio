@@ -1,16 +1,22 @@
 import { lazy, Suspense, Component, type ReactNode } from 'react'
+import { startIntro } from './intro'
+const reveal = startIntro()
 const Stage = lazy(() =>
   import('./Stage').then(({ Stage }) => ({ default: Stage })),
 )
 class SceneBoundary extends Component<{ children: ReactNode }> {
+  componentDidCatch() {
+    reveal()
+  }
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   render() {
     return this.state.failed ? (
-      <div className="pt-32 text-center">
-        3D unavailable. Use the menu to explore.
+      <div role="status" className="pt-32 text-center">
+        The pub couldn’t load in 3D. You can still explore Brandon’s portfolio
+        from the menu.
       </div>
     ) : (
       this.props.children
@@ -106,9 +112,13 @@ function App() {
     <main>
       <SceneBoundary>
         <Suspense
-          fallback={<div className="pt-32 text-center">Lighting the pub…</div>}
+          fallback={
+            <div role="status" className="pt-32 text-center">
+              Lighting the pub…
+            </div>
+          }
         >
-          <Stage {...{ page, go }} />
+          <Stage onReady={reveal} {...{ page, go }} />
         </Suspense>
       </SceneBoundary>
       <Navigation {...{ page, go }} />
