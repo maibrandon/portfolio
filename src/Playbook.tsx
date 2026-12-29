@@ -9,7 +9,49 @@ import {
 } from 'react'
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
+import { experience, singleRoles, type Role } from './experience'
 import './playbook.css'
+
+function ExperienceEntry({ role }: { role: Role }) {
+  return (
+    <div className="role">
+      <div className="role-heading">
+        <img
+          src={`/experience/${role.logo}.png`}
+          alt=""
+          width="44"
+          height="44"
+        />
+        <div>
+          <h2>{role.company}</h2>
+          <div>{role.title}</div>
+        </div>
+        <span>{role.dates}</span>
+      </div>
+      <p>{role.body}</p>
+      {role.editions && (
+        <div className="editions">
+          {role.editions.map(({ season, feature, url }) => (
+            <a
+              key={season}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src={`/experience/${season}.jpg`}
+                alt={`Shopify Editions ${season} 2026`}
+                width="400"
+                height="210"
+              />
+              {feature}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 type Book = Person | typeof contact
 const Viewer = lazy(() => import('./GuestViewer'))
@@ -116,12 +158,16 @@ function Leaf({
             <Umbrella />
           </div>
         ) : (
-          entries?.map((entry) => (
-            <div className="entry" key={entry.title}>
-              <h2>{entry.title}</h2>
-              <p>{entry.body}</p>
-            </div>
-          ))
+          entries?.map((entry) =>
+            'company' in entry ? (
+              <ExperienceEntry role={entry} key={entry.title} />
+            ) : (
+              <div className="entry" key={entry.title}>
+                <h2>{entry.title}</h2>
+                <p>{entry.body}</p>
+              </div>
+            ),
+          )
         )}
       </div>
       <div className="folio" aria-hidden="true">
@@ -131,10 +177,20 @@ function Leaf({
   )
 }
 
-export function Playbook({ item, back }: { item: Book; back: () => void }) {
+export function Playbook({
+  item: section,
+  back,
+}: {
+  item: Book
+  back: () => void
+}) {
   const showViewer = useSyncExternalStore(watchLayout, () => viewerLayout.matches)
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
+  const roles = section.pages === experience
+  const item = portrait && roles ? { ...section, pages: singleRoles } : section
   const step = portrait ? 1 : 2
+  const previousStep = useRef(step)
+  const lastRole = useRef(0)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
   const total = item.pages.length + 1
@@ -147,7 +203,29 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     book.current?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
-    setTurn((state) => resting(state.page - (state.page % step)))
+    const rotated = previousStep.current !== step
+    previousStep.current = step
+    if (roles && rotated) {
+      // Keep the same role when returning to a single page without flipping.
+      if (!portrait) lastRole.current = turn.page
+      const spread = (page: number) => {
+        const leaf =
+          experience.findIndex((group) =>
+            group.includes(singleRoles[page - 1]?.[0]),
+          ) + 1
+        return leaf - (leaf % 2)
+      }
+      let page = spread(turn.page)
+      if (portrait) {
+        page =
+          spread(lastRole.current) === turn.page
+            ? lastRole.current
+            : singleRoles.findIndex((_, i) => spread(i + 1) === turn.page) + 1
+      }
+      setTurn(resting(page))
+    } else {
+      setTurn((state) => resting(state.page - (state.page % step)))
+    }
     book.current?.focus({ preventScroll: true })
   }, [step])
   useLayoutEffect(() => {
