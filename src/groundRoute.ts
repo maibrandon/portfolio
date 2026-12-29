@@ -1,3 +1,5 @@
+export const cellsPerUnit = 6
+
 type Point = { x: number; z: number }
 type Ground = (x: number, z: number) => number
 
@@ -6,15 +8,35 @@ type Ground = (x: number, z: number) => number
 function clear(a: Point, b: Point, height: Ground, stepped = false) {
   const dx = b.x - a.x,
     dz = b.z - a.z
-  const count = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1))
+  // A diagonal may clip a cell for less than a millimetre. Sample each
+  // interval between grid crossings instead of taking fixed-length strides.
+  const strideX = 1 / (Math.abs(dx) * cellsPerUnit)
+  const strideZ = 1 / (Math.abs(dz) * cellsPerUnit)
+  function first(value: number, delta: number) {
+    if (!delta) return Infinity
+    const cell = value * cellsPerUnit
+    const edge = delta > 0 ? Math.floor(cell) + 1 : Math.ceil(cell) - 1
+    return (edge - cell) / (delta * cellsPerUnit)
+  }
+  let nextX = first(a.x, dx),
+    nextZ = first(a.z, dz)
   let level = height(a.x, a.z)
-  for (let i = 1; i <= count; i++) {
-    const h = height(a.x + (dx * i) / count, a.z + (dz * i) / count)
+  function allowed(h: number) {
     if (h > level + 0.25 || (!stepped && h > 0.25 && level - h > 0.35))
       return false
     level = h
+    return true
   }
-  return true
+  let start = 0
+  while (start < 1) {
+    const end = Math.min(nextX, nextZ, 1)
+    const mid = (start + end) / 2
+    if (!allowed(height(a.x + dx * mid, a.z + dz * mid))) return false
+    if (nextX === end) nextX += strideX
+    if (nextZ === end) nextZ += strideZ
+    start = end
+  }
+  return allowed(height(b.x, b.z))
 }
 
 // Only search on release and only for obstructed legs of the sidewalk

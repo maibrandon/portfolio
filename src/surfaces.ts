@@ -1,3 +1,4 @@
+import { cellsPerUnit as density } from './groundRoute.ts'
 import {
   Box3,
   InstancedMesh,
@@ -11,7 +12,6 @@ import {
 // One compact top-down height map per mounted street. No scene-wide
 // raycasts during a drag. Dynamic vehicles stay separate from static props.
 const extent = 64,
-  density = 6,
   width = extent * 2 * density
 const cell = (v: number) => Math.floor((v + extent) * density)
 const cache = new WeakMap<Object3D, StreetSurfaces>()

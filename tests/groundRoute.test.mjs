@@ -42,3 +42,21 @@ test('wait for the car at the curb and cross on foot', () => {
     assert.equal(trip.sample(now).y, 0)
   assert.equal(trip.sample(trip.duration).z, to.z)
 })
+
+test('diagonal shop-corner returns avoid even a grazing tree cell in either direction', () => {
+  const tree = (x, z) =>
+    Math.floor(x * 6) === 1 && Math.floor(z * 6) === 0 ? 4.7 : 0
+  const a = { x: 0.003, z: 0 },
+    b = { x: 1.003, z: 1 }
+  for (const [drop, home] of [
+    [a, b],
+    [b, a],
+  ]) {
+    const route = groundRoute(drop, [home], tree)
+    assert.ok(route.length > 1)
+    const trip = traversal({ ...drop, y: 0 }, route, 12, tree)
+    for (let i = 0; i <= 100; i++)
+      assert.equal(trip.sample((trip.duration * i) / 100).y, 0)
+    assert.deepEqual(route.at(-1), home)
+  }
+})
