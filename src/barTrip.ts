@@ -75,6 +75,23 @@ export function makeRoom(
   }
 }
 
+export function seatTransfer(
+  p: Person,
+  scale: number,
+  frame: { push: number; shift: number; stand: number; plant: number },
+) {
+  const facing = seatFacing(p)
+  const reach = 0.67 * (1 - frame.shift)
+  const back = reach * scale * frame.push
+  const lower = (1.01 / scale - 0.4) * frame.plant * (1 - frame.stand)
+  return {
+    dx: -Math.sin(facing) * back,
+    dz: -Math.cos(facing) * back,
+    reach,
+    lower,
+  }
+}
+
 export function barTrip(p: Person, service: { x: number; z: number }) {
   const path: Point[] = [[p.x, p.z]]
   if (p.x < 0) {
@@ -133,14 +150,18 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     const order = local - arrival
     const reverse = smooth((order - pause + 0.82) / 0.82)
     // Push the chair back first, then stand and turn into the aisle.
-    const slide = smooth(elapsed / 0.8)
-    const shift = smooth((elapsed - 0.16) / 0.64)
-    const stand = smooth((elapsed - 0.63) / 0.32)
+    const slide = smooth(elapsed / 0.68)
+    const push = smooth(elapsed / 0.46)
+    const shift = smooth((elapsed - 0.4) / 0.48)
+    const plant = smooth((elapsed - 0.24) / 0.26)
+    const lean =
+      smooth((elapsed - 0.26) / 0.35) - smooth((elapsed - 0.61) / 0.36)
+    const stand = smooth((elapsed - 0.66) / 0.31)
     const seated = -p.x * 0.285
     const angle = turn(
       seated,
       heading + Math.PI * reverse,
-      smooth((elapsed - 0.82) / 0.43),
+      smooth((elapsed - 0.9) / 0.35),
     )
     // Smooth corners over a short stride without shifting either endpoint.
     const position = at(distance)
@@ -162,6 +183,9 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       order,
       slide,
       shift,
+      push,
+      plant,
+      lean,
       elapsed,
       swing:
         (hold

@@ -11,6 +11,7 @@ import { service } from './roomPlan'
 import {
   barTrip,
   chairOffset,
+  seatTransfer,
   makeRoom,
   round,
   regularDrinks,
@@ -86,14 +87,26 @@ function rig(root: Group, p: Person) {
       const { x, z, angle, stand, swing } = helper ?? frame
       const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
+      // Move the hips back by one leg length, then transfer weight over
+      // the planted shoes. The chair continues back independently.
+      const transfer = moving ? seatTransfer(p, scale, frame) : null
       model.position.set(
-        x + dx * slide * (1 - frame.shift),
+        x + (transfer?.dx ?? 0),
         1.09 + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
-        z + dz * slide * (1 - frame.shift),
+        z + (transfer?.dz ?? 0),
       )
       model.rotation.y = angle
-      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.shift)
-      shins.position.z = helper?.legReach ?? 0.67 * (1 - frame.shift)
+      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.stand)
+      const lower = transfer?.lower ?? 0
+      shins.position.y = -lower
+      shins.scale.y = 1 + lower / 0.53
+      const lean = moving ? frame.lean * 0.14 : 0
+      figure.rotation.x = lean
+      figure.position.z = -0.53 * Math.sin(lean)
+      hips.rotation.x = -lean
+      hips.position.z = 0.53 * Math.sin(lean)
+      hips.position.y = 0.53 * (1 - Math.cos(lean))
+      shins.position.z = helper?.legReach ?? transfer!.reach
       thighs.visible = stand < 0.999
       thighs.scale.z = Math.max(0.001, shins.position.z / 0.67)
       neck.rotation.y =
