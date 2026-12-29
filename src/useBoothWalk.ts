@@ -1,5 +1,5 @@
 import { animateDarts } from './DartGame'
-import { barService } from './barService'
+import { barService, counterPosition } from './barService'
 import { liquid } from './ServingGlass'
 import { arrival } from './arrival'
 import { useLayoutEffect, useRef } from 'react'
@@ -86,16 +86,37 @@ function rig(root: Group, p: Person) {
       const { x, z, angle, stand, swing } = helper ?? frame
       const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
+      const lift = moving ? 0.14 * frame.rise * (1 - stand) : 0
       model.position.set(
-        x + dx * slide * (1 - frame.shift),
-        1.09 + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
-        z + dz * slide * (1 - frame.shift),
+        x,
+        1.09 + lift + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
+        z,
       )
       model.rotation.y = angle
-      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.shift)
-      shins.position.z = helper?.legReach ?? 0.67 * (1 - frame.shift)
+      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.stand)
+      // Bend at the hip with a rigid shin. Keep the knee attached to
+      // the thigh as the shoes settle onto the floor.
+      const drop = moving
+        ? ((1.05 / scale - 0.4) * (1 - stand) + lift / scale) * frame.rise
+        : 0
+      const reachZ =
+        helper?.legReach ?? Math.sqrt(0.67 ** 2 - drop ** 2) * (1 - frame.shift)
+      shins.position.set(0, -drop, reachZ)
+      const bend = Math.atan2(drop, reachZ)
+      thighs.rotation.x = bend
+      thighs.position.set(
+        0,
+        0.53 * (1 - Math.cos(bend)),
+        -0.53 * Math.sin(bend),
+      )
+      thighs.scale.z = Math.max(0.001, Math.hypot(reachZ, drop) / 0.67)
       thighs.visible = stand < 0.999
-      thighs.scale.z = Math.max(0.001, shins.position.z / 0.67)
+      const lean = moving ? frame.lean * 0.14 : 0
+      figure.rotation.x = lean
+      figure.position.z = -0.53 * Math.sin(lean)
+      hips.rotation.x = -lean
+      hips.position.z = 0.53 * Math.sin(lean)
+      hips.position.y = 0.53 * (1 - Math.cos(lean))
       neck.rotation.y =
         headRest * (1 - stand) + (moving ? frame.tedYaw - frame.shy * 0.22 : 0)
       neck.rotation.x = moving ? 0.17 * frame.shy : 0
@@ -179,6 +200,24 @@ export function useBoothWalk(paused: boolean) {
       start += departure
       const guest = guests.find((g) => g.p.name === name)!
       const trip = barTrip(guest.p, service)
+      const afterGlance = trip.meet + 4.31
+      if (name === 'Ted') {
+        const visit = { time: 0 }
+        const duration = 29 + 9 * 34 + regularSipDuration
+        timeline.to(
+          visit,
+          {
+            time: duration,
+            duration,
+            ease: 'none',
+            onUpdate() {
+              tracy.settle(visit.time)
+              invalidate()
+            },
+          },
+          start + afterGlance,
+        )
+      }
       const { drink } = guest
       const clock = { time: 0 }
       timeline.to(
@@ -189,9 +228,10 @@ export function useBoothWalk(paused: boolean) {
           ease: 'none',
           onUpdate() {
             const frame = trip.sample(clock.time)
-            if (name === 'Ted') tracy.glance(frame.tracyYaw, frame.shy)
+            if (name === 'Ted' && clock.time < afterGlance)
+              tracy.glance(frame.tracyYaw, frame.shy)
             const t = frame.order
-            const push = smooth((t - 0.65) / 0.93)
+            const counter = counterPosition(t)
             const grip = smooth((t - 1.88) / 0.62)
             const carry = grip * frame.stand
             const reach =
@@ -199,7 +239,7 @@ export function useBoothWalk(paused: boolean) {
               grip +
               0.32 * grip * (1 - smooth((t - 2.78) / 0.56))
             for (const g of guests) g.pose(guest.p, frame, carry, reach)
-            carl.pour(t)
+            if (name !== 'Ted' || clock.time < afterGlance + 5.2) carl.pour(t)
             // Hold the glass above the lip until the guest has turned away.
             const lower = smooth((t - 2.78) / 0.56)
             const a = frame.angle
@@ -208,11 +248,11 @@ export function useBoothWalk(paused: boolean) {
             const handZ =
               frame.z + guest.scale * (0.54 * Math.cos(a) + 0.23 * Math.sin(a))
             mug.position.set(
-              (service.x + 2.28 - push * 1.41) * (1 - grip) + handX * grip,
-              service.top * (1 - lower) +
+              counter.x * (1 - grip) + handX * grip,
+              counter.y * (1 - lower) +
                 (guest.scale * 1.02 - 0.23) * lower +
                 0.27 * Math.sin(grip * Math.PI),
-              (service.z + 0.34) * (1 - grip) + handZ * grip,
+              counter.z * (1 - grip) + handZ * grip,
             )
 
             const settle =
@@ -225,8 +265,8 @@ export function useBoothWalk(paused: boolean) {
             guest.fill(settle >= 1 ? 1 : 0)
             drink.visible = settle < 0.55 || settle >= 1
             mug.position.lerp(drink.position, settle)
-            mug.visible = t > -2.6 && settle < 1
-            mug.scale.setScalar(smooth((t + 2.6) / 0.45))
+            mug.visible = settle < 1
+
             invalidate()
           },
         },
