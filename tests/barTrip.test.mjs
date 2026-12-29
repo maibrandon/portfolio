@@ -6,7 +6,6 @@ import {
   chairOffset,
   makeRoom,
   seatFacing,
-  seatTransfer,
   orderQueue,
   round,
   regularDrinks,
@@ -231,10 +230,8 @@ test('Coats and cuffs clear the seat when guests stand or step aside', () => {
         const pose =
           p === active ? frame : makeRoom(p, active, frame.elapsed, size)
         if (pose.stand < 0.3) continue
-        const move =
-          p === active ? seatTransfer(p, size, frame) : { dx: 0, dz: 0 }
-        const x = pose.x - p.x + move.dx - dx * frame.slide
-        const z = pose.z - p.z + move.dz - dz * frame.slide
+        const x = pose.x - p.x - dx * frame.slide
+        const z = pose.z - p.z - dz * frame.slide
         const facing = seatFacing(p)
         function distance(x, z) {
           return Math.hypot(
@@ -266,22 +263,21 @@ test('Coats and cuffs clear the seat when guests stand or step aside', () => {
   }
 })
 
-test('shoes stay planted during weight transfer in both directions', () => {
+test('guests rise before the chair moves and stand before turning or walking', () => {
   for (const p of people) {
     const { sample, duration } = barTrip(p, service)
-    const scale = p.name === 'Marshall' ? 1.72 : p.name === 'Lily' ? 1.48 : 1.57
-    for (const t of [0.5, 0.6, 0.7, 0.8]) {
-      for (const time of [t, duration - t]) {
-        const frame = sample(time)
-        const { dx, dz, reach, lower } = seatTransfer(p, scale, frame)
-        assert.ok(Math.abs(dx + Math.sin(seatFacing(p)) * reach * scale) < 1e-6)
-        assert.ok(Math.abs(dz + Math.cos(seatFacing(p)) * reach * scale) < 1e-6)
-        const y = 1.09 + (0.4 * scale - 1.05) * frame.stand
-        assert.ok(
-          Math.abs(y - (0.4 + lower) * scale - (0.08 - 0.04 * frame.stand)) <
-            1e-6,
-        )
-      }
+    for (const time of [0.12, duration - 0.12]) {
+      const frame = sample(time)
+      assert.ok(frame.rise > 0)
+      assert.equal(frame.slide, 0)
+    }
+    for (let t = 0; t < duration; t += 1 / 120) {
+      const f = sample(t)
+      if (f.stand === 1) continue
+      assert.equal(f.x, p.x)
+      assert.equal(f.z, p.z)
+      assert.ok(Math.abs(f.angle + p.x * 0.285) < 1e-9)
+      assert.equal(f.swing, 0)
     }
   }
 })

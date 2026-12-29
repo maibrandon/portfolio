@@ -75,23 +75,6 @@ export function makeRoom(
   }
 }
 
-export function seatTransfer(
-  p: Person,
-  scale: number,
-  frame: { push: number; shift: number; stand: number; plant: number },
-) {
-  const facing = seatFacing(p)
-  const reach = 0.67 * (1 - frame.shift)
-  const back = reach * scale * frame.push
-  const lower = (1.01 / scale - 0.4) * frame.plant * (1 - frame.stand)
-  return {
-    dx: -Math.sin(facing) * back,
-    dz: -Math.cos(facing) * back,
-    reach,
-    lower,
-  }
-}
-
 export function barTrip(p: Person, service: { x: number; z: number }) {
   const path: Point[] = [[p.x, p.z]]
   if (p.x < 0) {
@@ -149,19 +132,17 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     const heading = Math.atan2(after.x - before.x, after.z - before.z)
     const order = local - arrival
     const reverse = smooth((order - pause + 0.82) / 0.82)
-    // Push the chair back first, then stand and turn into the aisle.
-    const slide = smooth(elapsed / 0.68)
-    const push = smooth(elapsed / 0.46)
-    const shift = smooth((elapsed - 0.4) / 0.48)
-    const plant = smooth((elapsed - 0.24) / 0.26)
-    const lean =
-      smooth((elapsed - 0.26) / 0.35) - smooth((elapsed - 0.61) / 0.36)
-    const stand = smooth((elapsed - 0.66) / 0.31)
+    // Lift off the cushion in place. Only turn once both feet are down.
+    const rise = smooth(elapsed / 0.28)
+    const slide = smooth((elapsed - 0.14) / 0.44)
+    const lean = smooth(elapsed / 0.21) - smooth((elapsed - 0.21) / 0.46)
+    const stand = smooth((elapsed - 0.43) / 0.34)
+    const shift = smooth((elapsed - 0.28) / 0.49)
     const seated = -p.x * 0.285
     const angle = turn(
       seated,
       heading + Math.PI * reverse,
-      smooth((elapsed - 0.9) / 0.35),
+      smooth((elapsed - 0.8) / 0.45),
     )
     // Smooth corners over a short stride without shifting either endpoint.
     const position = at(distance)
@@ -183,8 +164,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       order,
       slide,
       shift,
-      push,
-      plant,
+      rise,
       lean,
       elapsed,
       swing:
