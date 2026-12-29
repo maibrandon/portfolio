@@ -389,12 +389,3 @@
 .rotate-controls button:hover {
   transform: scale(1.12);
 }
-.title-page .guest-viewer {
-  width: min(8rem, 23dvh);
-  margin: 1rem auto 0;
-  color: #60311d;
-}
-.title-page .turntable:before {
-  background: radial-gradient(ellipse, #60311d66, transparent 70%);
-  border-color: #60311d55;
-}
