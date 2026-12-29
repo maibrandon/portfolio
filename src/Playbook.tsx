@@ -28,12 +28,12 @@ class Portrait extends Component<{ p: Person }> {
     )
   }
 }
-const compact = matchMedia(
-  '(orientation:portrait), (max-width:639px), (max-height:610px)',
+const viewerLayout = matchMedia(
+  '(orientation: landscape) and (min-width: 640px) and (min-height: 611px)',
 )
 function watchLayout(update: () => void) {
-  compact.addEventListener('change', update)
-  return () => compact.removeEventListener('change', update)
+  viewerLayout.addEventListener('change', update)
+  return () => viewerLayout.removeEventListener('change', update)
 }
 const single = matchMedia('(orientation:portrait), (max-width: 639px)')
 function subscribe(update: () => void) {
@@ -82,7 +82,6 @@ function Leaf({
   page: number
   active: boolean
 }) {
-  const inline = useSyncExternalStore(watchLayout, () => compact.matches)
   const entries = item.pages[page - 1]
   return (
     <section
@@ -114,7 +113,7 @@ function Leaf({
               </svg>
               <h1>{item.section}</h1>
             </div>
-            {inline && 'name' in item ? <Portrait p={item} /> : <Umbrella />}
+            <Umbrella />
           </div>
         ) : (
           entries?.map((entry) => (
@@ -133,7 +132,7 @@ function Leaf({
 }
 
 export function Playbook({ item, back }: { item: Book; back: () => void }) {
-  const inline = useSyncExternalStore(watchLayout, () => compact.matches)
+  const showViewer = useSyncExternalStore(watchLayout, () => viewerLayout.matches)
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
   const [turn, setTurn] = useState(() => resting(0))
@@ -199,7 +198,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
       <button className="return" onClick={back}>
         ← Back to booth
       </button>
-      {!inline && 'name' in item && <Portrait p={item} />}
+      {showViewer && 'name' in item && <Portrait p={item} />}
       <article
         className="playbook"
         ref={book}
