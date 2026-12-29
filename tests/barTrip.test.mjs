@@ -70,7 +70,7 @@ test('Only Ted exchanges a glance with Tracy at the bar before his refill', () =
       continue
     }
     assert.equal(frame.look, 1)
-    const later = trip.sample(trip.meet + 2.95)
+    const later = trip.sample(trip.meet + 1.5)
     assert.equal(later.look, 1)
     assert.equal(later.x, frame.x)
     assert.equal(later.z, frame.z)
@@ -84,7 +84,8 @@ test('Only Ted exchanges a glance with Tracy at the bar before his refill', () =
         1e-6,
     )
     assert.equal(Math.abs(frame.swing), 0)
-    assert.ok(trip.sample(trip.meet + 3.5).shy > 0.5)
+    assert.ok(trip.sample(trip.meet + 1.75).shy > 0.5)
+    assert.equal(trip.sample(trip.meet + 1.83).look, 0)
     assert.equal(trip.sample(trip.arrival).look, 0)
   }
 })
