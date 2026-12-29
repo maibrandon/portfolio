@@ -8,6 +8,7 @@ export const orderQueue = [
   'Marshall',
 ] as const
 export const doorway = { x: 0, z: -15.6 }
+export const tracyOffset = { x: 0.12, z: -1.92 }
 export const firstOrder = 10
 export const restBetweenOrders = 32
 type Point = [number, number]
@@ -75,6 +76,17 @@ export function makeRoom(
   }
 }
 
+const tracyBearing = Math.atan2(-tracyOffset.x, -tracyOffset.z)
+export function barGlance(since: number, enabled = true) {
+  const look = enabled
+    ? smooth(since / 0.55) - smooth((since - 3.02) / 0.62)
+    : 0
+  const shy = enabled
+    ? smooth((since - 3.1) / 0.42) - smooth((since - 3.76) / 0.55)
+    : 0
+  return { look, shy, tracyYaw: tracyBearing * look }
+}
+
 export function barTrip(p: Person, service: { x: number; z: number }) {
   const path: Point[] = [[p.x, p.z]]
   if (p.x < 0) {
@@ -99,8 +111,8 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   })
   const length = segments.reduce((n, s) => n + s.length, 0)
   const arrival = 1.25 + length / speed
-  const hold = p.name === 'Ted' ? 3.85 : 0
-  const meet = arrival - 6.74 / speed
+  const hold = p.name === 'Ted' ? 6.45 : 0
+  const meet = arrival
   const duration = arrival * 2 + pause + hold
   function at(distance: number) {
     let d = Math.min(length, Math.max(0, distance))
@@ -116,10 +128,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
   }
   function sample(time: number) {
     const since = time - meet
-    const look = hold ? smooth(since / 0.55) - smooth((since - 3.02) / 0.62) : 0
-    const shy = hold
-      ? smooth((since - 3.1) / 0.42) - smooth((since - 3.76) / 0.55)
-      : 0
+    const { look, shy, tracyYaw } = barGlance(since, !!hold)
     const local = time - Math.min(hold, Math.max(0, since))
     const elapsed = Math.min(local, duration - time)
     const travel = Math.max(0, Math.min(length, (elapsed - 1.25) * speed))
@@ -130,7 +139,7 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     const before = at(distance - 0.7),
       after = at(distance + 0.7)
     const heading = Math.atan2(after.x - before.x, after.z - before.z)
-    const order = local - arrival
+    const order = time - arrival - hold
     const reverse = smooth((order - pause + 0.82) / 0.82)
     // Lift off the cushion in place. Only turn once both feet are down.
     const rise = smooth(elapsed / 0.28)
@@ -151,13 +160,12 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       b = at(distance + radius)
     position.x = (2 * position.x + a.x + b.x) / 4
     position.z = (2 * position.z + a.z + b.z) / 4
-    const bearing = Math.atan2(position.x - doorway.x, position.z - doorway.z)
-    const glance = turn(angle, bearing + Math.PI, look) - angle
+    const glance = turn(angle, tracyBearing + Math.PI, look) - angle
     return {
       ...position,
       angle: angle + 0.4 * glance,
       tedYaw: 0.6 * glance,
-      tracyYaw: bearing * look,
+      tracyYaw,
       look,
       shy,
       stand,
