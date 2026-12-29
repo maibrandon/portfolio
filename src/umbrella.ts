@@ -1,19 +1,20 @@
 // Orthographic projection in a 1600 × 900 frame. Keep the intro independent
 // of the lazy WebGL bundle so the same shot works without a GPU.
-type Point = [number, number, number]
+type Point = [number, number]
 type Brush = CanvasRenderingContext2D
 
 function drawCanopy(ctx: Brush, t: number) {
-  const turn = t * 4.1
-  const tilt = Math.sin(t * Math.PI * 2) * 1.94
-  const radius = 300 - 143 * t
-  const x = 742 + 128 * t
+  // One gust, then ease to rest. Stay on the same face throughout.
+  const travel = 1 - (1 - t) ** 2
+  const turn = 0.31 - 0.85 * travel
+  const tilt = -0.46 - 0.34 * Math.sin(Math.PI * t) ** 2
+  const radius = 240 - 19 * travel
+  const x = 672 + 164 * travel
   const project = (u: number, v: number, z: number): Point => {
     const across = u * Math.cos(tilt) + z * Math.sin(tilt)
     return [
       x - radius * (across * 0.69 - v * 0.724),
       radius * (across * 0.724 + v * 0.69),
-      z * Math.cos(tilt) - u * Math.sin(tilt),
     ]
   }
   const panel = (i: number, r: number) =>
@@ -24,9 +25,12 @@ function drawCanopy(ctx: Brush, t: number) {
     )
   const rim = Array.from({ length: 8 }, (_, i) => panel(i, 1))
   const peak = project(0, 0, 0.43)
-  // Keep the hook above the wet pavement during the return swing.
+  // Blend contact between adjacent ribs instead of snapping at each corner.
+  const bottom = Math.max(...rim.map((p) => p[1]))
   const base =
-    655 - Math.max(peak[1], project(0, 0, -0.99)[1], ...rim.map((p) => p[1]))
+    655 -
+    bottom -
+    5 * Math.log(rim.reduce((sum, p) => sum + Math.exp((p[1] - bottom) / 5), 0))
   ctx.save()
   ctx.translate(0, base)
   function line(points: Point[], width: number, color: string) {
@@ -53,44 +57,42 @@ function drawCanopy(ctx: Brush, t: number) {
       radius * 0.028,
       '#382316',
     )
-  const inside = Math.cos(tilt) < 0
-  if (!inside) handle()
-  // Sort narrow strips in camera depth order as the canopy rolls edge-on.
-  const faces = []
+  handle()
+  // The parabolic ribs project to quadratic curves. Draw each fabric
+  // panel once so there are no depth-sorting seams between strips.
+  const controls = rim.map(([x, y]): Point => [
+    peak[0] + (x - project(0, 0, 0)[0]) / 2,
+    peak[1] + y / 2,
+  ])
   for (let i = 0; i < 8; i++) {
-    for (let j = 0; j < 8; j++) {
-      const a = j / 8,
-        b = (j + 1) / 8
-      const points = [
-        panel(i, a),
-        panel(i + 1, a),
-        panel(i + 1, b),
-        panel(i, b),
-      ]
-      faces.push({ points, i, j, depth: points.reduce((s, p) => s + p[2], 0) })
-    }
-  }
-  faces.sort((a, b) => a.depth - b.depth)
-  for (const { points, i, j } of faces) {
+    const next = (i + 1) % 8
     const light = Math.cos(turn + ((i + 0.5) * Math.PI) / 4 + 1.6)
-    const l = 54 + light * 9 - j * 0.58 - (inside ? 10 : 0)
-    ctx.fillStyle = ctx.strokeStyle =
-      'hsl(' + (46 + 4 * light) + ' 99% ' + l + '%)'
+    const cloth = ctx.createLinearGradient(
+      ...peak,
+      (rim[i][0] + rim[next][0]) / 2,
+      (rim[i][1] + rim[next][1]) / 2,
+    )
+    cloth.addColorStop(0, `hsl(${48 + light * 4} 99% ${60 + light * 9}%)`)
+    cloth.addColorStop(1, `hsl(${45 + light * 4} 99% ${48 + light * 9}%)`)
+    ctx.fillStyle = ctx.strokeStyle = cloth
     ctx.lineWidth = 1.4
     ctx.beginPath()
-    for (const [px, py] of points) ctx.lineTo(px, py)
-    ctx.closePath()
+    ctx.moveTo(...peak)
+    ctx.quadraticCurveTo(...controls[i], ...rim[i])
+    ctx.lineTo(...rim[next])
+    ctx.quadraticCurveTo(...controls[next], ...peak)
     ctx.fill()
     ctx.stroke()
-    line(
-      [points[0], points[3]],
-      inside ? 2.2 : 1.5,
-      inside ? '#573212' : '#ac650983',
-    )
-    if (j === 7) line([points[2], points[3]], 2, '#ffda46')
   }
-  if (inside) handle()
-  else line([peak, project(0, 0, 0.49)], radius * 0.048, '#3b2511')
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath()
+    ctx.moveTo(...peak)
+    ctx.quadraticCurveTo(...controls[i], ...rim[i])
+    ctx.strokeStyle = '#ac650965'
+    ctx.stroke()
+    line([rim[i], rim[(i + 1) % 8]], 2, '#ffda46')
+  }
+  line([peak, project(0, 0, 0.51)], radius * 0.048, '#3b2511')
   ctx.restore()
 }
 
