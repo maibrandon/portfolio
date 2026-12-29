@@ -501,3 +501,60 @@
   line-height: 1.5;
   gap: 1em;
 }
+
+/* On landscape phones the browser chrome leaves very little vertical space.
+   Size the spread from that space so each leaf keeps a book-like shape. */
+@media (orientation: landscape) and (max-height: 610px) {
+  .playbook {
+    --page-height: calc(100dvh - 86px);
+    height: var(--page-height);
+    width: min(94vw, calc(var(--page-height) * 1.88));
+    padding: 7px;
+    font:
+      1rem/1.4 Georgia,
+      serif;
+  }
+  .leaf {
+    padding-block: 0.5rem 0.2rem;
+  }
+  .paper-text {
+    margin: 0;
+    padding: 0.35rem 7%;
+  }
+  .entry h2 {
+    font-size: 1.25rem;
+  }
+  .entry h2::after {
+    margin: 0.4rem auto;
+  }
+  .plate h1 {
+    font-size: clamp(1.25rem, 6dvh, 1.7rem);
+  }
+  .folio {
+    min-height: 1.6rem;
+  }
+  .role,
+  .single .role {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    gap: 0.45em;
+    padding-block: 0.35em;
+  }
+  .role h2 {
+    font-size: 1.25em;
+  }
+  .editions img {
+    max-height: 3rem;
+    object-fit: cover;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .playbook {
+    width: min(94vw, calc(var(--page-height) * 2.08));
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .entry h2::after {
+    margin: 0.2rem auto;
+  }
+}

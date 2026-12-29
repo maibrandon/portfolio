@@ -184,12 +184,16 @@ export function Playbook({
   item: Book
   back: () => void
 }) {
-  const showViewer = useSyncExternalStore(watchLayout, () => viewerLayout.matches)
+  const showViewer = useSyncExternalStore(
+    watchLayout,
+    () => viewerLayout.matches,
+  )
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const roles = section.pages === experience
-  const item = portrait && roles ? { ...section, pages: singleRoles } : section
+  const grouped = roles && showViewer
+  const item = !grouped && roles ? { ...section, pages: singleRoles } : section
   const step = portrait ? 1 : 2
-  const previousStep = useRef(step)
+  const previous = useRef({ step, grouped })
   const lastRole = useRef(0)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
@@ -203,31 +207,25 @@ export function Playbook({
     book.current?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
-    const rotated = previousStep.current !== step
-    previousStep.current = step
-    if (roles && rotated) {
-      // Keep the same role when returning to a single page without flipping.
-      if (!portrait) lastRole.current = turn.page
-      const spread = (page: number) => {
-        const leaf =
-          experience.findIndex((group) =>
-            group.includes(singleRoles[page - 1]?.[0]),
-          ) + 1
-        return leaf - (leaf % 2)
+    // Remember the role, since a spread can contain different roles after rotation.
+    const before = previous.current
+    previous.current = { step, grouped }
+    if (roles && (before.step !== step || before.grouped !== grouped)) {
+      const spread = (role: number, layout: typeof before) => {
+        const page = layout.grouped ? Math.ceil(role / 2) : role
+        return page - (page % layout.step)
       }
-      let page = spread(turn.page)
-      if (portrait) {
-        page =
-          spread(lastRole.current) === turn.page
-            ? lastRole.current
-            : singleRoles.findIndex((_, i) => spread(i + 1) === turn.page) + 1
+      if (spread(lastRole.current, before) !== turn.page) {
+        lastRole.current =
+          singleRoles.findIndex((_, i) => spread(i + 1, before) === turn.page) +
+          1
       }
-      setTurn(resting(page))
+      setTurn(resting(spread(lastRole.current, { step, grouped })))
     } else {
       setTurn((state) => resting(state.page - (state.page % step)))
     }
     book.current?.focus({ preventScroll: true })
-  }, [step])
+  }, [step, grouped])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
     const sheet = book.current?.querySelector('.turning')
