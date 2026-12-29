@@ -94,6 +94,7 @@ export function WinterCoat({
 export function WinterFigure({
   person,
   seated = false,
+  cup,
   torso,
   head,
   mitten,
@@ -101,6 +102,7 @@ export function WinterFigure({
 }: {
   person: Pick<Outfit, 'coat' | 'scarf' | 'skin' | 'pose'>
   seated?: boolean
+  cup?: ReactNode
   torso?: RefObject<Group | null>
   head?: RefObject<Group | null>
   mitten?: RefObject<Group | null>
@@ -201,11 +203,13 @@ export function WinterFigure({
             )}
           </>
         ) : (
-          <>
-            {cyl(0, 0.93, 0.366, 0.124, 0.307, '#af3932')}
-            {cyl(0, 1.095, 0.366, 0.143, 0.057, '#fff1d2')}
-            {cyl(0, 0.925, 0.366, 0.126, 0.091, '#eac294')}
-          </>
+          (cup ?? (
+            <>
+              {cyl(0, 0.93, 0.366, 0.124, 0.307, '#af3932')}
+              {cyl(0, 1.095, 0.366, 0.143, 0.057, '#fff1d2')}
+              {cyl(0, 0.925, 0.366, 0.126, 0.091, '#eac294')}
+            </>
+          ))
         )}
       </group>
     </>

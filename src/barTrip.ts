@@ -192,10 +192,26 @@ export function round(index: number) {
   return { sips, departure }
 }
 export function sipPose(time: number, remaining: number) {
-  const t = time / sipDuration
+  return sipMotion(time / sipDuration, remaining, 5)
+}
+
+function sipMotion(t: number, remaining: number, portions: number) {
   return {
     lift: smooth(t / 0.32) - smooth((t - 0.68) / 0.32),
     tilt: smooth((t - 0.26) / 0.16) - smooth((t - 0.58) / 0.14),
-    level: (remaining - smooth((t - 0.36) / 0.28)) / 5,
+    level: (remaining - smooth((t - 0.36) / 0.28)) / portions,
   }
+}
+
+// Four banquette patrons, then the customer at the counter. Times in seconds.
+export const regularDrinks = [
+  { tenths: 10, first: 14, interval: 34 },
+  { tenths: 8, first: 23, interval: 38 },
+  { tenths: 9, first: 4, interval: 33 },
+  { tenths: 10, first: 17, interval: 35 },
+  { tenths: 8, first: 10, interval: 41 },
+] as const
+export const regularSipDuration = 3.4
+export function regularSip(time: number, remaining: number) {
+  return sipMotion(time / regularSipDuration, remaining, 10)
 }

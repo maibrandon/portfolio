@@ -7,6 +7,9 @@ import {
   makeRoom,
   orderQueue,
   round,
+  regularDrinks,
+  regularSip,
+  regularSipDuration,
   sipDuration,
   sipPose,
   firstOrder,
@@ -140,4 +143,25 @@ test('Sips drain one glass at a time per guest and only an empty glass sends its
     [...levels.values()],
     orderQueue.map(() => 1),
   )
+})
+
+test('Background patrons start staggered and drink in tenths at a slower pace', () => {
+  assert.equal(regularDrinks.length, 5)
+  assert.deepEqual(
+    [...new Set(regularDrinks.map((p) => p.tenths))].sort((a, b) => a - b),
+    [8, 9, 10],
+  )
+  assert.equal(new Set(regularDrinks.map((p) => p.first)).size, 5)
+  assert.ok(regularSipDuration > sipDuration)
+  for (const { tenths, interval } of regularDrinks) {
+    assert.ok(interval > regularSipDuration)
+    for (let remaining = tenths; remaining > 0; remaining--) {
+      const start = regularSip(0, remaining),
+        finish = regularSip(regularSipDuration, remaining)
+      assert.equal(start.level, remaining / 10)
+      assert.equal(finish.level, (remaining - 1) / 10)
+      assert.equal(start.lift, 0)
+      assert.equal(finish.lift, 0)
+    }
+  }
 })
