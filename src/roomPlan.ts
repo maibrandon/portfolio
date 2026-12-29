@@ -16,6 +16,19 @@ export const booths = [
   [room.left + 3.75, middleRow, Math.PI / 2],
   [innerBay - 1.15, 1.31, 0],
 ]
+// Leave the front strip of floor clear of tables, chairs and pendants.
+export const chairRadius = 1.67
+export const dartTable = [15.65, 1.77]
+export const darts = {
+  boardX: room.right - 0.4,
+  y: 3.34,
+  z: room.front - 1.85,
+  playerX: 13.05,
+  playerZ: room.front - 2.08,
+  floor: 0.116,
+  playerScale: 1.44,
+  chairAngle: (2 * Math.PI) / 3,
+}
 export const tables = [
   [leftBay, frontRow],
   [-10, middleRow],
@@ -23,7 +36,7 @@ export const tables = [
   [4, middleRow],
   [4, -12.5],
   [9, frontRow],
-  [16, frontRow],
+  dartTable,
 ]
 export const pendants = [...booths, tables[4], tables[6]]
 export const signX = (leftBay + innerBay) / 2

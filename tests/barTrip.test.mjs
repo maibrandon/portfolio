@@ -147,12 +147,12 @@ test('Sips drain one glass at a time per guest and only an empty glass sends its
 })
 
 test('Background patrons start staggered and drink in tenths at a slower pace', () => {
-  assert.equal(regularDrinks.length, 5)
+  assert.equal(regularDrinks.length, 6)
   assert.deepEqual(
     [...new Set(regularDrinks.map((p) => p.tenths))].sort((a, b) => a - b),
     [8, 9, 10],
   )
-  assert.equal(new Set(regularDrinks.map((p) => p.first)).size, 5)
+  assert.equal(new Set(regularDrinks.map((p) => p.first)).size, 6)
   assert.ok(regularSipDuration > sipDuration)
   for (const { tenths, interval } of regularDrinks) {
     assert.ok(interval > regularSipDuration)

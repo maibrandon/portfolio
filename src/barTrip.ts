@@ -233,13 +233,14 @@ function sipMotion(t: number, remaining: number, portions: number) {
   }
 }
 
-// Four banquette patrons, then the customer at the counter. Times in seconds.
+// Four banquette patrons, the customer at the counter and the darts spectator. Times in seconds.
 export const regularDrinks = [
   { tenths: 10, first: 14, interval: 34 },
   { tenths: 8, first: 23, interval: 38 },
   { tenths: 9, first: 4, interval: 33 },
   { tenths: 10, first: 17, interval: 35 },
   { tenths: 8, first: 10, interval: 41 },
+  { tenths: 9, first: 15, interval: 37 },
 ] as const
 export const regularSipDuration = 3.4
 export function regularSip(time: number, remaining: number) {

@@ -1,6 +1,8 @@
 import { DraftTower, DisplayCabinet } from './BarDetails'
 import {
   room,
+  darts,
+  chairRadius,
   jukebox,
   width,
   depth,
@@ -112,7 +114,7 @@ function Table({ x, z }: { x: number; z: number }) {
       </group>
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
-          <group position-z={1.67}>
+          <group position-z={chairRadius}>
             <Chair />
           </group>
         </group>
@@ -579,6 +581,20 @@ export function PubRoom() {
     <>
       <StaticParts>
         <Floor />
+        <group position={[darts.playerX, 0.063, darts.playerZ]}>
+          {box(0, 0, 0, 2.24, 0.047, 2.04, trim, 0.02)}
+          {box(0, 0.026, 0, 2.13, 0.012, 1.93, gold)}
+          {box(0, 0.036, 0, 2.06, 0.012, 1.86, pine)}
+          {box(0.68, 0.048, 0, 0.088, 0.012, 1.83, '#f5d39d')}
+          {row(7, (i) => (
+            <group
+              position={[-0.84, 0.049, (i - 3) * 0.245]}
+              rotation-y={Math.PI / 4}
+            >
+              {box(0, 0, 0, 0.079, 0.012, 0.079, gold)}
+            </group>
+          ))}
+        </group>
         <Bar />
         {tables.map(([x, z]) => (
           <Table key={x + ',' + z} x={x} z={z} />
@@ -658,10 +674,16 @@ export function PubRoom() {
         <group position-x={2}>
           <Lamp />
         </group>
-        <group position={[4.32, 3.65, 0.27]}>
+        <group
+          position={[darts.z - (cz + 0.2), darts.y, room.right - darts.boardX]}
+        >
+          <group rotation-x={Math.PI / 2}>
+            {cyl(0, -0.121, 0, 1.48, 0.19, trim)}
+            {cyl(0, -0.02, 0, 1.39, 0.03, gold)}
+          </group>
           <Panel map={dart} w={2.64} h={2.64} />
         </group>
-        <group position-x={9.22}>
+        <group position-x={6.15}>
           <Gallery />
         </group>
       </Wall>
