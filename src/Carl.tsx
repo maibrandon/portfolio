@@ -64,9 +64,6 @@ export function Carl() {
           </StaticParts>
         </group>
         <group name="polish" visible={false}>
-          <group name="clean-glass" scale={1 / 1.8}>
-            <ServingGlass empty />
-          </group>
           <group name="towel">
             {box(0, 0, 0, 0.21, 0.32, 0.07, '#fff3da', 0.028)}
             {box(0, -0.105, 0.036, 0.2, 0.015, 0.006, '#ba4044')}
@@ -86,12 +83,6 @@ export function Carl() {
             {ball(0, -0.544, 0, 0.108, 0.11, 0.1, skin)}
           </group>
         ))}
-      </group>
-      <group name="bottle" visible={false}>
-        {cyl(0, 0.11, 0, 0.059, 0.22, '#385233')}
-        {cyl(0, 0.025, 0, 0.065, 0.05, '#f1bd62')}
-        {cyl(0, 0.43, 0, 0.125, 0.46, '#345338')}
-        {cyl(0, 0.44, 0, 0.128, 0.19, '#ffdd94')}
       </group>
       <group name="stream" visible={false}>
         {cyl(0, -0.5, 0, 0.025, 1, '!#ffc352')}

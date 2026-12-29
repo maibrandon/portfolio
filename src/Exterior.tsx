@@ -1,3 +1,4 @@
+import { StairMusician } from './StairMusician'
 import { Upstairs } from './Upstairs'
 import { pubDoor } from './districtPlan'
 import { StaticParts } from './StaticParts'
@@ -291,6 +292,7 @@ export function Exterior({ enter, aura }: ExteriorProps) {
   return (
     <>
       <Street />
+      <StairMusician />
       <StaticParts>
         {box(0, -0.42, 1.8, 13, 0.73, 12, '#322c26', 0.12)}
         {row(40, (i) =>
