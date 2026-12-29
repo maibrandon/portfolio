@@ -76,7 +76,7 @@
   }
   #intro svg {
     left: 50%;
-    top: 76%;
+    top: calc(76% - 16px);
     width: min(68%, 47vh);
     translate: -50% 0;
   }
