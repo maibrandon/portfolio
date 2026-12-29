@@ -1,3 +1,4 @@
+import { tap } from './tap'
 import { animateDarts } from './DartGame'
 import { barService } from './barService'
 import { liquid } from './ServingGlass'
@@ -210,7 +211,8 @@ export function useBoothWalk(paused: boolean) {
             if (name === 'Ted' && clock.time < afterGlance)
               tracy.glance(frame.tracyYaw, frame.shy)
             const t = frame.order
-            const push = smooth((t - 0.65) / 0.93)
+            const clear = smooth((t + 0.35) / 0.85)
+            const push = smooth((t - 0.5) / 1.08)
             const grip = smooth((t - 1.88) / 0.62)
             const carry = grip * frame.stand
             const reach =
@@ -227,11 +229,12 @@ export function useBoothWalk(paused: boolean) {
             const handZ =
               frame.z + guest.scale * (0.54 * Math.cos(a) + 0.23 * Math.sin(a))
             mug.position.set(
-              (service.x + 2.28 - push * 1.41) * (1 - grip) + handX * grip,
-              service.top * (1 - lower) +
+              (tap.x + (service.x + 0.87 - tap.x) * push) * (1 - grip) +
+                handX * grip,
+              (tap.tray + (service.top - tap.tray) * push) * (1 - lower) +
                 (guest.scale * 1.02 - 0.23) * lower +
                 0.27 * Math.sin(grip * Math.PI),
-              (service.z + 0.34) * (1 - grip) + handZ * grip,
+              (tap.z + 0.68 * clear) * (1 - grip) + handZ * grip,
             )
 
             const settle =
@@ -244,8 +247,8 @@ export function useBoothWalk(paused: boolean) {
             guest.fill(settle >= 1 ? 1 : 0)
             drink.visible = settle < 0.55 || settle >= 1
             mug.position.lerp(drink.position, settle)
-            mug.visible = t > -2.6 && settle < 1
-            mug.scale.setScalar(smooth((t + 2.6) / 0.45))
+            mug.visible = settle < 1
+
             invalidate()
           },
         },

@@ -1,5 +1,5 @@
 import { BlueHorn } from './BlueHorn'
-import { DraftTower, DisplayCabinet } from './BarDetails'
+import { ServiceLever, DraftTower, DisplayCabinet } from './BarDetails'
 import {
   room,
   darts,
@@ -580,6 +580,7 @@ function Pendants() {
 export function PubRoom() {
   return (
     <>
+      <ServiceLever />
       <StaticParts>
         <Floor />
         <group position={[darts.playerX, 0.063, darts.playerZ]}>
