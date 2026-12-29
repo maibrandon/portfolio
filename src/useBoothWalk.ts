@@ -86,13 +86,13 @@ function rig(root: Group, p: Person) {
       const slide = frame.slide
       chair.position.set(p.x + dx * slide, 0.08, p.z + dz * slide)
       model.position.set(
-        x + dx * slide * (1 - stand),
+        x + dx * slide * (1 - frame.shift),
         1.09 + (0.4 * scale - 1.05) * stand + swing * swing * 0.05,
-        z + dz * slide * (1 - stand),
+        z + dz * slide * (1 - frame.shift),
       )
       model.rotation.y = angle
-      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - stand)
-      shins.position.z = helper?.legReach ?? 0.67 * (1 - stand)
+      hips.rotation.y = helper?.legYaw ?? hipRest * (1 - frame.shift)
+      shins.position.z = helper?.legReach ?? 0.67 * (1 - frame.shift)
       thighs.visible = stand < 0.999
       thighs.scale.z = Math.max(0.001, shins.position.z / 0.67)
       neck.rotation.y =

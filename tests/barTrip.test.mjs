@@ -216,3 +216,49 @@ test('Both shins clear the fixed seat through the pivot, rise and return', () =>
     }
   }
 })
+
+test('Coats and cuffs clear the seat when guests stand or step aside', () => {
+  for (const active of people) {
+    const trip = barTrip(active, service)
+    for (let t = 0; t < trip.duration; t += 1 / 60) {
+      const frame = trip.sample(t)
+      if (frame.elapsed > 4.5) continue
+      for (const p of people) {
+        const size =
+          p.name === 'Marshall' ? 1.72 : p.name === 'Lily' ? 1.48 : 1.57
+        const [dx, dz] = chairOffset(p, active)
+        const pose =
+          p === active ? frame : makeRoom(p, active, frame.elapsed, size)
+        if (pose.stand < 0.3) continue
+        const x = pose.x - p.x - dx * frame.slide * frame.shift
+        const z = pose.z - p.z - dz * frame.slide * frame.shift
+        const facing = seatFacing(p)
+        function distance(x, z) {
+          return Math.hypot(
+            Math.max(
+              0,
+              Math.abs(x * Math.cos(facing) - z * Math.sin(facing)) - 0.715,
+            ),
+            Math.max(
+              0,
+              Math.abs(x * Math.sin(facing) + z * Math.cos(facing)) - 0.675,
+            ),
+          )
+        }
+        const label = p.name + ' during ' + active.name + ' at ' + t
+        assert.ok(distance(x, z) > 0.335 * size, label + ' coat')
+        for (const side of [-1, 1]) {
+          const wrist = side * 0.38 * size
+          assert.ok(
+            distance(
+              x + wrist * Math.cos(pose.angle),
+              z - wrist * Math.sin(pose.angle),
+            ) >
+              0.12 * size,
+            label + ' cuff',
+          )
+        }
+      }
+    }
+  }
+})

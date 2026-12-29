@@ -22,8 +22,8 @@ export function turn(from: number, to: number, t: number) {
 }
 export function chairOffset(p: Person, active: Person) {
   if (p !== active) return [0, 0]
-  if (p.name === 'Marshall') return [-0.92, -1.38]
-  return p.z ? [Math.sign(p.x) * 1.03, 0] : [0, -1.26]
+  if (p.name === 'Marshall') return [-1.23, -2.15]
+  return p.z ? [Math.sign(p.x) * 1.68, 0] : [0, -1.75]
 }
 
 // Pivot on the cushion, plant both feet outside the side edge, then rise
@@ -47,16 +47,21 @@ export function makeRoom(
   const pivot = smooth(time / 0.38)
   // Clear the cushion before dropping from seat height to floor height.
   const shift = smooth((time - 0.38) / 0.56)
-  const stand = smooth((shift * 0.67 * scale - 0.715) / (0.67 * scale - 0.715))
-  const step = smooth((time - 0.94) / (middle ? 0.97 : 0.44))
+  // Keep the coat hem and cuffs above the cushion through the first step.
+  const stride = smooth((time - 0.72) / 0.36)
+  const stand = smooth((stride - 0.46) / 0.54)
+  const step = smooth((time - 1.08) / (middle ? 0.83 : 0.36))
   const side = Math.sign(p.x)
   const facing = seatFacing(p)
   const aisle = facing + (side * Math.PI) / 2
   const seated = -p.x * 0.285
   const angle = turn(seated, aisle, pivot)
   const planted = 0.67 * scale * shift
-  const x = p.x + Math.sin(aisle) * planted
-  const z = p.z + Math.cos(aisle) * planted
+  const x =
+    p.x +
+    Math.sin(aisle) * planted +
+    (middle ? 0.8 : side < 0 ? 0.25 : 0.1) * stride
+  const z = p.z + Math.cos(aisle) * planted + (middle ? -0.19 : 0.61) * stride
   // Robin needs to round the outside corner of her seat before heading back.
   const back = middle ? smooth((time - 1.05) / 0.86) : step
   return {
@@ -78,8 +83,9 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     path.push([5.56, 5.55], [6.18, 4.36])
   } else {
     if (p.name === 'Marshall')
-      path.push([0.55, -1.72], [2.35, -1.75], [3.52, 0])
-    path.push([5.21, p.z ? 1.05 : 0.06], [6.22, 0.72])
+      path.push([0.83, -1.72], [2.35, -1.75], [3.52, 0])
+    if (p.z) path.push([3.78, 0.04])
+    path.push([5.21, 0.04], [6.22, 0.04])
   }
   path.push(
     [6.88, -1.3],
@@ -126,12 +132,15 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
     const heading = Math.atan2(after.x - before.x, after.z - before.z)
     const order = local - arrival
     const reverse = smooth((order - pause + 0.82) / 0.82)
-    const stand = smooth((elapsed - 0.4) / 0.77)
+    // Push the chair back first, then stand and turn into the aisle.
+    const slide = smooth(elapsed / 0.8)
+    const shift = smooth((elapsed - 0.16) / 0.64)
+    const stand = smooth((elapsed - 0.63) / 0.32)
     const seated = -p.x * 0.285
     const angle = turn(
       seated,
       heading + Math.PI * reverse,
-      smooth((elapsed - 0.53) / 0.72),
+      smooth((elapsed - 0.82) / 0.43),
     )
     // Smooth corners over a short stride without shifting either endpoint.
     const position = at(distance)
@@ -151,7 +160,8 @@ export function barTrip(p: Person, service: { x: number; z: number }) {
       shy,
       stand,
       order,
-      slide: smooth(elapsed / 0.74),
+      slide,
+      shift,
       elapsed,
       swing:
         (hold
