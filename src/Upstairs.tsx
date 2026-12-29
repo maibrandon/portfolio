@@ -1,3 +1,4 @@
+import { Umbrella } from './Tracy'
 import { ball, box, brick, cyl, glow, row } from './parts'
 
 const iron = '#222629',
@@ -10,6 +11,37 @@ const landing = 3.74,
 const run = start - end
 const tread = 0.072
 const pitch = Math.atan2(landing, run)
+const seatStep = 7
+export const stairSeat: [number, number, number] = [
+  4.5,
+  (seatStep * landing) / count - 0.35,
+  start - ((seatStep - 0.84) * run) / count,
+]
+
+function StairUmbrella() {
+  const step = seatStep - 2
+  const rise = landing / count
+  const nose = start - (step * run) / count + 0.05
+  const lean = 0.39
+  const scale = 0.94
+  // Height of the tilted brass ferrule's centre above its contact point.
+  const tipHeight =
+    scale * Math.hypot(0.086 * Math.cos(lean), 0.046 * Math.sin(lean))
+  // The folded fabric meets the next tread's front edge between its
+  // third and fourth mesh rings. Offset measured from the ferrule centre.
+  const setback = 0.137 + ((rise - 0.25) * (0.204 - 0.137)) / (0.373 - 0.25)
+  return (
+    <group
+      position={[-0.74, step * rise + tipHeight, nose + setback]}
+      rotation-x={Math.PI - lean}
+      scale={scale}
+    >
+      <group position-y={-1.801}>
+        <Umbrella folded />
+      </group>
+    </group>
+  )
+}
 
 function Entry() {
   return (
@@ -117,6 +149,7 @@ export function Upstairs({ roof }: { roof: string }) {
       {box(0.18, 7.15, -1.5, 3, 0.28, 3.38, '#403832')}
       {box(0.29, 7.31, -1.5, 3, 0.12, 3.63, roof)}
       <Entry />
+      <StairUmbrella />
       {box(
         0,
         (landing - 0.1) / 2,

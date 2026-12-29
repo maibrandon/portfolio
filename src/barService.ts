@@ -2,8 +2,19 @@ import { tap } from './tap'
 import type { Group } from 'three'
 import { smooth } from './barTrip'
 import { liquid } from './ServingGlass'
+import { service } from './roomPlan'
 
-export function barService(group: Group) {
+export function counterPosition(t: number) {
+  const clear = smooth((t + 0.35) / 0.85)
+  const push = smooth((t - 0.5) / 1.08)
+  return {
+    x: tap.x + (service.x + 0.87 - tap.x) * push,
+    y: tap.tray + (service.top - tap.tray) * push,
+    z: tap.z + 0.68 * clear,
+  }
+}
+
+export function barService(group: Group, glassName = 'order') {
   const part = (name: string) => group.getObjectByName(name)!
   const head = part('carl-head'),
     arm = part('carl-serve'),
@@ -12,7 +23,7 @@ export function barService(group: Group) {
     lever = part('tap-lever'),
     towel = part('towel')
   const stream = part('stream'),
-    mug = part('order')
+    mug = part(glassName)
   const fill = liquid(mug)
   const bartender = head.parent!
   const home = bartender.position.clone()
@@ -49,6 +60,8 @@ export function barService(group: Group) {
       towel.rotation.z = 0.25 * rub
     },
     pour(t: number) {
+      polish.visible = false
+      other.rotation.set(-0.48, 0, -0.2, 'YXZ')
       const lift = smooth((t + 2.6) / 0.65) - smooth((t + 0.4) / 0.65)
       const amount = smooth((t + 1.95) / 1.55)
       fill(amount)

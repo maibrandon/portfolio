@@ -142,10 +142,12 @@ export function Features({
   skin,
   hair,
   barney = false,
+  singing = false,
 }: {
   skin: string
   hair: string
   barney?: boolean
+  singing?: boolean
 }) {
   return (
     <>
@@ -169,14 +171,16 @@ export function Features({
         </group>
       ))}
       {ball(0, -0.088, 0.359, 0.036, 0.028, 0.03, skin)}
-      <mesh
-        position={[0, -0.117, 0.354]}
-        rotation-z={Math.PI + (barney ? 0.39 : 0.24)}
-        rotation-x={0.44}
-      >
-        <torusGeometry args={[0.073, 0.011, 5, 12, Math.PI - 0.48]} />
-        <meshBasicMaterial color="#8c4132" />
-      </mesh>
+      {!singing && (
+        <mesh
+          position={[0, -0.117, 0.354]}
+          rotation-z={Math.PI + (barney ? 0.39 : 0.24)}
+          rotation-x={0.44}
+        >
+          <torusGeometry args={[0.073, 0.011, 5, 12, Math.PI - 0.48]} />
+          <meshBasicMaterial color="#8c4132" />
+        </mesh>
+      )}
     </>
   )
 }
