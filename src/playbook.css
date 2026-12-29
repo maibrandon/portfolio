@@ -1,8 +1,11 @@
 .reading {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --book-width: min(82vw, 140dvh, 82rem);
+  --viewer-width: min(10vw, 16rem);
   backdrop-filter: blur(4px);
   background: #140c0852;
   padding-top: max(0px, calc(140px - 16dvh));
@@ -20,7 +23,8 @@
 .playbook {
   position: relative;
   outline: none;
-  width: min(82vw, 140dvh, 82rem);
+  flex: none;
+  width: var(--book-width);
   height: min(80dvh, 70vw, 60rem);
   padding: clamp(9px, 1.2vw, 20px);
   background: linear-gradient(
@@ -282,11 +286,11 @@
 }
 @media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
   .reading {
+    --book-width: min(88vw, 150dvh, 92rem);
     /* Reserve the top row for the menu and return button on shorter screens. */
     padding-top: max(0px, calc(152px - 14dvh));
   }
   .playbook {
-    width: min(88vw, 150dvh, 92rem);
     height: min(86dvh, 75vw, 66rem, calc(100dvh - 112px));
   }
 }
@@ -337,4 +341,60 @@
 }
 .corner:has(span) {
   padding-right: 1rem;
+}
+/* Split the unused outer margin equally across both sides of the viewer.
+   Opposite margins preserve the book's position and full width. */
+.reading > .guest-viewer {
+  --offset: calc((100% - var(--book-width) - var(--viewer-width)) / 4);
+  margin-left: calc(-1 * var(--offset));
+  margin-right: var(--offset);
+}
+.guest-viewer {
+  width: var(--viewer-width);
+  color: #ffe5aa;
+  flex: none;
+  text-align: center;
+  user-select: none;
+}
+.turntable {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.64;
+  touch-action: none;
+  cursor: grab;
+}
+.turntable:active {
+  cursor: grabbing;
+}
+.turntable:before {
+  content: '';
+  position: absolute;
+  inset: 88% 13% 2%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffc96c99, transparent 70%);
+  border: 1px solid #efbf6d88;
+  box-shadow: 0 0 16px #fcb85838;
+}
+.rotate-controls {
+  display: flex;
+  justify-content: center;
+}
+.rotate-controls button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+.rotate-controls button:hover {
+  transform: scale(1.12);
+}
+.title-page .guest-viewer {
+  width: min(8rem, 23dvh);
+  margin: 1rem auto 0;
+  color: #60311d;
+}
+.title-page .turntable:before {
+  background: radial-gradient(ellipse, #60311d66, transparent 70%);
+  border-color: #60311d55;
 }

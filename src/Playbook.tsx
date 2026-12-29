@@ -1,9 +1,40 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  lazy,
+  Component,
+  Suspense,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
 import './playbook.css'
 
 type Book = Person | typeof contact
+const Viewer = lazy(() => import('./GuestViewer'))
+// Keep the book usable if a second WebGL context is unavailable.
+class Portrait extends Component<{ p: Person }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (this.state.failed) return null
+    return (
+      <Suspense fallback={<div className="guest-viewer" />}>
+        <Viewer p={this.props.p} />
+      </Suspense>
+    )
+  }
+}
+const compact = matchMedia(
+  '(orientation:portrait), (max-width:639px), (max-height:610px)',
+)
+function watchLayout(update: () => void) {
+  compact.addEventListener('change', update)
+  return () => compact.removeEventListener('change', update)
+}
 const single = matchMedia('(orientation:portrait), (max-width: 639px)')
 function subscribe(update: () => void) {
   single.addEventListener('change', update)
@@ -51,6 +82,7 @@ function Leaf({
   page: number
   active: boolean
 }) {
+  const inline = useSyncExternalStore(watchLayout, () => compact.matches)
   const entries = item.pages[page - 1]
   return (
     <section
@@ -82,7 +114,7 @@ function Leaf({
               </svg>
               <h1>{item.section}</h1>
             </div>
-            <Umbrella />
+            {inline && 'name' in item ? <Portrait p={item} /> : <Umbrella />}
           </div>
         ) : (
           entries?.map((entry) => (
@@ -101,6 +133,7 @@ function Leaf({
 }
 
 export function Playbook({ item, back }: { item: Book; back: () => void }) {
+  const inline = useSyncExternalStore(watchLayout, () => compact.matches)
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
   const [turn, setTurn] = useState(() => resting(0))
@@ -166,6 +199,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
       <button className="return" onClick={back}>
         ← Back to booth
       </button>
+      {!inline && 'name' in item && <Portrait p={item} />}
       <article
         className="playbook"
         ref={book}
