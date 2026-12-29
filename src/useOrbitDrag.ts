@@ -19,6 +19,7 @@ type Drag = {
 export function useOrbitDrag(
   exploring: boolean,
   turn: (angle: number) => void,
+  tilt: (dy: number, height: number) => void,
   zoom: (delta: number, span: number, fresh: boolean, pinch?: boolean) => void,
 ) {
   const [gesture] = useState(createTwoFingerGesture)
@@ -106,12 +107,8 @@ export function useOrbitDrag(
         zoom(-dy, e.currentTarget.clientHeight * 0.8, fresh)
       else if (exploring) {
         e.currentTarget.dataset.dragging = 'true'
-        turn(
-          dragAngle(
-            drag.axis === 'vertical' ? -dy : dx,
-            e.currentTarget.clientWidth,
-          ),
-        )
+        if (dx) turn(dragAngle(dx, e.currentTarget.clientWidth))
+        if (dy) tilt(dy, e.currentTarget.clientHeight)
       }
     },
     onPointerUpCapture: end,

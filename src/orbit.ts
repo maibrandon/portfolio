@@ -186,3 +186,15 @@ export function createTwoFingerGesture() {
     },
   }
 }
+
+// Dragging the scene down raises the eye. Keep offsets relative to the
+// authored view so wheel and pinch still interpolate their usual camera path.
+export function dragTilt(current: number, dy: number, height: number) {
+  return Math.max(-1, Math.min(1, current + (dy * 1.9) / Math.max(440, height)))
+}
+
+export function tiltedPolar(base: number, tilt: number, clearance: number) {
+  const limit =
+    tilt > 0 ? Math.min(0.16, base) : Math.max(base, 1.42 - 0.66 * clearance)
+  return base + (limit - base) * Math.abs(tilt)
+}
