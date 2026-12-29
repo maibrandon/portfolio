@@ -8,6 +8,16 @@
   touch-action: none;
 }
 #intro video {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+#intro video.playing {
+  opacity: 1;
+}
+#intro .intro-art {
+  aspect-ratio: 16/9;
+  background: center / cover url('./assets/umbrella.jpg?inline');
   position: absolute;
   width: min(122vw, 212vh);
   max-width: none;
@@ -33,7 +43,7 @@
     ),
     linear-gradient(90deg, transparent 40%, #0703019c 74%);
 }
-#intro img {
+#intro svg {
   position: absolute;
   z-index: 2;
   left: 56%;
@@ -50,23 +60,23 @@
   }
 }
 @media (max-aspect-ratio: 1/1) {
-  #intro video {
-    width: min(184vw, 88vh);
+  #intro .intro-art {
+    width: min(184vw, 105vh);
     left: 48%;
-    top: 24%;
+    top: 39%;
     mask-image: linear-gradient(transparent, black 23% 73%, transparent);
   }
   #intro::before {
     background: radial-gradient(
-      ellipse at 50% 24%,
+      ellipse at 50% 39%,
       transparent 16%,
       #07030066 51%,
       #050302 90%
     );
   }
-  #intro img {
+  #intro svg {
     left: 50%;
-    top: 50%;
+    top: 76%;
     width: min(68%, 47vh);
     translate: -50% 0;
   }
@@ -75,7 +85,7 @@
   #intro {
     transition: none;
   }
-  #intro img {
+  #intro svg {
     animation: none;
   }
 }

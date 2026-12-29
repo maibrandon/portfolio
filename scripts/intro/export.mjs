@@ -50,16 +50,18 @@ try {
     'yuv420p',
     '-movflags',
     '+faststart',
-    'public/umbrella.mp4',
+    'src/assets/umbrella.mp4',
   )
   encode(
     '-i',
-    'public/umbrella.mp4',
+    'src/assets/umbrella.mp4',
     '-frames:v',
     '1',
+    '-vf',
+    'scale=960:540',
     '-q:v',
-    '3',
-    'public/umbrella.jpg',
+    '5',
+    'src/assets/umbrella.jpg',
   )
 } finally {
   await browser?.close()

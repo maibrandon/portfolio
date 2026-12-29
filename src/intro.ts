@@ -8,7 +8,12 @@ export function startIntro() {
   // Keep the poster for reduced motion or blocked autoplay. The scene
   // handoff never depends on network or decoder events from the video.
   const video = intro.querySelector('video')!
-  if (!reduced) void video.play().catch(() => {})
+  if (!reduced) {
+    video.muted = true
+    video.addEventListener('playing', () => video.classList.add('playing'))
+    video.addEventListener('error', () => video.classList.remove('playing'))
+    void video.play().catch(() => {})
+  }
   const options = { signal: events.signal }
   let ready = false
   function dismiss() {

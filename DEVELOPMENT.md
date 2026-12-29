@@ -110,8 +110,8 @@ Test Projects from both the menu and Barney. Check the page corners, left and ri
 
 ## Opening title
 
-The intro plays public/umbrella.mp4 (silent H.264, 1080p, 60 fps) with
-public/umbrella.jpg as the poster. The title remains a responsive SVG.
+The intro plays src/assets/umbrella.mp4 (silent H.264, 1080p, 60 fps) with
+src/assets/umbrella.jpg embedded in CSS as the first frame. The title is inline SVG.
 Reduced motion and blocked autoplay use the poster. The first scene frame
 and the timer control dismissal independently of playback.
 
