@@ -1,23 +1,25 @@
+import {
+  about,
+  projects,
+  interests,
+  leadership,
+  connect,
+  type Story,
+} from './stories.ts'
 import { experience, type Role } from './experience.ts'
 
 // Each inner array is one paper page. Group shorter entries together.
-export type BookPage = readonly ({ title: string; body: string } | Role)[]
+export type BookPage = readonly (Story | Role)[]
 type Section = { section: string; cover?: boolean; pages: readonly BookPage[] }
 export type Person = Section & { name: string; x: number; z: number }
-const placeholder: BookPage = [
-  {
-    title: 'Lorem ipsum',
-    body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-  },
-]
-
 export const people: Person[] = [
   {
     name: 'Ted',
     section: 'About',
     x: -3.55,
     z: 2.25,
-    pages: [placeholder],
+    cover: false,
+    pages: about,
   },
   {
     name: 'Marshall',
@@ -32,26 +34,29 @@ export const people: Person[] = [
     section: 'Projects',
     x: 3.68,
     z: 1.98,
-    pages: [placeholder, placeholder, placeholder],
+    cover: false,
+    pages: projects,
   },
   {
     name: 'Robin',
     section: 'Interests',
     x: 1.95,
     z: 0,
-    pages: [placeholder],
+    cover: false,
+    pages: interests,
   },
   {
     name: 'Lily',
     section: 'Leadership',
     x: -1.95,
     z: 0,
-    pages: [placeholder],
+    cover: false,
+    pages: leadership,
   },
 ]
 export const contact: Section = {
   section: 'Contact',
-  pages: [placeholder],
+  pages: connect,
 }
 // The opening composition sits between the entrance and the full overview.
 export const openingProgress = 0.56
