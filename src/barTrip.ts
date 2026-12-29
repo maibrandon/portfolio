@@ -79,10 +79,10 @@ export function makeRoom(
 const tracyBearing = Math.atan2(-tracyOffset.x, -tracyOffset.z)
 export function barGlance(since: number, enabled = true) {
   const look = enabled
-    ? smooth(since / 0.55) - smooth((since - 3.02) / 0.62)
+    ? smooth(since / 0.275) - smooth((since - 1.51) / 0.31)
     : 0
   const shy = enabled
-    ? smooth((since - 3.1) / 0.42) - smooth((since - 3.76) / 0.55)
+    ? smooth((since - 1.55) / 0.21) - smooth((since - 1.88) / 0.275)
     : 0
   return { look, shy, tracyYaw: tracyBearing * look }
 }
