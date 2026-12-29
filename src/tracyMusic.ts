@@ -32,8 +32,8 @@ export function tracyMusic(root: Group) {
       .applyQuaternion(tracy.quaternion)
       .add(tracy.position)
   }
-  function props(t: number) {
-    const fold = smooth(t / 0.95),
+  function props(t: number, entryFold = 0) {
+    const fold = entryFold + smooth(t / 0.95),
       tip = smooth((t - 0.72) / 0.95),
       park = smooth((t - 2.28) / 0.68)
     canopy.scale.set(1 - 0.89 * fold, 1 + 0.84 * fold, 1 - 0.89 * fold)
@@ -67,12 +67,12 @@ export function tracyMusic(root: Group) {
   }
   const up = new Vector3(0, 1, 0)
   return {
-    held() {
+    held(inDoorway = 0) {
       lap.visible = false
       shins.position.z = 0
-      fret.rotation.set(-1.34, -0.2, 0, 'YXZ')
+      fret.rotation.set(-1.34 + 0.19 * inDoorway, -0.2, 0, 'YXZ')
       strum.rotation.set(-0.34, 0, -0.14)
-      props(0)
+      props(0, 0.39 * inDoorway)
     },
     play(t: number) {
       const phase = (start: number, d: number) => smooth((t - start) / d)

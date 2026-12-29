@@ -19,7 +19,9 @@ export function arrival(root: Group) {
     doors[0].rotation.y = -1.48 * swing
     doors[1].rotation.y = 1.48 * swing
     const progress = still ? 1 : smooth((time - 2.28) / 1.8)
-    const z = room.back - 1.1 + (doorway.z - room.back + 1.1) * progress
+    // The vestibule is shallower than the open canopy's diameter.
+    const startZ = room.back - 1.24
+    const z = startZ + (doorway.z - startZ) * progress
     const step = Math.sin(progress * Math.PI * 6)
     left.rotation.x = 0.42 * step
     right.rotation.x = -left.rotation.x
@@ -27,7 +29,7 @@ export function arrival(root: Group) {
     tracy.rotation.y = 0
     head.rotation.y = 0
     head.rotation.x = 0
-    music.held()
+    music.held(1 - smooth((progress - 0.62) / 0.38))
   }
   return {
     place,
