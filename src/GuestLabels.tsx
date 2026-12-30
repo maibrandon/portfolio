@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, type RefObject } from 'react'
-import { Vector3, type Group } from 'three'
+import { MathUtils, Vector3, type Group } from 'three'
 import { SectionLettering } from './SectionLettering'
 import { people } from './world'
 
@@ -55,9 +55,23 @@ export function LabelPositions({
         .sort((a, b) => Number(a.p.x !== 0) - Number(b.p.x !== 0)),
     [],
   )
+  const touch = useMemo(() => matchMedia('(pointer: coarse)'), [])
   useFrame(({ camera, size }) => {
     if (!room.current || !labels.current) return
     const compact = size.width <= 600
+    // Orthographic zoom is CSS pixels per world unit. Fade the group before
+    // the booth shrinks enough to force a fourth row above the guests.
+    const phone = compact && touch.matches && size.height > size.width
+    const fadeStart = Math.min(28, size.width * 0.075)
+    const opacity = phone
+      ? MathUtils.smoothstep(camera.zoom, fadeStart - 4, fadeStart)
+      : 1
+    const layer = labels.current
+    if (layer.style.opacity !== String(opacity)) {
+      layer.style.opacity = String(opacity)
+      layer.inert = opacity < 0.5
+    }
+    if (!opacity) return
     const width = compact ? 92 : 110
     const height = compact ? 48 : 56
     for (const a of anchors) {
@@ -121,7 +135,9 @@ export function LabelPositions({
           }
           if (before === a.bottom) break
         }
-        a.visible = a.bottom >= height + 3
+        a.visible =
+          a.bottom >= height + 3 &&
+          (!phone || a.y - a.bottom <= 13 + 2 * (height + 7))
       }
       const position = a.visible
         ? [a.x, a.y, a.bottom, a.head, width].join(',')
