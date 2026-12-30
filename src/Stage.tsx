@@ -1,3 +1,4 @@
+import { ContextRecovery, type ContextStatus } from './ContextRecovery'
 import { cx, cz, planSize } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
@@ -229,6 +230,7 @@ export function Stage({
   page: string
   go: (s: string) => void
 }) {
+  const [context, report] = useState<ContextStatus>('ready')
   const [entering, setEntering] = useState(false)
   const [progress, setProgress] = useState(openingProgress)
   const [manual, setManual] = useState(false)
@@ -238,7 +240,7 @@ export function Stage({
     return controls
   })
   const home = page === 'Home'
-  const exploring = home || page === 'Booth'
+  const exploring = context === 'ready' && (home || page === 'Booth')
   const hinted = useRef(new Set<string>())
   const [showHint, setShowHint] = useState(false)
   const visitedBooth = useRef(false)
@@ -378,6 +380,7 @@ export function Stage({
     <>
       <div
         ref={el}
+        inert={context !== 'ready'}
         className={home ? 'scene' : 'scene indoors'}
         {...drag}
         onWheel={(e) => {
@@ -407,6 +410,7 @@ export function Stage({
           dpr={[1, 1.65]}
           gl={{ toneMapping: T.NoToneMapping }}
         >
+          <ContextRecovery report={report} />
           <FirstFrame onReady={onReady} />
           <Camera
             page={page}
@@ -458,7 +462,16 @@ export function Stage({
         </div>
       )}
       {home && <div className="shade" />}
-      {(home || page === 'Booth') && (
+      {context !== 'ready' && (home || page === 'Booth') && (
+        <div className="scene-recovery" role="status">
+          {context === 'lost' ? 'Restoring the pub…' : 'The 3D view is unavailable.'}
+          <p>You can still browse every section from Menu.</p>
+          {context === 'stalled' && (
+            <button onClick={() => location.reload()}>Reload the pub</button>
+          )}
+        </div>
+      )}
+      {exploring && (
         <div className="camera-keys">
           {!home && (
             <button
