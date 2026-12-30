@@ -170,6 +170,26 @@ function Leaf({
 }) {
   const cover = item.cover !== false
   const entries = item.pages[cover ? page - 1 : page]
+  const paper = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = paper.current
+    if (!active || !node) return
+    function update() {
+      if (!node) return
+      const remaining = node.scrollHeight - node.clientHeight - node.scrollTop
+      node.toggleAttribute('data-more', remaining > 1)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    // Text wrapping, fonts and images can change without resizing the leaf.
+    for (const child of node.children) observer.observe(child)
+    node.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => {
+      observer.disconnect()
+      node.removeEventListener('scroll', update)
+    }
+  }, [active])
   return (
     <section
       inert={!active}
@@ -180,7 +200,7 @@ function Leaf({
       <div className="running-title">
         {cover ? page > 0 && item.section : <Umbrella />}
       </div>
-      <div className="paper-text" tabIndex={0}>
+      <div ref={paper} className="paper-text" tabIndex={0}>
         {cover && page === 0 ? (
           <div className="title-page">
             <div className="plate">
