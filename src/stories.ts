@@ -1,5 +1,5 @@
 export type Story = {
-  title: string
+  title?: string
   subtitle?: string
   paragraphs: (string | (string | { text: string; href: string })[])[]
   bullets?: string[]
@@ -10,8 +10,6 @@ export type Story = {
 }
 
 const github = 'https://github.com/maibrandon'
-const tmu =
-  'https://www.torontomu.ca/news-events/news/2025/09/part-2--tmu-students-score-cool-summer-jobs/'
 const linkedin = 'https://www.linkedin.com/in/brandon-mai'
 export const profiles = { github, linkedin, x: 'https://x.com/brandonmai_' }
 const repo = (name: string) => github + '/' + name
@@ -108,29 +106,12 @@ export const projects: Story[][] = [
 export const interests: Story[][] = [
   [
     {
-      title: 'Varsity badminton',
       paragraphs: [
-        'I spent four years on TMU’s varsity badminton team and competed nationally against players from 20+ universities across Canada!',
-        'A lot of the work happened between tournaments. My teammates and I planned training sessions together ahead of the Ontario University Athletics championships. I’d take feedback from my coaches into practice and work on how I approached each rally.',
-        'As one of the more experienced players, I got to help set the tone at practice and support my teammates off the court, too.',
+        'Outside of computer science, I competed on TMU’s varsity badminton team for over four years! From provincial (OUA Championships) to national (YONEX University Championships) competitions, I had the opportunity to compete against over 20 universities across Canada. Between badminton and my leadership experience @ TMUCSA, I really got to make the most of my university experience :)',
+        'I’m also really into making matcha (my favourite is Ippodo’s Sayaka), and have recently started nerding out over the art of brewing a good cup of pour-over coffee!',
+        'Hopefully, by the time you’re reading this, I’ve managed to build a more consistent gym routine! Staying active and healthy is something I value deeply — after all, what is life without good health?',
+        'Let’s chat about all things career, badminton, caffeine, and lifting!',
       ],
-    },
-  ],
-  [
-    {
-      title: 'From the court to theScore',
-      paragraphs: [
-        'Playing varsity badminton is a big part of why I wanted to work in sports. Getting to work on ESPN livestreams at theScore felt like a pretty great way to bring sports and computer science together!',
-      ],
-    },
-  ],
-  [
-    {
-      title: 'Finding my own way',
-      paragraphs: [
-        'I didn’t get into co-op after first year, so I had to find my own way into the industry. I landed an eight-month QA internship at theScore, got to know other teams, and moved into software development that fall.',
-      ],
-      interview: tmu,
     },
   ],
 ]

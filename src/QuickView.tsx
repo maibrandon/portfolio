@@ -106,7 +106,7 @@ export function QuickView({
           >
             <h2>{section}</h2>
             {pages.flat().map((entry) => (
-              <article key={entry.title}>
+              <article key={entry.title ?? section}>
                 {'company' in entry ? (
                   <ExperienceEntry role={entry} />
                 ) : (
