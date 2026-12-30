@@ -21,6 +21,8 @@
 <link rel="icon" type="image/svg+xml" href="/blue-horn.svg" />
 <link rel="stylesheet" href="/src/intro.css" />
 <div id="intro" role="status">
+  <script>if (location.pathname === '/quick') document.getElementById('intro').hidden = true</script>
+  <a id="intro-quick" class="mode-switch" href="/quick">Quick View</a>
   <div class="intro-art" aria-hidden="true">
     <video muted playsinline preload="none" width="1920" height="1080" src="/src/assets/umbrella.mp4"></video>
   </div>

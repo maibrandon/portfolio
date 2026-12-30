@@ -1,0 +1,285 @@
+#portfolio button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#portfolio button svg {
+  height: 25px;
+  width: auto;
+}
+#portfolio i {
+  border: 1px solid #f3c677;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+#portfolio [aria-current] i {
+  background: #ffda89;
+  box-shadow: 0 0 9px #ffc85980;
+}
+.mode-switch {
+  position: absolute;
+  z-index: 4;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 0 20px;
+  line-height: 42px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  color: #ffe4ab;
+  border: 1px solid #cfac68aa;
+  background: #102d25f5;
+  border-radius: 24px;
+  box-shadow: 0 3px 14px #060d0980;
+}
+.mode-switch:hover {
+  background: #234537;
+  color: white;
+}
+.world,
+.quick {
+  position: absolute;
+  inset: 0;
+}
+.world {
+  transition: opacity 0.32s;
+}
+.world .playbook {
+  transition: scale 0.32s;
+}
+.world[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+.world[inert] .playbook {
+  scale: 0.96;
+}
+.reading {
+  padding-block: 70px 64px;
+}
+.reading .playbook {
+  max-height: calc(100dvh - 136px);
+}
+.quick {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.045' d='M0 0h160v160H0z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 70% 12%, #25443866, transparent 70%), #0c241e;
+  scrollbar-color: #a88c59 #10271f;
+  scrollbar-width: thin;
+  animation: arrive 0.32s ease-out;
+  font:
+    clamp(1rem, 1.25vw, 1.125rem)/1.65 Georgia,
+    serif;
+  color: #f0e7d4;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.quick,
+.quick section {
+  outline: none;
+}
+.column {
+  max-width: 43rem;
+  margin: auto;
+  width: 88%;
+}
+.identity {
+  padding: clamp(90px, 14vh, 170px) 0 3.5rem;
+}
+.identity h1 {
+  font:
+    italic clamp(2.55rem, 6vw, 5rem)/1.18 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  color: #fff3d7;
+}
+.identity .umbrella {
+  float: right;
+  margin: 0;
+  width: 22%;
+  color: #f3cc82;
+}
+.profiles {
+  display: flex;
+  gap: 1.6em;
+  margin-top: 1rem;
+}
+.quick a,
+.quick .story p a,
+.quick .story .byline,
+.quick .role-heading span,
+.quick li::marker {
+  color: #efcd90;
+}
+.quick a {
+  text-decoration: underline;
+  text-decoration-color: #e7b96180;
+  text-underline-offset: 0.26em;
+}
+.quick a:hover,
+.quick .story a:hover,
+.quick .story a:focus-visible {
+  color: white;
+  text-decoration-color: currentColor;
+}
+.quick section {
+  padding: 4.5rem 0;
+  border-top: 1px solid #e8bf7a45;
+}
+.quick section:last-child {
+  min-height: 100dvh;
+}
+.quick section > h2 {
+  font:
+    italic clamp(2.2rem, 4vw, 3.4rem)/1.1 Georgia,
+    serif;
+  color: #ffd792;
+  margin-bottom: 2rem;
+  letter-spacing: -0.025em;
+}
+.quick article + article {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e8bf7a2b;
+}
+.quick article h2 {
+  font-size: 1.35em;
+  color: #fff4da;
+}
+.quick .role {
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+}
+.quick .role-heading img,
+.quick .project-repo img {
+  background: #ffefd0;
+}
+.quick .project-repo img {
+  border-radius: 50%;
+}
+.quick .interview {
+  border-color: #dcb57166;
+  text-decoration: none;
+}
+.horn {
+  width: 83px;
+  margin: 12vh auto;
+  filter: drop-shadow(0 0 17px #becfff42);
+}
+@media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
+  header {
+    left: 0;
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    padding-left: 24px;
+  }
+  .toggle,
+  nav strong {
+    display: none;
+  }
+  #portfolio {
+    position: relative;
+    top: 0;
+    width: 132px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+    padding: 0;
+  }
+  #portfolio button {
+    min-height: 40px;
+    padding: 0 5px;
+    color: #fff1d5;
+    opacity: 0.83;
+    transition:
+      opacity 0.2s,
+      translate 0.2s;
+    filter: drop-shadow(0 1px 3px #100b06);
+  }
+  #portfolio button:hover,
+  #portfolio button:focus-visible,
+  #portfolio button[aria-current] {
+    opacity: 1;
+    translate: 4px;
+    background: none;
+  }
+  main:not(.is-quick) header::before {
+    content: '';
+    position: absolute;
+    inset: -100px -85px -100px 0;
+    background: radial-gradient(
+      ellipse at left,
+      #071911ec 10%,
+      #0a1710a8 46%,
+      transparent 73%
+    );
+    pointer-events: none;
+  }
+  .reading {
+    padding-left: 165px;
+    --book-width: min(calc(88vw - 185px), 140dvh, 92rem);
+  }
+  .quick {
+    padding-inline: 190px 100px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .world .playbook,
+  #portfolio button,
+  .quick {
+    transition: none;
+    animation: none;
+  }
+}
+/* On narrow screens keep the controls outside the reading area. */
+@media (max-width: 1023px), (orientation: portrait), (max-height: 610px) {
+  .is-quick {
+    background: #0c241e;
+  }
+  .quick {
+    inset: 74px 0 70px;
+    mask-image: linear-gradient(
+      transparent,
+      black 14px,
+      black calc(100% - 14px),
+      transparent
+    );
+  }
+  .quick section,
+  .identity {
+    padding-block: 2rem;
+  }
+
+  .quick .role-heading span {
+    margin-left: 0;
+  }
+}
+@media (max-height: 500px) {
+  .reading {
+    padding-block: 60px 50px;
+  }
+  .reading .playbook {
+    max-height: calc(100dvh - 110px);
+  }
+  .mode-switch {
+    bottom: 3px;
+  }
+  header,
+  .return {
+    top: 5px;
+  }
+  .quick {
+    inset: 52px 0 48px;
+  }
+}
