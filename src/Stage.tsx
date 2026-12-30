@@ -239,6 +239,8 @@ export function Stage({
   })
   const home = page === 'Home'
   const exploring = home || page === 'Booth'
+  const hinted = useRef(false)
+  const [showHint, setShowHint] = useState(false)
   const inputWasInside = useRef(false)
   const wheel = useRef(-Infinity)
   const limits = useRef({ min: 0, max: 0 })
@@ -341,8 +343,16 @@ export function Stage({
   }, [entering, go])
   useLayoutEffect(() => {
     setEntering(false)
-    if (page !== 'Home') seek(page === 'Booth' ? boothProgress : 0)
+    // Start closer on portrait phones without changing the orbit or zoom limits.
+    const phone = matchMedia(
+      '(pointer: coarse) and (max-width: 600px) and (orientation: portrait)',
+    ).matches
+    const start = phone ? 0.16 : boothProgress
+    if (page !== 'Home') seek(page === 'Booth' ? start : 0)
     else if (inputWasInside.current) seek(0)
+    const hint = page === 'Booth' && phone && !hinted.current
+    setShowHint(hint)
+    if (hint) hinted.current = true
     inputWasInside.current = page !== 'Home'
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
@@ -426,6 +436,11 @@ export function Stage({
         {home && !entering && <Invitation bubble={bubble} />}
         {home && <DoorGlints aura={aura} />}
       </div>
+      {showHint && !manual && page === 'Booth' && (
+        <div className="booth-hint" onAnimationEnd={() => setShowHint(false)}>
+          Swipe to look around <span aria-hidden="true">✦</span> Pinch to zoom
+        </div>
+      )}
       {home && <div className="shade" />}
       {(home || page === 'Booth') && (
         <div className="camera-keys">
