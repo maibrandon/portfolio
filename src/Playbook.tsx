@@ -234,6 +234,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const total = item.pages.length + (item.cover === false ? 0 : 1)
   const outside = useRef(false)
   const book = useRef<HTMLElement>(null)
+  const opened = useRef(false)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   function flip(direction: number) {
     const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -251,8 +252,22 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
           : state.page - (state.page % step),
       ),
     )
-    book.current?.focus({ preventScroll: true })
   }, [step])
+  useLayoutEffect(() => {
+    if (turn.hinge !== null) return
+    const article = book.current
+    if (!article) return
+    // A menu opened during a page turn keeps its own focus.
+    const current = document.activeElement
+    if (
+      opened.current &&
+      current !== document.body &&
+      !article.contains(current)
+    ) return
+    opened.current = true
+    article.querySelector<HTMLElement>('.leaf:not([inert]) .paper-text')
+      ?.focus({ preventScroll: true })
+  }, [first, step, turn.hinge])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
     const sheet = book.current?.querySelector('.turning')
