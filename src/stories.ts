@@ -144,7 +144,8 @@ export const leadership: Story[][] = [
       paragraphs: [
         'TMUCSA is the university’s largest culture club with over 300 members — we’re a dynamic community that brings together Chinese students from various backgrounds to foster cultural exchange, academic growth, and social connections. We provide a welcoming space for students to explore their cultural identity, engage in meaningful activities, and build lifelong friendships.',
         'I was privileged to serve TMUCSA as the President during the 2024-2025 school year, leading over 50 executives across six different departments. My vision was to create a strong bonded team full of friends and lifelong memories, and I’m both thankful and grateful to have done that!',
-        'I handed off the torch the year after to focus more on my career, before returning in my last year to advise the club and act as the Vice President of Corporate Relations. TMUCSA deeply contributed to the amazing university experience that I’ve had throughout my degree, and it has shaped who I am now :)',
+        'I handed off the torch the year after to focus more on my career, before returning in my last year to advise the club and act as the Vice President of Corporate Relations.',
+         'TMUCSA deeply contributed to the amazing university experience that I’ve had throughout my degree, and it has shaped who I am now :)',
       ],
     },
   ],

@@ -269,7 +269,6 @@ function Leaf({
       className="leaf"
       aria-label={'Page ' + (page + 1)}
     >
-      <div className="running-title">{entries && <Umbrella />}</div>
       <div ref={paper} className="paper-text" tabIndex={0}>
         {page === 0 && (
           <div className="title-page">
@@ -301,11 +300,6 @@ function Leaf({
           ) : (
             <StoryEntry story={entry} key={entry.title} />
           ),
-        )}
-        {item.pages.length > 1 && page === item.pages.length && (
-          <div className="book-ending" aria-hidden="true">
-            <Umbrella />
-          </div>
         )}
       </div>
       <footer>
