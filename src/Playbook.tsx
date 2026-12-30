@@ -7,22 +7,23 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { Person, contact } from './world'
+import type { BookPage, Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
 import { experience, type Role } from './experience'
 import { rolePages } from './rolePages'
-import { profiles, type Story } from './stories'
+import { projectPages } from './projectPages'
+import { profiles, projects, type Story } from './stories'
 import { LinkArrow } from './LinkArrow'
 import './playbook.css'
 
 function StoryEntry({ story }: { story: Story }) {
-  const destination = story.website ?? story.repository
+  const destination = story.website
   return (
     <div className="story">
       <div className={story.logo ? 'role-heading story-heading' : undefined}>
         {story.logo && <img src={story.logo} alt="" width="44" height="44" />}
         <div>
-          <h2>
+          <h2 className={story.repository ? 'project-heading' : undefined}>
             {destination ? (
               <a href={destination} target="_blank" rel="noopener noreferrer">
                 {story.title}
@@ -30,6 +31,18 @@ function StoryEntry({ story }: { story: Story }) {
               </a>
             ) : (
               story.title
+            )}
+            {story.repository && (
+              <a
+                className="project-repo"
+                href={story.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={story.title + ' on GitHub'}
+                title={story.title + ' on GitHub'}
+              >
+                <img src="/social/github.svg" alt="" width="21" height="21" />
+              </a>
             )}
           </h2>
           {story.subtitle && <p className="byline">{story.subtitle}</p>}
@@ -86,13 +99,9 @@ function StoryEntry({ story }: { story: Story }) {
   )
 }
 
-function SocialLinks({ project }: { project?: Story }) {
+function SocialLinks() {
   const links = [
-    [
-      'github',
-      project?.repository ? project.title + ' on GitHub' : 'GitHub',
-      project?.repository ?? profiles.github,
-    ],
+    ['github', 'GitHub', profiles.github],
     ['linkedin', 'LinkedIn', profiles.linkedin],
     ['x', 'X', profiles.x],
   ]
@@ -303,13 +312,7 @@ function Leaf({
         {entries && item.section === 'About' && (
           <h3 className="text-center font-bold">Let’s connect!</h3>
         )}
-        {entries && (
-          <SocialLinks
-            project={entries.find(
-              (entry): entry is Story => 'repository' in entry,
-            )}
-          />
-        )}
+        {entries && <SocialLinks />}
         <div className="folio" aria-hidden="true">
           {entries || page === 0 ? page + 1 : '✦'}
         </div>
@@ -318,16 +321,21 @@ function Leaf({
   )
 }
 
-function useRolePages(
+function useBookPages(
   book: React.RefObject<HTMLElement | null>,
-  enabled: boolean,
+  source: readonly BookPage[],
+  portrait: boolean,
 ) {
-  const [pages, setPages] = useState(experience)
+  const enabled = !portrait && (source === experience || source === projects)
+  const [pages, setPages] = useState(source)
   useLayoutEffect(() => {
     const article = book.current
     if (!enabled || !article) return
-    const roles = experience.flat()
-    const blocks = Array.from(article.querySelectorAll<HTMLElement>('.role'))
+    const isProject = source === projects
+    const ending = article.querySelector<HTMLElement>('.book-ending')
+    const blocks = Array.from(
+      article.querySelectorAll<HTMLElement>(isProject ? '.story' : '.role'),
+    )
     const paper = blocks[0].parentElement!
     // Measure natural block heights, independent of how they are grouped.
     const measure = () => {
@@ -336,12 +344,17 @@ function useRolePages(
         paper.clientHeight -
         parseFloat(css.paddingTop) -
         parseFloat(css.paddingBottom)
-      const next = rolePages(
-        roles,
-        blocks.map((block) => block.offsetHeight),
-        available - 2,
-        parseFloat(css.rowGap),
-      )
+      const heights = blocks.map((block) => block.offsetHeight)
+      const gap = parseFloat(css.rowGap)
+      const next = isProject
+        ? projectPages(
+            projects.flat(),
+            heights,
+            available - 2,
+            gap,
+            gap + (ending?.offsetHeight ?? 0),
+          )
+        : rolePages(experience.flat(), heights, available - 2, gap)
       setPages((previous) =>
         previous.length === next.length &&
         previous.every((page, i) => page.length === next[i].length)
@@ -351,11 +364,12 @@ function useRolePages(
     }
     const observer = new ResizeObserver(measure)
     observer.observe(paper)
+    if (ending) observer.observe(ending)
     blocks.forEach((block) => observer.observe(block))
     measure()
     return () => observer.disconnect()
-  }, [book, enabled, pages])
-  return enabled ? pages : experience
+  }, [book, enabled, pages, source])
+  return enabled ? pages : source
 }
 
 export function Playbook({ item, back }: { item: Book; back: () => void }) {
@@ -366,8 +380,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
   const book = useRef<HTMLElement>(null)
-  const grouped = useRolePages(book, item.pages === experience && !portrait)
-  const pages = item.pages === experience ? grouped : item.pages
+  const pages = useBookPages(book, item.pages, portrait)
   const layout = useRef({ pages, step })
   const bookmark = useRef<(typeof pages)[number][number] | undefined>(undefined)
   const [turn, setTurn] = useState(() => resting(0))
