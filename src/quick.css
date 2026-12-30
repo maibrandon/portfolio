@@ -1,0 +1,296 @@
+#portfolio button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#portfolio button svg {
+  height: 25px;
+  width: auto;
+}
+#portfolio i {
+  border: 1px solid #f3c677;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+#portfolio [aria-current] i {
+  background: #ffda89;
+  box-shadow: 0 0 9px #ffc85980;
+}
+.mode-switch {
+  position: absolute;
+  z-index: 4;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 0 20px;
+  line-height: 42px;
+  white-space: nowrap;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  color: #ffe4ab;
+  border: 1px solid #cfac68aa;
+  background: #412319f5;
+  border-radius: 24px;
+  box-shadow: 0 3px 14px #060d0980;
+}
+.mode-switch:hover {
+  background: #643323;
+  color: white;
+}
+.world,
+.quick {
+  position: absolute;
+  inset: 0;
+}
+.world {
+  transition: opacity 0.32s;
+}
+.world .playbook {
+  transition: scale 0.32s;
+}
+.world[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+.world[inert] .playbook {
+  scale: 0.96;
+}
+.reading {
+  padding-block: 70px 64px;
+}
+.reading .playbook {
+  max-height: calc(100dvh - 136px);
+}
+.quick {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.045' d='M0 0h160v160H0z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 70% 12%, #fffaf0, transparent 70%), #f6eddb;
+  scrollbar-color: #966846 #f6eddb;
+  scrollbar-width: thin;
+  animation: arrive 0.32s ease-out;
+  font:
+    clamp(1rem, 1.25vw, 1.125rem)/1.65 Georgia,
+    serif;
+  color: #39271f;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.quick,
+.quick section {
+  outline: none;
+}
+.column {
+  max-width: 43rem;
+  margin: auto;
+  width: 88%;
+}
+.identity {
+  padding: clamp(90px, 14vh, 170px) 0 3.5rem;
+}
+.identity h1 {
+  font:
+    italic clamp(2.55rem, 6vw, 5rem)/1.18 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  color: #562a1c;
+}
+.identity .umbrella {
+  float: right;
+  margin: 0;
+  width: 22%;
+  color: #734328;
+}
+.profiles {
+  display: flex;
+  gap: 1.6em;
+  margin-top: 1rem;
+}
+.quick a,
+.quick .story p a,
+.quick .story .byline,
+.quick .role-heading span,
+.quick li::marker {
+  color: #803c1c;
+}
+.quick a {
+  text-decoration: underline;
+  text-decoration-color: #99512490;
+  text-underline-offset: 0.26em;
+}
+.quick a:hover,
+.quick .story a:hover,
+.quick .story a:focus-visible {
+  color: #451609;
+  text-decoration-color: currentColor;
+}
+.quick section {
+  padding: 4.5rem 0;
+  border-top: 1px solid #9c643b66;
+}
+.quick section:last-child {
+  min-height: 100dvh;
+}
+.quick section > h2 {
+  font:
+    italic clamp(2.2rem, 4vw, 3.4rem)/1.1 Georgia,
+    serif;
+  color: #783719;
+  margin-bottom: 2rem;
+  letter-spacing: -0.025em;
+}
+.quick article + article {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #9c643b44;
+}
+.quick article h2 {
+  font-size: 1.35em;
+  color: #502619;
+}
+.quick .role {
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+}
+.quick .interview {
+  border-color: #dcb57166;
+  text-decoration: none;
+}
+.horn {
+  width: 83px;
+  margin: 12vh auto;
+  filter: drop-shadow(0 0 17px #becfff42);
+}
+@media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
+  .rail {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding-right: 24px;
+  }
+  .rail .toggle,
+  .rail nav strong {
+    display: none;
+  }
+  .rail #portfolio {
+    position: relative;
+    top: 0;
+    width: 132px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+    padding: 0;
+  }
+  .rail #portfolio button {
+    min-height: 40px;
+    padding: 0 5px;
+    color: #fff1d5;
+    opacity: 0.83;
+    transition: opacity 0.2s;
+    filter: drop-shadow(0 1px 1px #180b05) drop-shadow(0 0 3px #180b05cc);
+  }
+  .rail #portfolio button svg {
+    transition: translate 0.2s;
+  }
+  .rail #portfolio button:is(:hover, :focus-visible) svg {
+    translate: -4px;
+  }
+  .rail #portfolio button:hover,
+  .rail #portfolio button:focus-visible,
+  .rail #portfolio button[aria-current] {
+    opacity: 1;
+    background: none;
+  }
+  .is-quick .rail #portfolio button {
+    color: #532d1a;
+    filter: none;
+  }
+  .is-quick .rail #portfolio i {
+    border-color: #925b26;
+  }
+  .is-quick .rail #portfolio [aria-current] i {
+    background: #925b26;
+    box-shadow: none;
+  }
+  /* Only reserve the bottom row when the switch cannot fit beside the book. */
+  main:has(.rail) .reading {
+    padding-block: max(0px, calc(152px - 14dvh)) 0;
+  }
+  main:has(.rail) .reading .playbook {
+    max-height: none;
+  }
+  .quick {
+    padding-inline: 175px 190px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .world .playbook,
+  .rail #portfolio button,
+  .quick {
+    transition: none;
+    animation: none;
+  }
+}
+/* On narrow screens keep the controls outside the reading area. */
+@media (max-width: 1023px), (orientation: portrait), (max-height: 610px) {
+  .is-quick {
+    background: #f6eddb;
+  }
+  .quick {
+    inset: 74px 0 70px;
+    mask-image: linear-gradient(
+      transparent,
+      black 14px,
+      black calc(100% - 14px),
+      transparent
+    );
+  }
+  .quick section,
+  .identity {
+    padding-block: 2rem;
+  }
+
+  .quick .role-heading span {
+    margin-left: 0;
+  }
+}
+@media (max-height: 500px) {
+  .reading {
+    padding-block: 60px 50px;
+  }
+  .reading .playbook {
+    max-height: calc(100dvh - 110px);
+  }
+  .mode-switch {
+    bottom: 3px;
+  }
+  header,
+  .return {
+    top: 5px;
+  }
+  .quick {
+    inset: 52px 0 48px;
+  }
+}
+
+.is-quick :focus-visible {
+  outline-color: #8c481c;
+}
+.is-quick .toggle,
+.is-quick header:not(.rail) nav {
+  background: #412319;
+  box-shadow: 0 3px 12px #46250626;
+}
+.is-quick .mode-switch:focus-visible,
+.is-quick .toggle:focus-visible {
+  outline-color: #a25f29;
+}

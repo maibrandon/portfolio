@@ -223,10 +223,12 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
 }
 
 export function Stage({
+  paused,
   page,
   go,
   onReady,
 }: {
+  paused: boolean
   onReady: () => void
   page: string
   go: (s: string) => void
@@ -241,7 +243,7 @@ export function Stage({
     return controls
   })
   const home = page === 'Home'
-  const exploring = context === 'ready' && (home || page === 'Booth')
+  const exploring = !paused && context === 'ready' && (home || page === 'Booth')
   const hinted = useRef(new Set<string>())
   const [showHint, setShowHint] = useState(false)
   const visitedBooth = useRef(false)
@@ -408,7 +410,7 @@ export function Stage({
           resize={{ offsetSize: true }}
           orthographic
           shadows
-          frameloop="demand"
+          frameloop={paused ? 'never' : 'demand'}
           dpr={[1, 1.65]}
           gl={{ toneMapping: T.NoToneMapping }}
         >
@@ -478,8 +480,10 @@ export function Stage({
       {home && <div className="shade" />}
       {context !== 'ready' && (home || page === 'Booth') && (
         <div className="scene-recovery" role="status">
-          {context === 'lost' ? 'Restoring the pub…' : 'The 3D view is unavailable.'}
-          <p>You can still browse every section from Menu.</p>
+          {context === 'lost'
+            ? 'Restoring the pub…'
+            : 'The 3D view is unavailable.'}
+          <p>You can still browse every section in Simplified Mode.</p>
           {context === 'stalled' && (
             <button onClick={() => location.reload()}>Reload the pub</button>
           )}
@@ -490,9 +494,12 @@ export function Stage({
           {!home && (
             <button
               onKeyDown={(event) => {
-                if (event.repeat && event.key === 'Enter') event.preventDefault()
+                if (event.repeat && event.key === 'Enter')
+                  event.preventDefault()
               }}
-              onClick={() => room.current?.getObjectByName('thrower')?.userData.throwDart?.()}
+              onClick={() =>
+                room.current?.getObjectByName('thrower')?.userData.throwDart?.()
+              }
             >
               Throw dart
             </button>

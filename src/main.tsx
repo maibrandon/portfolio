@@ -1,6 +1,20 @@
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { createRoot } from 'react-dom/client'
+import './style.css'
+import { SectionLettering } from './SectionLettering'
+import { QuickView, sections } from './QuickView'
+import './quick.css'
+import { Playbook } from './Playbook'
+
 import { lazy, Suspense, Component, type ReactNode } from 'react'
 import { startIntro } from './intro'
-const reveal = startIntro()
+const direct = location.pathname === '/quick'
+if (direct) {
+  document.getElementById('intro')?.remove()
+  document.getElementById('startup-help')?.remove()
+  document.getElementById('root')!.inert = false
+}
+const reveal = direct ? () => {} : startIntro()
 const Stage = lazy(() =>
   import('./Stage').then(({ Stage }) => ({ default: Stage })),
 )
@@ -16,31 +30,64 @@ class SceneBoundary extends Component<{ children: ReactNode }> {
     return this.state.failed ? (
       <div role="status" className="pt-32 text-center">
         The pub couldn’t load in 3D. You can still explore Brandon’s portfolio
-        from the menu.
+        in Simplified Mode.
       </div>
     ) : (
       this.props.children
     )
   }
 }
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
-import { createRoot } from 'react-dom/client'
-import { people, contact } from './world'
-import './style.css'
-import { LinkArrow } from './LinkArrow'
-import { Playbook } from './Playbook'
-
-function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
+const desktop = matchMedia(
+  '(min-width: 1024px) and (min-height: 611px) and (orientation: landscape)',
+)
+function SectionNavigation({
+  reading,
+  page,
+  go,
+}: {
+  reading: boolean
+  page: string
+  go: (p: string) => void
+}) {
+  const [wide, setWide] = useState(desktop.matches)
+  useLayoutEffect(() => {
+    const book = reading && document.querySelector('.playbook')
+    function measure() {
+      setWide(
+        desktop.matches &&
+          (!book ||
+            window.innerWidth - book.getBoundingClientRect().right >= 170),
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (book) observer.observe(book)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [reading, page])
+  useEffect(() => {
+    function resize() {
+      set(false)
+    }
+    desktop.addEventListener('change', resize)
+    return () => desktop.removeEventListener('change', resize)
+  }, [])
   const [menu, set] = useState(false)
   const root = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const previous = useRef(page)
   useLayoutEffect(() => {
     if (page === 'Booth' && previous.current !== 'Home') {
-      toggle.current?.focus({ preventScroll: true })
+      const control = wide
+        ? root.current?.querySelector<HTMLButtonElement>('#portfolio button')
+        : toggle.current
+      control?.focus({ preventScroll: true })
     }
     previous.current = page
-  }, [page])
+  }, [page, wide])
   useEffect(() => {
     if (!menu) return
     const outside = (e: Event) => {
@@ -67,7 +114,7 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
     }
   }, [menu])
   return (
-    <header ref={root}>
+    <header ref={root} className={wide ? 'rail' : undefined}>
       <button
         ref={toggle}
         className="toggle"
@@ -89,11 +136,14 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
         </svg>
         Menu
       </button>
-      <nav id="portfolio" aria-label="Portfolio" hidden={!menu}>
+      <nav id="portfolio" aria-label="Portfolio" hidden={!wide && !menu}>
         <strong>
           Brandon Mai <span aria-hidden="true">✦</span>
         </strong>
-        {['Home', ...people.map((p) => p.section), 'Contact'].map((s) => (
+        {[
+          ...(!wide && location.pathname !== '/quick' ? ['Home'] : []),
+          ...sections.map((p) => p.section),
+        ].map((s) => (
           <button
             key={s}
             aria-current={s === page ? 'page' : undefined}
@@ -103,8 +153,9 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
               go(s)
             }}
           >
-            {s}
-            {s === 'Contact' && <LinkArrow />}
+            <span className="sr-only">{s}</span>
+            <SectionLettering section={s} />
+            <i aria-hidden="true" />
           </button>
         ))}
       </nav>
@@ -113,31 +164,116 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
 }
 function App() {
   const [page, go] = useState('Home')
-  const item = [...people, contact].find((p) => p.section === page)
+  const [quick, setQuick] = useState(direct)
+  const [loaded, setLoaded] = useState(!direct)
+  const [active, setActive] = useState(location.hash.slice(1))
+  const [destination, jump] = useState({ id: active })
+  const saved = useRef({ id: '', offset: 0 })
+  const item = sections.find((p) => p.section === page)
+  function navigate(id: string) {
+    setActive(id)
+    jump({ id })
+  }
+  function explore(section: string) {
+    setLoaded(true)
+    setQuick(false)
+    go(section)
+  }
+  function switchMode() {
+    if (quick) {
+      // The mounted world owns its location, independent of the scrolling view.
+      history.pushState({ page }, '', '/')
+      explore(page)
+    } else {
+      const id = item?.section.toLowerCase() ?? ''
+      history.replaceState({ page }, '', '/')
+      history.pushState(null, '', '/quick' + (id ? '#' + id : ''))
+      navigate(id)
+      setQuick(true)
+    }
+  }
   useEffect(() => {
+    function restore() {
+      if (location.pathname === '/quick') {
+        navigate(location.hash.slice(1))
+        setQuick(true)
+      } else explore(history.state?.page ?? 'Home')
+    }
+    const link = document.querySelector<HTMLAnchorElement>('#intro-quick')
+    function skip(e: MouseEvent) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      history.pushState(null, '', '/quick')
+      navigate('')
+      setQuick(true)
+    }
+    link?.addEventListener('click', skip)
+    window.addEventListener('popstate', restore)
+    return () => {
+      window.removeEventListener('popstate', restore)
+      link?.removeEventListener('click', skip)
+    }
+  }, [])
+  useEffect(() => {
+    if (quick) return
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') go(item ? 'Booth' : 'Home')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [item])
+  }, [item, quick])
   return (
-    <main>
-      <SceneBoundary>
-        <Suspense
-          fallback={
-            <div role="status" className="pt-32 text-center">
-              Lighting the pub…
-            </div>
-          }
-        >
-          <Stage onReady={reveal} {...{ page, go }} />
-        </Suspense>
-      </SceneBoundary>
-      <Navigation {...{ page, go }} />
-      {item && (
-        <Playbook key={item.section} item={item} back={() => go('Booth')} />
+    <main className={quick ? 'is-quick' : ''}>
+      <SectionNavigation
+        reading={!quick && !!item}
+        page={
+          quick
+            ? (sections.find((p) => p.section.toLowerCase() === active)
+                ?.section ?? '')
+            : page
+        }
+        go={(section) => {
+          if (!quick) return go(section)
+          const id = section.toLowerCase()
+          if (location.hash !== '#' + id)
+            history.pushState(null, '', '/quick#' + id)
+          navigate(id)
+        }}
+      />
+      {loaded && (
+        <div className="world" inert={quick}>
+          <SceneBoundary>
+            <Suspense
+              fallback={
+                <div role="status" className="pt-32 text-center">
+                  Lighting the pub…
+                </div>
+              }
+            >
+              <Stage paused={quick} onReady={reveal} {...{ page, go }} />
+            </Suspense>
+          </SceneBoundary>
+
+          {item && (
+            <Playbook
+              paused={quick}
+              key={item.section}
+              item={item}
+              back={() => go('Booth')}
+            />
+          )}
+        </div>
       )}
+      {quick && (
+        <QuickView
+          destination={destination}
+          saved={saved}
+          onActive={setActive}
+        />
+      )}
+      <button className="mode-switch" onClick={switchMode}>
+        {quick ? 'Explore Pub' : 'Simplified Mode'}
+      </button>
     </main>
   )
 }

@@ -16,7 +16,7 @@ import { profiles, projects, type Story } from './stories'
 import { LinkArrow } from './LinkArrow'
 import './playbook.css'
 
-function StoryEntry({ story }: { story: Story }) {
+export function StoryEntry({ story }: { story: Story }) {
   const destination = story.website
   return (
     <div className="story">
@@ -123,7 +123,7 @@ function SocialLinks() {
   )
 }
 
-function ExperienceEntry({ role }: { role: Role }) {
+export function ExperienceEntry({ role }: { role: Role }) {
   return (
     <div className="role">
       <div className="role-heading">
@@ -201,7 +201,7 @@ function subscribe(update: () => void) {
 }
 
 // A small printer's ornament inspired by the umbrella at the pub door.
-function Umbrella() {
+export function Umbrella() {
   return (
     <svg
       className="umbrella"
@@ -358,7 +358,15 @@ function useBookPages(
   return enabled ? pages : source
 }
 
-export function Playbook({ item, back }: { item: Book; back: () => void }) {
+export function Playbook({
+  item,
+  back,
+  paused,
+}: {
+  paused: boolean
+  item: Book
+  back: () => void
+}) {
   const showViewer = useSyncExternalStore(
     watchLayout,
     () => viewerLayout.matches,
@@ -402,13 +410,14 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     }
   }, [pages, step, first, turn.hinge])
   useLayoutEffect(() => {
-    if (turn.hinge !== null) return
+    if (paused || turn.hinge !== null) return
     const article = book.current
     if (!article) return
     // A menu opened during a page turn keeps its own focus.
     const current = document.activeElement
     if (
       opened.current &&
+      !current?.matches('.mode-switch') &&
       current !== document.body &&
       !article.contains(current)
     )
@@ -420,7 +429,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     // On the opening spread, keyboard scrolling should reach the first entry.
     const target = first === 0 && step === 2 ? pages[1] : pages[0]
     target?.focus({ preventScroll: true })
-  }, [first, step, turn.hinge])
+  }, [first, step, turn.hinge, paused])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
     const sheet = book.current?.querySelector('.turning')
@@ -469,7 +478,9 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
       <button className="return" onClick={back}>
         ← Back to booth
       </button>
-      {showViewer && 'name' in item && <Portrait p={item} />}
+      {showViewer &&
+        'name' in item &&
+        (paused ? <div className="guest-viewer" /> : <Portrait p={item} />)}
       <article
         className="playbook"
         ref={book}
