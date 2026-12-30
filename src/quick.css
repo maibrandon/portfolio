@@ -25,6 +25,7 @@
   bottom: max(14px, env(safe-area-inset-bottom));
   padding: 0 20px;
   line-height: 42px;
+  white-space: nowrap;
   font-family: Georgia, serif;
   font-size: 16px;
   color: #ffe4ab;
@@ -228,20 +229,12 @@
     background: #925b26;
     box-shadow: none;
   }
-  .reading {
+  /* Only reserve the bottom row when the switch cannot fit beside the book. */
+  main:has(.rail) .reading {
     padding-block: max(0px, calc(152px - 14dvh)) 0;
   }
-  .reading .playbook {
+  main:has(.rail) .reading .playbook {
     max-height: none;
-  }
-  /* Keep the original spread and its lower-left page turn clear. */
-  .world:not([inert]):has(.playbook) ~ .mode-switch {
-    width: min(9vw, 110px);
-    padding: 7px 4px;
-    line-height: 1.15;
-    font-size: 15px;
-    left: 1vw;
-    border-radius: 16px;
   }
   .quick {
     padding-inline: 175px 190px;
