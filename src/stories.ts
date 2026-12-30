@@ -3,7 +3,7 @@ export type Story = {
   subtitle?: string
   paragraphs: (string | (string | { text: string; href: string })[])[]
   bullets?: string[]
-  terms?: readonly (readonly [string, string])[]
+  logo?: string
   repository?: string
   website?: string
   interview?: string
@@ -142,27 +142,11 @@ export const leadership: Story[][] = [
     {
       title: 'TMUCSA',
       subtitle: 'Toronto Metropolitan University Chinese Student Association',
+      logo: '/tmucsa.png',
       paragraphs: [
-        'I joined CSA as a Marketing Associate at TMU. Five months later, I became President!',
-        'We bring students together to celebrate Chinese culture and meet people outside their programs. That can mean anything from a cultural celebration to a night out with friends.',
-        'After my term as President, I came back to work with our community partners as VP of Corporate Relations.',
-      ],
-    },
-  ],
-  [
-    {
-      title: 'Leading CSA',
-      terms: [
-        ['Vice President, Corporate Relations', 'Sep 2026 – Present'],
-        ['President', 'Feb 2024 – May 2025'],
-        ['Marketing Associate', 'Sep 2023 – Feb 2024'],
-      ] as const,
-      paragraphs: [
-        'As President, I led a club of 300+ members. Here’s what our team worked on together.',
-      ],
-      bullets: [
-        'Recruited six executives and led 50+ students across six departments to plan and run events.',
-        'Ran events and marketing campaigns that generated 500K+ impressions and $100K+ in revenue for local businesses.',
+        'TMUCSA is the university’s largest culture club with over 300 members — we’re a dynamic community that brings together Chinese students from various backgrounds to foster cultural exchange, academic growth, and social connections. We provide a welcoming space for students to explore their cultural identity, engage in meaningful activities, and build lifelong friendships.',
+        'I was privileged to serve TMUCSA as the President during the 2024-2025 school year, leading over 50 executives across six different departments. My vision was to create a strong bonded team full of friends and lifelong memories, and I’m both thankful and grateful to have done that!',
+        'I handed off the torch the year after to focus more on my career, before returning in my last year to advise the club and act as the Vice President of Corporate Relations. TMUCSA deeply contributed to the amazing university experience that I’ve had throughout my degree, and it has shaped who I am now :)',
       ],
     },
   ],
