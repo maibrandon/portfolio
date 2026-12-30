@@ -1,1 +1,1 @@
-export const introDuration = 3400
+export const introDuration = 3750
