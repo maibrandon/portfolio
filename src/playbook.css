@@ -86,7 +86,7 @@
   min-width: 0;
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   padding: clamp(1rem, 4dvh, 3rem) 0 1rem;
   border-radius: 5px 7% 4% 5px / 6px 3% 2% 6px;
   background:
@@ -109,7 +109,6 @@
 .single .leaf {
   border-radius: 5px;
 }
-.running-title,
 .folio {
   font:
     bold 0.8rem/1.4 Georgia,
@@ -435,13 +434,6 @@
   justify-content: flex-start;
   gap: 0.7em;
   padding-block: 0.65em;
-}
-.leaf:has(.role, .story) {
-  padding-top: 0.45rem;
-}
-.running-title .umbrella {
-  width: 3rem;
-  margin: 0 0 0 6%;
 }
 .role ul,
 .story ul {

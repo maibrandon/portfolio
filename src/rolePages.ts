@@ -25,5 +25,20 @@ export function rolePages(
       used = heights[i]
     }
   }
+  // The title occupies the first left page. Finish on a right page by
+  // splitting a packed final group, or sharing the last two short roles
+  // on a shallow spread where even individual roles already scroll.
+  const last = pages.at(-1)
+  if (last && pages.length % 2 === 0) {
+    if (last.length > 1) pages.push(last.splice(-1))
+    else if (
+      pages.length >= 4 &&
+      !pages.at(-2)?.[0].editions &&
+      !last[0].editions
+    ) {
+      pages[pages.length - 2].push(...last)
+      pages.pop()
+    }
+  }
   return pages
 }
