@@ -280,7 +280,7 @@ export function Stage({
       if (home && e.key === 'Escape') seek(0)
       if (!home && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault()
-        move(e.key === 'ArrowUp' ? 120 : -120, 1100, true)
+        move(e.key === 'ArrowUp' ? 120 : -120, 1100, !e.repeat)
       }
     }
     window.addEventListener('keydown', key)
