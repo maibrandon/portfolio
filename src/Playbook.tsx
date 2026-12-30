@@ -9,14 +9,26 @@ import {
 } from 'react'
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
-import type { Role } from './experience'
-import type { Story } from './stories'
+import { experience, type Role } from './experience'
+import { rolePages } from './rolePages'
+import { profiles, type Story } from './stories'
+import { LinkArrow } from './LinkArrow'
 import './playbook.css'
 
 function StoryEntry({ story }: { story: Story }) {
+  const destination = story.website ?? story.repository
   return (
     <div className="story">
-      <h2>{story.title}</h2>
+      <h2>
+        {destination ? (
+          <a href={destination} target="_blank" rel="noopener noreferrer">
+            {story.title}
+            <LinkArrow />
+          </a>
+        ) : (
+          story.title
+        )}
+      </h2>
       {story.subtitle && <p className="byline">{story.subtitle}</p>}
       {story.terms && (
         <dl>
@@ -28,8 +40,25 @@ function StoryEntry({ story }: { story: Story }) {
           ))}
         </dl>
       )}
-      {story.paragraphs.map((text) => (
-        <p key={text}>{text}</p>
+      {story.paragraphs.map((paragraph, i) => (
+        <p key={i}>
+          {typeof paragraph === 'string'
+            ? paragraph
+            : paragraph.map((part) =>
+                typeof part === 'string' ? (
+                  part
+                ) : (
+                  <a
+                    key={part.href}
+                    href={part.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {part.text}
+                  </a>
+                ),
+              )}
+        </p>
       ))}
       {story.bullets && (
         <ul>
@@ -38,15 +67,54 @@ function StoryEntry({ story }: { story: Story }) {
           ))}
         </ul>
       )}
-      {story.links && (
-        <div className="story-links">
-          {story.links.map(([label, url]) => (
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-              {label} ↗
-            </a>
-          ))}
-        </div>
+      {story.interview && (
+        <a
+          className="interview"
+          href={story.interview}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="/tmu-interview.jpg" width="818" height="613" alt="" />
+          <span>
+            <small>TMU interview</small>
+            <strong>
+              Balancing badminton, classes and my{' '}
+              <span className="whitespace-nowrap">
+                internship
+                <LinkArrow />
+              </span>
+            </strong>
+          </span>
+        </a>
       )}
+    </div>
+  )
+}
+
+function SocialLinks({ project }: { project?: Story }) {
+  const links = [
+    [
+      'github',
+      project?.repository ? project.title + ' on GitHub' : 'GitHub',
+      project?.repository ?? profiles.github,
+    ],
+    ['linkedin', 'LinkedIn', profiles.linkedin],
+    ['x', 'X', profiles.x],
+  ]
+  return (
+    <div className="social-links">
+      {links.map(([icon, label, url]) => (
+        <a
+          key={icon}
+          href={url}
+          aria-label={label}
+          title={label}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src={'/social/' + icon + '.svg'} width="19" height="19" alt="" />
+        </a>
+      ))}
     </div>
   )
 }
@@ -89,6 +157,7 @@ function ExperienceEntry({ role }: { role: Role }) {
                 height="210"
               />
               {feature}
+              <LinkArrow />
             </a>
           ))}
         </div>
@@ -168,8 +237,7 @@ function Leaf({
   page: number
   active: boolean
 }) {
-  const cover = item.cover !== false
-  const entries = item.pages[cover ? page - 1 : page]
+  const entries = item.pages[page - 1]
   const paper = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const node = paper.current
@@ -189,7 +257,7 @@ function Leaf({
       observer.disconnect()
       node.removeEventListener('scroll', update)
     }
-  }, [active])
+  }, [active, entries])
   return (
     <section
       inert={!active}
@@ -197,11 +265,9 @@ function Leaf({
       className="leaf"
       aria-label={'Page ' + (page + 1)}
     >
-      <div className="running-title">
-        {cover ? page > 0 && item.section : <Umbrella />}
-      </div>
+      <div className="running-title">{entries && <Umbrella />}</div>
       <div ref={paper} className="paper-text" tabIndex={0}>
-        {cover && page === 0 ? (
+        {page === 0 && (
           <div className="title-page">
             <div className="plate">
               <svg
@@ -224,21 +290,74 @@ function Leaf({
             </div>
             <Umbrella />
           </div>
-        ) : (
-          entries?.map((entry) =>
-            'company' in entry ? (
-              <ExperienceEntry role={entry} key={entry.title} />
-            ) : (
-              <StoryEntry story={entry} key={entry.title} />
-            ),
-          )
+        )}
+        {entries?.map((entry) =>
+          'company' in entry ? (
+            <ExperienceEntry role={entry} key={entry.title} />
+          ) : (
+            <StoryEntry story={entry} key={entry.title} />
+          ),
+        )}
+        {!entries && page > 0 && (
+          <div className="title-page">
+            <Umbrella />
+          </div>
         )}
       </div>
-      <div className="folio" aria-hidden="true">
-        {entries || !page ? page + 1 : '✦'}
-      </div>
+      <footer>
+        {entries && (
+          <SocialLinks
+            project={entries.find(
+              (entry): entry is Story => 'repository' in entry,
+            )}
+          />
+        )}
+        <div className="folio" aria-hidden="true">
+          {entries || page === 0 ? page + 1 : '✦'}
+        </div>
+      </footer>
     </section>
   )
+}
+
+function useRolePages(
+  book: React.RefObject<HTMLElement | null>,
+  enabled: boolean,
+) {
+  const [pages, setPages] = useState(experience)
+  useLayoutEffect(() => {
+    const article = book.current
+    if (!enabled || !article) return
+    const roles = experience.flat()
+    const blocks = Array.from(article.querySelectorAll<HTMLElement>('.role'))
+    const paper = blocks[0].parentElement!
+    // Measure natural block heights, independent of how they are grouped.
+    const measure = () => {
+      const css = getComputedStyle(paper)
+      const available =
+        paper.clientHeight -
+        parseFloat(css.paddingTop) -
+        parseFloat(css.paddingBottom)
+      const next = rolePages(
+        roles,
+        blocks.map((block) => block.offsetHeight),
+        available - 2,
+        parseFloat(css.rowGap),
+      )
+      setPages((previous) =>
+        previous.length === next.length &&
+        previous.every((page, i) => page.length === next[i].length)
+          ? previous
+          : next,
+      )
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(paper)
+    blocks.forEach((block) => observer.observe(block))
+    measure()
+    return () => observer.disconnect()
+  }, [book, enabled, pages])
+  return enabled ? pages : experience
 }
 
 export function Playbook({ item, back }: { item: Book; back: () => void }) {
@@ -248,12 +367,15 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   )
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
-  const lastSinglePage = useRef(0)
+  const book = useRef<HTMLElement>(null)
+  const grouped = useRolePages(book, item.pages === experience && !portrait)
+  const pages = item.pages === experience ? grouped : item.pages
+  const layout = useRef({ pages, step })
+  const bookmark = useRef<(typeof pages)[number][number] | undefined>(undefined)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
-  const total = item.pages.length + (item.cover === false ? 0 : 1)
+  const total = pages.length + 1
   const outside = useRef(false)
-  const book = useRef<HTMLElement>(null)
   const opened = useRef(false)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   function flip(direction: number) {
@@ -262,17 +384,26 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     book.current?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
-    // Return to the same leaf if the reader rotates back without flipping.
-    if (!portrait) lastSinglePage.current = turn.page
-    const saved = lastSinglePage.current
-    setTurn((state) =>
-      resting(
-        portrait && Math.floor(saved / 2) === Math.floor(state.page / 2)
-          ? saved
-          : state.page - (state.page % step),
-      ),
-    )
-  }, [step])
+    // Track the entry, not its page number, when a resize changes the spread.
+    if (layout.current.pages !== pages || layout.current.step !== step) {
+      layout.current = { pages, step }
+      const saved = bookmark.current
+      const page = saved
+        ? pages.findIndex((entries) => entries.includes(saved)) + 1
+        : 0
+      setTurn(resting(page - (page % step)))
+    } else if (turn.hinge === null) {
+      const saved = bookmark.current
+      if (
+        !saved ||
+        !pages
+          .slice(Math.max(0, first - 1), first + step - 1)
+          .some((entries) => entries.includes(saved))
+      ) {
+        bookmark.current = pages[first - 1]?.[0]
+      }
+    }
+  }, [pages, step, first, turn.hinge])
   useLayoutEffect(() => {
     if (turn.hinge !== null) return
     const article = book.current
@@ -283,10 +414,15 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
       opened.current &&
       current !== document.body &&
       !article.contains(current)
-    ) return
+    )
+      return
     opened.current = true
-    article.querySelector<HTMLElement>('.leaf:not([inert]) .paper-text')
-      ?.focus({ preventScroll: true })
+    const pages = article.querySelectorAll<HTMLElement>(
+      '.leaf:not([inert]) .paper-text',
+    )
+    // On the opening spread, keyboard scrolling should reach the first entry.
+    const target = first === 0 && step === 2 ? pages[1] : pages[0]
+    target?.focus({ preventScroll: true })
   }, [first, step, turn.hinge])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
@@ -312,7 +448,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   function leaf(page: number) {
     return (
       <Leaf
-        item={item}
+        item={{ ...item, pages }}
         page={page}
         active={page >= first && page < first + step && page < total}
       />
@@ -407,10 +543,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              {portrait && item.cover !== false && first === 0 && (
-                <span>Read </span>
-              )}
-              →
+              {portrait && first === 0 && <span>Read </span>}→
             </button>
           )}
         </div>

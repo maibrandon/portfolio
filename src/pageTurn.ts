@@ -1,4 +1,4 @@
-// All positions count leaves, including the title. Only one sheet moves at a
+// Positions include the section title page. Only one sheet moves at a
 // time. A second tap queues another turn, while an opposite tap reverses it.
 export type Turn = { page: number; hinge: number | null; goal: number }
 export function resting(page: number): Turn {

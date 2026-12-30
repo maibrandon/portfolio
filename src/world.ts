@@ -10,7 +10,7 @@ import { experience, type Role } from './experience.ts'
 
 // Each inner array is one paper page. Group shorter entries together.
 export type BookPage = readonly (Story | Role)[]
-type Section = { section: string; cover?: boolean; pages: readonly BookPage[] }
+type Section = { section: string; pages: readonly BookPage[] }
 export type Person = Section & { name: string; x: number; z: number }
 export const people: Person[] = [
   {
@@ -18,7 +18,6 @@ export const people: Person[] = [
     section: 'About',
     x: -3.55,
     z: 2.25,
-    cover: false,
     pages: about,
   },
   {
@@ -26,7 +25,6 @@ export const people: Person[] = [
     section: 'Experience',
     x: 0,
     z: 0,
-    cover: false,
     pages: experience,
   },
   {
@@ -34,7 +32,6 @@ export const people: Person[] = [
     section: 'Projects',
     x: 3.68,
     z: 1.98,
-    cover: false,
     pages: projects,
   },
   {
@@ -42,7 +39,6 @@ export const people: Person[] = [
     section: 'Interests',
     x: 1.95,
     z: 0,
-    cover: false,
     pages: interests,
   },
   {
@@ -50,7 +46,6 @@ export const people: Person[] = [
     section: 'Leadership',
     x: -1.95,
     z: 0,
-    cover: false,
     pages: leadership,
   },
 ]
