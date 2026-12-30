@@ -393,7 +393,8 @@ function Entry() {
           </group>
         </group>
       ))}
-      <group position={[0, 5.19, 0.24]}>
+      <group position={[0, 5.33, 0.33]}>
+        {box(0, 0, -0.30, 1.68, 0.52, 0.58, '#204932')}
         <Panel map={wayOut} w={1.68} h={0.52} />
       </group>
       {box(0, 0.04, 1.23, 4.74, 0.062, 1.94, '#352e23')}
