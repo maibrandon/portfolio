@@ -456,7 +456,7 @@ export function Stage({
         {home && !entering && <Invitation bubble={bubble} />}
         {home && <DoorGlints aura={aura} />}
       </div>
-      {showHint && !manual && !entering && exploring && (
+      {showHint && exploring && (
         <div
           key={page}
           className={home ? 'camera-hint street-hint' : 'camera-hint'}
