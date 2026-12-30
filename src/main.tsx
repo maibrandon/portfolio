@@ -38,7 +38,12 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
     const outside = (e: Event) => {
       if (!root.current?.contains(e.target as Node)) set(false)
     }
-    const escape = (e: KeyboardEvent) => {
+    const menuKey = (e: KeyboardEvent) => {
+      // The scene listens on window. Keep native menu scrolling available.
+      if (e.key.startsWith('Arrow')) {
+        e.stopPropagation()
+        return
+      }
       if (e.key !== 'Escape') return
       e.stopImmediatePropagation()
       set(false)
@@ -46,11 +51,11 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
     }
     document.addEventListener('pointerdown', outside, true)
     document.addEventListener('focusin', outside)
-    window.addEventListener('keydown', escape, true)
+    window.addEventListener('keydown', menuKey, true)
     return () => {
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('focusin', outside)
-      window.removeEventListener('keydown', escape, true)
+      window.removeEventListener('keydown', menuKey, true)
     }
   }, [menu])
   return (
