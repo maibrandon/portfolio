@@ -208,10 +208,23 @@
     #ffedbc 95%
   );
 }
-.corner:focus-visible,
-.paper-text:focus-visible {
+.corner:focus-visible {
   outline: 2px solid #6c2518;
   outline-offset: -4px;
+}
+/* Show which page receives keyboard scrolling without framing its text. */
+.paper-text:focus-visible {
+  outline: none;
+}
+.paper-text:focus-visible + footer .folio {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+.paper-text:focus-visible + footer .folio::before,
+.paper-text:focus-visible + footer .folio::after {
+  height: 3px;
+  background: currentColor;
+  forced-color-adjust: none;
 }
 /* A sheet keeps the same front and back for its entire lifetime.
    The transform has one timing curve across the spine. */
