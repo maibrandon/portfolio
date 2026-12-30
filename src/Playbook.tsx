@@ -326,7 +326,6 @@ function useBookPages(
     const article = book.current
     if (!enabled || !article) return
     const isProject = source === projects
-    const ending = article.querySelector<HTMLElement>('.book-ending')
     const blocks = Array.from(
       article.querySelectorAll<HTMLElement>(isProject ? '.story' : '.role'),
     )
@@ -341,13 +340,7 @@ function useBookPages(
       const heights = blocks.map((block) => block.offsetHeight)
       const gap = parseFloat(css.rowGap)
       const next = isProject
-        ? projectPages(
-            projects.flat(),
-            heights,
-            available - 2,
-            gap,
-            gap + (ending?.offsetHeight ?? 0),
-          )
+        ? projectPages(projects.flat(), heights, available - 2, gap)
         : rolePages(experience.flat(), heights, available - 2, gap)
       setPages((previous) =>
         previous.length === next.length &&
@@ -358,7 +351,6 @@ function useBookPages(
     }
     const observer = new ResizeObserver(measure)
     observer.observe(paper)
-    if (ending) observer.observe(ending)
     blocks.forEach((block) => observer.observe(block))
     measure()
     return () => observer.disconnect()

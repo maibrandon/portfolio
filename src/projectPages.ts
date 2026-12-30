@@ -5,14 +5,12 @@ export function projectPages(
   heights: number[],
   available: number,
   gap: number,
-  ending: number,
 ) {
   const pages: Story[][] = []
   let used = 0
   for (const [i, project] of projects.entries()) {
     const page = pages.at(-1)
-    const reserve = i === projects.length - 1 ? ending : 0
-    if (page && used + gap + heights[i] + reserve <= available) {
+    if (page && used + gap + heights[i] <= available) {
       page.push(project)
       used += gap + heights[i]
     } else {
