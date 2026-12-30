@@ -23,7 +23,7 @@ class SceneBoundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { people, contact } from './world'
 import './style.css'
@@ -33,6 +33,13 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
   const [menu, set] = useState(false)
   const root = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const previous = useRef(page)
+  useLayoutEffect(() => {
+    if (page === 'Booth' && previous.current !== 'Home') {
+      toggle.current?.focus({ preventScroll: true })
+    }
+    previous.current = page
+  }, [page])
   useEffect(() => {
     if (!menu) return
     const outside = (e: Event) => {
