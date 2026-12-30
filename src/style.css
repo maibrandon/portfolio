@@ -330,3 +330,19 @@ nav button[aria-current] {
 @media (orientation: landscape), (min-width: 601px) {
   .booth-hint { visibility: hidden }
 }
+
+.scene-recovery {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 2rem;
+  background: #10251d;
+  font: 1.1rem/1.6 Georgia, serif;
+}
+.scene-recovery button {
+  padding: 0.8rem;
+  color: #ffdc96;
+  text-decoration: underline;
+}

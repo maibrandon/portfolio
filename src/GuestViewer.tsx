@@ -1,12 +1,14 @@
+import { ContextRecovery, type ContextStatus } from './ContextRecovery'
 import { Canvas } from '@react-three/fiber'
 import { gsap } from 'gsap'
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import type { Group } from 'three'
 import { GuestBody, trousers } from './GuestBody'
 import { FriendLegs } from './FriendModel'
 import type { Person } from './world'
 
 export default function GuestViewer({ p }: { p: Person }) {
+  const [context, report] = useState<ContextStatus>('ready')
   const model = useRef<Group>(null)
   const draw = useRef(() => {})
   const drag = useRef<{ id: number; x: number } | null>(null)
@@ -33,6 +35,7 @@ export default function GuestViewer({ p }: { p: Person }) {
   return (
     <div
       className="guest-viewer"
+      style={{ visibility: context === 'ready' ? 'visible' : 'hidden' }}
       role="group"
       aria-label={p.name}
       onTouchStart={(e) => e.stopPropagation()}
@@ -65,6 +68,7 @@ export default function GuestViewer({ p }: { p: Person }) {
             draw.current = () => invalidate()
           }}
         >
+          <ContextRecovery report={report} />
           <hemisphereLight intensity={1.65} groundColor="#d79a77" />
           <directionalLight
             position={[3, 5, 4]}
