@@ -12,11 +12,11 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 
 ## Editing the world
 
-- Edit people, copy, prop placements and orthographic views in src/world.ts. Each section is shared by Navigation and Guest. Home shows Exterior, Booth shows Interior and a section adds an HTML panel. Escape steps back.
+- Edit section assignments, prop placements and orthographic views in src/world.ts. Each section is shared by Navigation and Guest. Home shows Exterior, Booth shows Interior and a section adds an HTML panel. Escape steps back.
 - For a decorative object, export a GLB from Blender with the pivot at its base. Place it in public/models and add an entry to props, for example `{scene:'booth',url:'/models/cup.glb',position:[0.5,1.88,2],scale:1}`. Y points up. Add `section:'Interests'` to make it open that existing section. Use a matching HTML action for new destinations.
 - The interactive pub stays at the origin. Edit the two neighboring storefronts in `src/block.ts`. To replace the bookshop, change its entry to `{ x: -13, z: 0, url: '/models/shop.glb', scale: 1 }`. Use a ground-level pivot centered on the footprint, face +Z, and aim for a footprint of 12 × 7 world units. The sidewalk starts at Z = 3. Use the existing street props list in `src/world.ts` for additional interactive objects. The shop windows and neighboring doors are decorative.
 - Replace Figure inside Guest in src/Interior.tsx with a Suspense-wrapped Model using your GLB. Keep Guest for positioning, pointer events and hover feedback. Import Model from src/SceneProps.tsx. Model uses Drei useGLTF and Clone. Keep textures small, reuse materials and test on mobile. No GLB is bundled yet.
-- Before launch supply the résumé, work history, leadership and contact information. Review the sample copy in world.ts.
+- Work history, leadership and contact pages are populated. Before publishing, confirm dates, current roles, claims and profile links with the owner. Keep private résumé files out of the repo.
 - Check desktop and phone layouts. Try entering by door and scroll, skip, select each guest, return, and use keyboard navigation with reduced motion. Verify direct links in the menu while the scene loads.
 
 ## Interior layout and guests
@@ -104,9 +104,18 @@ Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera 
 
 ## Character Playbooks
 
-In `src/world.ts`, each character owns a separate `pages` list. The title page is generated automatically. Each inner array represents one content page. For example, `pages: [[largeProject], [smallProject, anotherSmallProject]]` puts one project on the first content page and two on the second. Each entry has a unique title within its page and a body of plain text. Split long entries at meaningful breaks. Oversized text scrolls within its page so increased font sizes remain usable.
+Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. Contact is a separate menu entry. The five character books use `cover: false` and begin with content. Contact keeps the generated cover.
 
-Test Projects from both the menu and Barney. Check the page corners, left and right arrow keys, and horizontal swipes. Rotate a phone mid-book and confirm the same page remains visible. Portrait uses one page, wider landscape views use two. Check that switching characters opens the new title and that Escape returns to the booth.
+Each inner array is one page. Add a new array for another page or place two short stories in one array. Keep titles unique within a page. The renderer in `src/Playbook.tsx` uses the company field to distinguish a role from a story.
+
+- **Experience** — Edit a Role in `src/experience.ts`. For example, to revise an internship date range, change its `dates` string and leave the surrounding page array intact. Keep one role per page. The logo key selects `public/experience/<logo>.png`. Optional Editions links use a season key for `public/experience/<season>.jpg`, a feature label and a destination URL. Check the image alt text in the renderer when adding another year.
+- **Stories** — Edit `src/stories.ts` for other sections, including the contact links in `connect`. To add a project, insert a page like this in `projects`, replacing the example details with a public repository. The repo helper uses the profile URL in this file.
+
+```ts
+[{ title: 'Example project', paragraphs: ['What I built and why.'], links: [repo('example')] }],
+```
+
+Run `npm run build` and preview with `npm run dev`. Open the edited book from the menu and its character when available. Check portrait and narrow views (one page), short landscape and desktop (two pages in landscape from 640 CSS pixels). Try increased text size, scrolling to the last link, turning pages by keyboard and swipe, rotating mid-page and returning with Escape. Verify images and external destinations after a turn.
 
 ## Opening title
 
