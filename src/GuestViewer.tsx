@@ -1,11 +1,73 @@
 import { ContextRecovery, type ContextStatus } from './ContextRecovery'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import { useRef, useEffect, useState } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group } from 'three'
+import { viewerGaze } from './viewerGaze'
 import { GuestBody, trousers } from './GuestBody'
 import { FriendLegs } from './FriendModel'
 import type { Person } from './world'
+
+function HeadTracking({
+  model,
+  busy,
+}: {
+  model: React.RefObject<Group | null>
+  busy: () => boolean
+}) {
+  const canvas = useThree((state) => state.gl.domElement)
+  const invalidate = useThree((state) => state.invalidate)
+  const pointer = useRef<{ dx: number; dy: number } | null>(null)
+  const joint = useRef<{ rotation: Group['rotation']; rest: number } | null>(
+    null,
+  )
+  useEffect(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const events = new AbortController()
+    const options = { signal: events.signal }
+    function reset() {
+      pointer.current = null
+      invalidate()
+    }
+    function move(e: PointerEvent) {
+      if (e.pointerType !== 'mouse' || reduced.matches || e.buttons) return
+      const rect = canvas.getBoundingClientRect()
+      pointer.current = {
+        dx: (e.clientX - rect.left - rect.width / 2) / window.innerWidth,
+        dy: (e.clientY - rect.top - rect.height * 0.31) / window.innerHeight,
+      }
+      invalidate()
+    }
+    window.addEventListener('pointermove', move, options)
+    window.addEventListener('blur', reset, options)
+    canvas.addEventListener('pointerdown', reset, options)
+    document.documentElement.addEventListener('pointerleave', reset, options)
+    reduced.addEventListener('change', reset, options)
+    return () => events.abort()
+  }, [canvas, invalidate])
+
+  useFrame((_, delta) => {
+    const body = model.current
+    if (!body) return
+    if (!joint.current) {
+      const neck = body.getObjectByName('neck')
+      if (!neck) return
+      joint.current = { rotation: neck.rotation, rest: neck.rotation.y }
+    }
+    const { rotation, rest } = joint.current
+    const cursor = pointer.current
+    const { x, y } =
+      cursor && !busy()
+        ? viewerGaze(cursor.dx, cursor.dy, body.rotation.y, rest)
+        : { x: 0, y: rest }
+    const dt = Math.min(delta, 0.05)
+    rotation.x = MathUtils.damp(rotation.x, x, 10, dt)
+    rotation.y = MathUtils.damp(rotation.y, y, 10, dt)
+    if (Math.abs(rotation.x - x) + Math.abs(rotation.y - y) > 0.001)
+      invalidate()
+  })
+  return null
+}
 
 export default function GuestViewer({ p }: { p: Person }) {
   const [context, report] = useState<ContextStatus>('ready')
@@ -30,6 +92,7 @@ export default function GuestViewer({ p }: { p: Person }) {
       duration: reduce ? 0 : intro ? 2.7 : 0.35,
       ease: intro ? 'power1.inOut' : 'power2.out',
       onUpdate: () => draw.current(),
+      onComplete: () => draw.current(),
     })
   }
   return (
@@ -83,7 +146,8 @@ export default function GuestViewer({ p }: { p: Person }) {
           <group
             ref={(node) => {
               model.current = node
-              if (node && !tween.current) rotate(2 * Math.PI, true)
+              if (node && !tween.current && !drag.current)
+                rotate(2 * Math.PI, true)
             }}
             position-y={-1.1}
             rotation-y={-0.19}
@@ -92,6 +156,10 @@ export default function GuestViewer({ p }: { p: Person }) {
             <FriendLegs barney={p.name === 'Barney'} pants={trousers(p)} />
             <GuestBody p={p} />
           </group>
+          <HeadTracking
+            model={model}
+            busy={() => !!drag.current || !!tween.current?.isActive()}
+          />
         </Canvas>
       </div>
       <div className="rotate-controls">
