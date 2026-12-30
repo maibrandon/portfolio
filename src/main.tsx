@@ -27,6 +27,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { people, contact } from './world'
 import './style.css'
+import { LinkArrow } from './LinkArrow'
 import { Playbook } from './Playbook'
 
 function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
@@ -103,7 +104,7 @@ function Navigation({ page, go }: { page: string; go: (p: string) => void }) {
             }}
           >
             {s}
-            {s === 'Contact' ? ' ↗' : ''}
+            {s === 'Contact' && <LinkArrow />}
           </button>
         ))}
       </nav>

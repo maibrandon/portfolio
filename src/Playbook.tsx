@@ -11,6 +11,7 @@ import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
 import type { Role } from './experience'
 import type { Story } from './stories'
+import { LinkArrow } from './LinkArrow'
 import './playbook.css'
 
 function StoryEntry({ story }: { story: Story }) {
@@ -42,7 +43,7 @@ function StoryEntry({ story }: { story: Story }) {
         <div className="story-links">
           {story.links.map(([label, url]) => (
             <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-              {label} ↗
+              {label} <LinkArrow />
             </a>
           ))}
         </div>
@@ -89,6 +90,7 @@ function ExperienceEntry({ role }: { role: Role }) {
                 height="210"
               />
               {feature}
+              <LinkArrow />
             </a>
           ))}
         </div>
@@ -168,8 +170,7 @@ function Leaf({
   page: number
   active: boolean
 }) {
-  const cover = item.cover !== false
-  const entries = item.pages[cover ? page - 1 : page]
+  const entries = item.pages[page]
   const paper = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const node = paper.current
@@ -197,41 +198,40 @@ function Leaf({
       className="leaf"
       aria-label={'Page ' + (page + 1)}
     >
-      <div className="running-title">
-        {cover ? page > 0 && item.section : <Umbrella />}
-      </div>
+      <div className="running-title">{entries && <Umbrella />}</div>
       <div ref={paper} className="paper-text" tabIndex={0}>
-        {cover && page === 0 ? (
+        {page === 0 && (
+          <div className="plate">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 320 120"
+              preserveAspectRatio="none"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path
+                strokeWidth="1.6"
+                d="M16 2H304V14H318V106H304V118H16V106H2V14H16Z"
+              />
+              <path
+                strokeWidth=".65"
+                d="M20 6H300V18H314V102H300V114H20V102H6V18H20Z"
+              />
+            </svg>
+            <h1>{item.section}</h1>
+          </div>
+        )}
+        {entries?.map((entry) =>
+          'company' in entry ? (
+            <ExperienceEntry role={entry} key={entry.title} />
+          ) : (
+            <StoryEntry story={entry} key={entry.title} />
+          ),
+        )}
+        {!entries && (
           <div className="title-page">
-            <div className="plate">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 320 120"
-                preserveAspectRatio="none"
-                fill="none"
-                stroke="currentColor"
-              >
-                <path
-                  strokeWidth="1.6"
-                  d="M16 2H304V14H318V106H304V118H16V106H2V14H16Z"
-                />
-                <path
-                  strokeWidth=".65"
-                  d="M20 6H300V18H314V102H300V114H20V102H6V18H20Z"
-                />
-              </svg>
-              <h1>{item.section}</h1>
-            </div>
             <Umbrella />
           </div>
-        ) : (
-          entries?.map((entry) =>
-            'company' in entry ? (
-              <ExperienceEntry role={entry} key={entry.title} />
-            ) : (
-              <StoryEntry story={entry} key={entry.title} />
-            ),
-          )
         )}
       </div>
       <div className="folio" aria-hidden="true">
@@ -251,7 +251,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const lastSinglePage = useRef(0)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
-  const total = item.pages.length + (item.cover === false ? 0 : 1)
+  const total = item.pages.length
   const outside = useRef(false)
   const book = useRef<HTMLElement>(null)
   const opened = useRef(false)
@@ -283,9 +283,11 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
       opened.current &&
       current !== document.body &&
       !article.contains(current)
-    ) return
+    )
+      return
     opened.current = true
-    article.querySelector<HTMLElement>('.leaf:not([inert]) .paper-text')
+    article
+      .querySelector<HTMLElement>('.leaf:not([inert]) .paper-text')
       ?.focus({ preventScroll: true })
   }, [first, step, turn.hinge])
   useLayoutEffect(() => {
@@ -407,9 +409,6 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              {portrait && item.cover !== false && first === 0 && (
-                <span>Read </span>
-              )}
               →
             </button>
           )}

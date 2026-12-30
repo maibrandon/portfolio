@@ -104,7 +104,7 @@ Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera 
 
 ## Character Playbooks
 
-Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. Contact is a separate menu entry. The five character books use `cover: false` and begin with content. Contact keeps the generated cover.
+Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. Contact is a separate menu entry. Each section starts with a framed heading above its first entry on the same page.
 
 Each inner array is one page. Add a new array for another page or place two short stories in one array. Keep titles unique within a page. The renderer in `src/Playbook.tsx` uses the company field to distinguish a role from a story.
 
