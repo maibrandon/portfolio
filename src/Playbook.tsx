@@ -300,6 +300,9 @@ function Leaf({
         )}
       </div>
       <footer>
+        {entries && item.section === 'About' && (
+          <h3 className="text-center font-bold">Let’s connect!</h3>
+        )}
         {entries && (
           <SocialLinks
             project={entries.find(

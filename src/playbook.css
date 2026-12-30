@@ -129,6 +129,39 @@
   flex-direction: column;
   gap: 1.5rem;
 }
+/* Keep native scrolling and a generous grab area around the brass thumb. */
+@media (forced-colors: none) {
+  .paper-text {
+    scrollbar-color: #92582e transparent;
+    scrollbar-width: thin;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .paper-text {
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+    }
+    .paper-text::-webkit-scrollbar {
+      width: 14px;
+      background: transparent;
+    }
+    .paper-text::-webkit-scrollbar-track {
+      margin-block: 5px;
+      background: linear-gradient(#85502a40, #85502a40) center / 2px 100% no-repeat;
+    }
+    .paper-text::-webkit-scrollbar-thumb {
+      min-height: 36px;
+      border-inline: 4px solid transparent;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #87502b, #b57b3e 45%, #905329) padding-box;
+    }
+    .paper-text::-webkit-scrollbar-thumb:hover {
+      background: #814221 padding-box;
+    }
+    .paper-text::-webkit-scrollbar-thumb:active {
+      background: #622d19 padding-box;
+    }
+  }
+}
 .paper-text > * {
   flex: none;
 }

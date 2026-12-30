@@ -21,25 +21,16 @@ export const about: Story[][] = [
     {
       title: 'Hey, I’m Brandon! 👋',
       paragraphs: [
-        'I’m in my last year of computer science at Toronto Metropolitan University!',
-        'I recently spent eight months on Shopify’s Retail Payments Features team, where I led the Tap to Pay settings redesign for Shopify POS. Before that, I spent a year at theScore, first in QA and then working on ESPN livestreams.',
-        'Outside of code, I spent four years playing varsity badminton at TMU and served as president of our Chinese Student Association.',
-      ],
-    },
-  ],
-  [
-    {
-      title: 'How I like to work',
-      paragraphs: [
-        'I do my best work on fast-paced teams where I can own a feature, ship often (like, really often), and see how people use what I’ve built.',
-        'Most of my work has been on the client side. I love seeing a change come to life on screen. Now I want to get deeper into the backend, especially distributed systems and infrastructure.',
+        'I’m currently in my last year of computer science at Toronto Metropolitan University!',
+        'I recently spent eight months at Shopify on the Retail Payments Features 🛍️ team, where I owned and led the Tap to Pay settings redesign for Shopify POS and built agentic workflows and AI-powered solutions. Previously, I interned at theScore on the Sportsbook Features team working on livestreaming ESPN :)',
+        'I’m ambitious, goal-driven, and I do my best work in fast-paced teams where I can take ownership, ship often (like, really often), and see the impact of what I build.',
+        'Most of my work has been on the client side, and I really enjoy seeing what I build come to life and how it shapes the experience for real users. I’m looking to broaden my experience across the stack, especially in backend development, distributed systems, and infrastructure.',
         [
-          'Lately, I’ve been experimenting with ',
-          { text: 'Pi', href: 'https://pi.dev/' },
-          ' to see where coding agents fit into my own workflow. I also built ',
-          { text: 'Anki Agent', href: repo('anki-agent') },
-          ' to help me study!',
+          'Lately, I’ve been exploring agentic workflows with ',
+          { text: 'Pi', href: 'https://pi.dev' },
+          ', learning new ways to make agents part of my own development setup.',
         ],
+        'Outside of software engineering, I spent four years playing varsity badminton at TMU! 🏸',
       ],
     },
   ],
