@@ -303,7 +303,7 @@ nav button[aria-current] {
   );
 }
 
-.booth-hint {
+.camera-hint {
   position: absolute;
   bottom: max(10%, calc(env(safe-area-inset-bottom) + 20px));
   width: 100%;
@@ -313,22 +313,34 @@ nav button[aria-current] {
   font: 15px Georgia, serif;
   color: #fff4dc;
   text-shadow: 0 1px 4px #281308, 0 0 12px #281308;
-  animation: booth-hint 5s both;
+  animation: camera-hint 5s both;
 }
-.booth-hint span {
+.street-hint {
+  animation-name: street-hint;
+  text-shadow: 0 1px 3px #130b05, 0 0 6px #130b05, 0 0 14px #130b05;
+}
+/* Start the countdown only after the intro has finished fading out. */
+#intro ~ #root .street-hint {
+  animation-play-state: paused;
+}
+.camera-hint span {
   margin: 0 0.45em;
   color: #ffda92;
   font-size: 0.8em;
 }
-@keyframes booth-hint {
+@keyframes camera-hint {
   0%, 23%, 100% { opacity: 0 }
   32%, 90% { opacity: 1 }
 }
+@keyframes street-hint {
+  0%, 100% { opacity: 0 }
+  8%, 92% { opacity: 1 }
+}
 @media (prefers-reduced-motion: reduce) {
-  .booth-hint { animation-timing-function: step-end }
+  .camera-hint { animation-timing-function: step-end }
 }
 @media (orientation: landscape), (min-width: 601px) {
-  .booth-hint { visibility: hidden }
+  .camera-hint { visibility: hidden }
 }
 
 .scene-recovery {

@@ -46,6 +46,8 @@ try {
       }
       await page.goto('http://localhost:5174/')
       await page.waitForSelector('.invitation')
+      // The scene mounts behind the intro, which still owns pointer input.
+      await page.waitForSelector('#intro', { state: 'detached' })
       console.log(
         'GPU',
         await page.evaluate(() => {
