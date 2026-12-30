@@ -146,7 +146,7 @@ nav button[aria-current] {
   box-shadow: 0 0 4px #ffda9244;
   pointer-events: none;
 }
-.guest-labels button:is(:hover, :focus-visible) {
+.guest-labels button:focus-visible {
   background: #203e32;
   box-shadow: inset 0 0 0 1px #ffda92a0;
 }
