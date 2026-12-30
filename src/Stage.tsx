@@ -15,6 +15,7 @@ import {
 import { gsap } from 'gsap'
 import { DoorGlints, Exterior } from './Exterior'
 import { SceneProps } from './SceneProps'
+import { GuestLabels, LabelPositions } from './GuestLabels'
 import { Interior } from './Interior'
 import { boothProgress, openingProgress, people, views } from './world'
 import * as T from 'three'
@@ -309,6 +310,7 @@ export function Stage({
       setYaw(input.yaw)
     }
   }
+  const labels = useRef<HTMLDivElement>(null)
   const room = useRef<T.Group>(null)
   const bubble = useRef<HTMLDivElement>(null)
   const aura = useRef<HTMLDivElement>(null)
@@ -362,7 +364,7 @@ export function Stage({
       visitedBooth.current = true
     }
     const hint =
-      (page === 'Home' || page === 'Booth') && phone && !hinted.current.has(page)
+      (page === 'Home' || page === 'Booth') && !hinted.current.has(page)
     setShowHint(hint)
     if (hint) hinted.current.add(page)
     inputWasInside.current = page !== 'Home'
@@ -446,19 +448,31 @@ export function Stage({
               <Room go={go} paused={page !== 'Booth'} />
             </group>
           )}
+          {page === 'Booth' && <LabelPositions room={room} labels={labels} />}
           {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
         </Canvas>
+        {page === 'Booth' && <GuestLabels labels={labels} go={go} />}
         {home && !entering && <Invitation bubble={bubble} />}
         {home && <DoorGlints aura={aura} />}
       </div>
-      {showHint && !manual && !entering && exploring && (
+      {showHint && exploring && (
         <div
           key={page}
           className={home ? 'camera-hint street-hint' : 'camera-hint'}
           onAnimationEnd={() => setShowHint(false)}
         >
-          Swipe to look around <span aria-hidden="true">✦</span> Pinch to zoom
+          {matchMedia('(pointer: coarse)').matches ? (
+            <>
+              Swipe to look around <span aria-hidden="true">✦</span> Pinch to
+              zoom
+            </>
+          ) : (
+            <>
+              Drag to look around <span aria-hidden="true">✦</span> Scroll to
+              zoom
+            </>
+          )}
         </div>
       )}
       {home && <div className="shade" />}

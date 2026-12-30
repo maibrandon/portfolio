@@ -8,7 +8,6 @@ import { useBoothWalk } from './useBoothWalk'
 import { FriendLegs } from './FriendModel'
 import { StaticParts } from './StaticParts'
 import { memo, useState, useEffect } from 'react'
-import { Html } from '@react-three/drei'
 import { PubRoom, Chair, Candle } from './PubRoom'
 import { box, ball, cyl, row, paint } from './parts'
 import { people, type Person } from './world'
@@ -128,13 +127,6 @@ function Guest({
       }}
     >
       <Figure p={p} />
-      {hover && (
-        <Html center position={[0, 3.14, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="label">
-            {p.name} · {p.section}
-          </div>
-        </Html>
-      )}
     </group>
   )
 }
