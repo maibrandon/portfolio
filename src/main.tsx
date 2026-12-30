@@ -80,7 +80,10 @@ function SectionNavigation({
   const toggle = useRef<HTMLButtonElement>(null)
   const previous = useRef(page)
   useLayoutEffect(() => {
-    if (page === 'Booth' && previous.current !== 'Home') {
+    if (
+      (page === 'Booth' || page === 'Home') &&
+      sections.some((entry) => entry.section === previous.current)
+    ) {
       const control = wide
         ? root.current?.querySelector<HTMLButtonElement>('#portfolio button')
         : toggle.current
@@ -171,6 +174,11 @@ function SectionNavigation({
 }
 function App() {
   const [page, go] = useState('Home')
+  // Switching between books never changes the scene they were opened from.
+  const origin = useRef<'Home' | 'Booth'>('Home')
+  useLayoutEffect(() => {
+    if (page === 'Home' || page === 'Booth') origin.current = page
+  }, [page])
   const [quick, setQuick] = useState(direct)
   const [loaded, setLoaded] = useState(!direct)
   const [active, setActive] = useState(location.hash.slice(1))
@@ -224,7 +232,7 @@ function App() {
   useEffect(() => {
     if (quick) return
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') go(item ? 'Booth' : 'Home')
+      if (e.key === 'Escape') go(item ? origin.current : 'Home')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -266,7 +274,10 @@ function App() {
               paused={quick}
               key={item.section}
               item={item}
-              back={() => go('Booth')}
+              backLabel={
+                origin.current === 'Home' ? 'Back to street' : 'Back to booth'
+              }
+              back={() => go(origin.current)}
             />
           )}
         </div>
