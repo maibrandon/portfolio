@@ -15,7 +15,7 @@ function ease(t: number) {
 function breeze(ctx: Brush, t: number) {
   ctx.save()
   const gust = phase(t, 0.12, 0.94)
-  ctx.globalAlpha = Math.sin(Math.PI * gust) ** 2
+  ctx.globalAlpha = 0.38 * Math.sin(Math.PI * gust) ** 2
   ctx.lineCap = 'round'
   for (const [i, y] of [520, 565, 460].entries()) {
     const front = phase(t, 0.17 + i * 0.046, 0.84 + i * 0.05)
@@ -39,12 +39,12 @@ function breeze(ctx: Brush, t: number) {
 
 // Use a fixed path per leaf so exported frames stay deterministic.
 function leaves(ctx: Brush, t: number) {
-  for (let i = 0; i < 6; i++) {
-    const u = phase(t, 0.12 + i * 0.065, 0.69 + i * 0.06)
+  for (let i = 0; i < 3; i++) {
+    const u = phase(t, 0.12 + i * 0.095, 0.79 + i * 0.08)
     if (!u || u === 1) continue
     const angle = u * 8 + i * 2.4
     ctx.save()
-    ctx.globalAlpha = Math.sin(Math.PI * u) ** 0.7
+    ctx.globalAlpha = 0.55 * Math.sin(Math.PI * u) ** 0.7
     ctx.translate(
       1340 - 1270 * u + 48 * Math.cos(angle),
       502 + 64 * Math.sin(angle) - (245 + (i % 3) * 95) * u * u,
@@ -70,20 +70,20 @@ function drawCanopy(ctx: Brush, t: number) {
   // Preserve the opening roll at its original speed.
   const seconds = (t * introDuration) / 1000
   const roll = 1 - (1 - phase(seconds, 0, 1.292)) ** 2
-  // The first gust tips the canopy over. A smaller wobble follows as it
+  // The breeze gently tips the canopy. A smaller wobble follows as it
   // rolls back onto the rim and recedes towards the far curb.
   const away = phase(seconds, 1, introDuration / 1000)
   const depth = ease(away)
   const rock = (start: number, end: number) =>
     Math.sin(Math.PI * phase(away, start, end)) ** 2
-  const dip = rock(0, 0.57)
-  const rebound = rock(0.41, 0.81)
+  const dip = rock(0, 0.65)
+  const rebound = rock(0.43, 0.88)
   const wobble = rock(0.66, 1)
-  const turn = 0.31 - 0.52 * roll + 2.2 * depth + 0.3 * dip
-  const tilt = -0.46 - 0.87 * dip + 0.63 * rebound - 0.48 * wobble + 0.22 * depth
-  const radius = (240 - 8 * roll) / (1 + 1.12 * depth)
-  const x = 672 + 93 * roll - 128 * dip - 96 * depth + 46 * rebound
-  const water = 655 - 91 * depth
+  const turn = 0.31 - 0.52 * roll + 1.55 * depth + 0.14 * dip
+  const tilt = -0.46 - 0.5 * dip + 0.32 * rebound - 0.19 * wobble + 0.14 * depth
+  const radius = (240 - 8 * roll) / (1 + 0.84 * depth)
+  const x = 672 + 93 * roll - 65 * dip - 78 * depth + 22 * rebound
+  const water = 655 - 76 * depth
   const project = (u: number, v: number, z: number): Point => {
     const across = u * Math.cos(tilt) + z * Math.sin(tilt)
     return [
