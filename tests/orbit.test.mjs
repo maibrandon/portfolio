@@ -138,6 +138,15 @@ test('pinch can reverse at the door without accidentally entering', () => {
   assert.equal(input.move(90, 200, true, false, true), 0)
   assert.equal(input.move(-60, 200, true, false, true), 0.3)
 })
+test('one interior pinch can reverse repeatedly at bird’s-eye without exiting', () => {
+  const input = createOrbitInput()
+  input.reset(0.5)
+  for (let pass = 0; pass < 2; pass++) {
+    assert.equal(input.move(-120, 200, false, pass === 0, true), 1)
+    assert.equal(input.move(-90, 200, false, false, true), 1)
+    assert.equal(input.move(100, 200, false, false, true), 0.5)
+  }
+})
 test('a deliberate pinch exits the booth once and consumes the remaining motion', () => {
   const input = createOrbitInput()
   input.reset(0.5)

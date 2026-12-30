@@ -28,7 +28,10 @@ export function createOrbitInput(overviewAngle = 0) {
       fresh: boolean,
       pinch = false,
     ) {
-      if (fresh) {
+      // At bird’s-eye, block continued outward motion to guard the exit,
+      // but let the same two fingers immediately zoom back into the room.
+      const reversing = pinch && !outside && progress === 1 && pixels > 0
+      if (fresh || reversing) {
         crossing = 0
         blocked = false
       }
