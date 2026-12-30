@@ -117,14 +117,15 @@ function SectionNavigation({
     <header ref={root} className={wide ? 'rail' : undefined}>
       <button
         ref={toggle}
+        aria-label={menu ? 'Close menu' : 'Menu'}
         className="toggle"
         aria-controls="portfolio"
         aria-expanded={menu}
         onClick={() => set(!menu)}
       >
         <svg
-          width="19"
-          height="19"
+          width="26"
+          height="26"
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
@@ -134,12 +135,18 @@ function SectionNavigation({
         >
           <path d={menu ? 'M4 4L16 16M4 16L16 4' : 'M2 4H18M2 10H14M2 16H18'} />
         </svg>
-        Menu
       </button>
+      {menu && !wide && (
+        <div
+          aria-hidden="true"
+          className="menu-backdrop"
+          onClick={() => {
+            set(false)
+            toggle.current?.focus()
+          }}
+        />
+      )}
       <nav id="portfolio" aria-label="Portfolio" hidden={!wide && !menu}>
-        <strong>
-          Brandon Mai <span aria-hidden="true">✦</span>
-        </strong>
         {[
           ...(!wide && location.pathname !== '/quick' ? ['Home'] : []),
           ...sections.map((p) => p.section),

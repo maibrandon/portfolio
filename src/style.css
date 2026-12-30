@@ -44,65 +44,66 @@ header {
   z-index: 5;
   color: #ffe2a4;
 }
-.toggle,
-nav {
-  background: linear-gradient(#203e32, #0d241e);
-  border: 1px solid #c89854;
-  box-shadow:
-    inset 0 0 0 3px #12271e,
-    inset 0 0 0 4px #dbaf6459,
-    0 5px 16px #10080266;
-  border-radius: 12px;
-}
 .toggle {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font:
-    bold 16px Georgia,
-    serif;
-  padding: 0 18px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
   height: 46px;
+  color: #fff4dc;
+  border-radius: 50%;
+  background: #21150e66;
+  backdrop-filter: blur(8px);
 }
-.toggle:hover,
 .toggle[aria-expanded='true'] {
-  color: #fff5d4;
-  border-color: #ffda8c;
+  background: none;
+  backdrop-filter: none;
 }
-nav {
-  position: absolute;
-  top: 54px;
-  right: 0;
-  padding: 12px;
-  width: min(230px, 90vw);
-  max-height: calc(100dvh - 90px - env(safe-area-inset-top));
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #180f0aba;
+  backdrop-filter: blur(14px);
+  touch-action: none;
+}
+header:not(.rail) nav {
+  position: fixed;
+  right: max(32px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(164px, 44vw, 206px);
+  max-height: calc(100dvh - 2 * max(72px, env(safe-area-inset-top)));
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 6px;
 }
-nav strong {
-  display: flex;
-  justify-content: space-between;
-  font:
-    bold 21px Georgia,
-    serif;
-  border-bottom: 1px solid #ffda8c47;
-  margin: 5px 10px 7px;
-  padding-bottom: 12px;
-}
-nav button {
-  display: block;
-  text-align: left;
+header:not(.rail) #portfolio button {
+  min-height: clamp(44px, 7.3dvh, 62px);
   color: #fff4dc;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 6px;
+  opacity: 0.85;
+  border-radius: 5px;
 }
-nav button:hover,
-nav button:focus-visible,
-nav button[aria-current] {
-  background: #ffdc9f12;
+header:not(.rail) #portfolio button svg {
+  height: clamp(28px, 7.6vw, 36px);
+}
+header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
+  opacity: 1;
   color: #ffda98;
+}
+@media (max-height: 500px) {
+  header:not(.rail) nav {
+    right: max(88px, env(safe-area-inset-right));
+    max-height: calc(100dvh - 12px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-backdrop, header:not(.rail) nav {
+    animation: menu-in 180ms ease-out;
+  }
+  @keyframes menu-in {
+    from { opacity: 0; }
+  }
 }
 .guest-labels {
   position: absolute;
