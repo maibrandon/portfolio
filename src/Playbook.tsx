@@ -19,27 +19,22 @@ function StoryEntry({ story }: { story: Story }) {
   const destination = story.website ?? story.repository
   return (
     <div className="story">
-      <h2>
-        {destination ? (
-          <a href={destination} target="_blank" rel="noopener noreferrer">
-            {story.title}
-            <LinkArrow />
-          </a>
-        ) : (
-          story.title
-        )}
-      </h2>
-      {story.subtitle && <p className="byline">{story.subtitle}</p>}
-      {story.terms && (
-        <dl>
-          {story.terms.map(([role, date]) => (
-            <div key={role}>
-              <dt>{role}</dt>
-              <dd>{date}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <div className={story.logo ? 'role-heading story-heading' : undefined}>
+        {story.logo && <img src={story.logo} alt="" width="44" height="44" />}
+        <div>
+          <h2>
+            {destination ? (
+              <a href={destination} target="_blank" rel="noopener noreferrer">
+                {story.title}
+                <LinkArrow />
+              </a>
+            ) : (
+              story.title
+            )}
+          </h2>
+          {story.subtitle && <p className="byline">{story.subtitle}</p>}
+        </div>
+      </div>
       {story.paragraphs.map((paragraph, i) => (
         <p key={i}>
           {typeof paragraph === 'string'
