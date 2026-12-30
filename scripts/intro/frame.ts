@@ -1,3 +1,4 @@
+import { introDuration } from '../../src/introTiming.ts'
 // Orthographic projection in a 1600 × 900 frame. Keep the intro independent
 // of the lazy WebGL bundle so the same shot works without a GPU.
 type Point = [number, number]
@@ -66,14 +67,23 @@ function leaves(ctx: Brush, t: number) {
 }
 
 function drawCanopy(ctx: Brush, t: number) {
-  const roll = 1 - (1 - phase(t, 0, 0.38)) ** 2
-  const lift = phase(t, 0.29, 1)
-  const sail = ease(lift)
-  const bank = Math.sin(Math.PI * sail)
-  const turn = 0.31 - 0.52 * roll + 1.62 * sail
-  const tilt = -0.46 - 0.64 * bank
-  const radius = 240 - 8 * roll - 86 * sail
-  const x = 672 + 93 * roll - 585 * lift ** 1.65
+  // Preserve the opening roll at its original speed.
+  const seconds = (t * introDuration) / 1000
+  const roll = 1 - (1 - phase(seconds, 0, 1.292)) ** 2
+  // The first gust tips the canopy over. A smaller wobble follows as it
+  // rolls back onto the rim and recedes towards the far curb.
+  const away = phase(seconds, 1, introDuration / 1000)
+  const depth = ease(away)
+  const rock = (start: number, end: number) =>
+    Math.sin(Math.PI * phase(away, start, end)) ** 2
+  const dip = rock(0, 0.57)
+  const rebound = rock(0.41, 0.81)
+  const wobble = rock(0.66, 1)
+  const turn = 0.31 - 0.52 * roll + 2.2 * depth + 0.3 * dip
+  const tilt = -0.46 - 0.87 * dip + 0.63 * rebound - 0.48 * wobble + 0.22 * depth
+  const radius = (240 - 8 * roll) / (1 + 1.12 * depth)
+  const x = 672 + 93 * roll - 128 * dip - 96 * depth + 46 * rebound
+  const water = 655 - 91 * depth
   const project = (u: number, v: number, z: number): Point => {
     const across = u * Math.cos(tilt) + z * Math.sin(tilt)
     return [
@@ -92,13 +102,11 @@ function drawCanopy(ctx: Brush, t: number) {
   // Blend contact between adjacent ribs instead of snapping at each corner.
   const bottom = Math.max(...rim.map((p) => p[1]))
   const base =
-    655 -
+    water -
     bottom -
     5 * Math.log(rim.reduce((sum, p) => sum + Math.exp((p[1] - bottom) / 5), 0))
   ctx.save()
-  // Leave the pavement tangentially, then let the centre follow a free arc.
-  const height = 423 - 652 * lift ** 1.45 - 34 * Math.sin(Math.PI * sail)
-  ctx.translate(0, base + (height - base) * ease(phase(lift, 0, 0.24)))
+  ctx.translate(0, base)
   function line(points: Point[], width: number, color: string) {
     ctx.beginPath()
     for (const [px, py] of points) ctx.lineTo(px, py)
@@ -160,6 +168,7 @@ function drawCanopy(ctx: Brush, t: number) {
   }
   line([peak, project(0, 0, 0.51)], radius * 0.048, '#3b2511')
   ctx.restore()
+  return water
 }
 
 function reflection(
@@ -216,16 +225,11 @@ export async function prepare() {
   bg.fillRect(0, 520, 1600, 380)
   return (t: number) => {
     layer.clearRect(0, 0, 1600, 900)
-    drawCanopy(layer, t)
+    const water = drawCanopy(layer, t)
     frame.drawImage(bg.canvas, 0, 0, 1600, 900)
     breeze(frame, t)
     frame.drawImage(layer.canvas, 0, 0, 1600, 900)
-    reflection(
-      frame,
-      layer.canvas,
-      655,
-      0.24 * (1 - ease(phase(t, 0.31, 0.62))),
-    )
+    reflection(frame, layer.canvas, water, 0.24)
     leaves(frame, t)
     return frame.canvas.toDataURL('image/jpeg', 0.98).split(',')[1]
   }
