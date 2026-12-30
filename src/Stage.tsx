@@ -507,8 +507,30 @@ export function Stage({
           {home && (progress > 0 || yaw !== 0 || tilt !== 0) ? (
             <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
-            <button onClick={() => (home ? seek(1) : go('Home'))}>
-              {home ? 'View whole building' : 'Return to street'}
+            <button
+              className={home ? undefined : 'outside-link'}
+              onClick={() => (home ? seek(1) : go('Home'))}
+            >
+              {home ? (
+                'View whole building'
+              ) : (
+                <>
+                  <svg
+                    aria-hidden="true"
+                    width="17"
+                    height="16"
+                    viewBox="0 0 17 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 3 1 8l5 5M1 8h15" />
+                  </svg>
+                  Outside
+                </>
+              )}
             </button>
           )}
         </div>
