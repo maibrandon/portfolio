@@ -181,10 +181,9 @@ function App() {
   }
   function switchMode() {
     if (quick) {
-      const current = sections.find((p) => p.section.toLowerCase() === active)
-      const next = current?.section ?? (item ? 'Home' : page)
-      history.pushState({ page: next }, '', '/')
-      explore(next)
+      // The mounted world owns its location, independent of the scrolling view.
+      history.pushState({ page }, '', '/')
+      explore(page)
     } else {
       const id = item?.section.toLowerCase() ?? ''
       history.replaceState({ page }, '', '/')
