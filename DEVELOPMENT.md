@@ -109,10 +109,10 @@ Start in `src/world.ts` to find the section and its data source. Ted opens About
 Each inner array is one page. Add a new array for another page or place two short stories in one array. Keep titles unique within a page. The renderer in `src/Playbook.tsx` uses the company field to distinguish a role from a story.
 
 - **Experience** — Edit a Role in `src/experience.ts`. For example, to revise an internship date range, change its `dates` string and leave the surrounding page array intact. Keep one role per page. The logo key selects `public/experience/<logo>.png`. Optional Editions links use a season key for `public/experience/<season>.jpg`, a feature label and a destination URL. Check the image alt text in the renderer when adding another year.
-- **Stories** — Edit `src/stories.ts` for other sections, including the contact links in `connect`. To add a project, insert a page like this in `projects`, replacing the example details with a public repository. The repo helper uses the profile URL in this file.
+- **Stories** — Edit `src/stories.ts` for other sections, including the shared footer URLs in `profiles`. Keep one project per page so the GitHub icon points to its repository. The optional `website` overrides the title destination. To add a project, insert a page like this in `projects`, replacing the example details with a public repository. The repo helper uses the profile URL in this file.
 
 ```ts
-[{ title: 'Example project', paragraphs: ['What I built and why.'], links: [repo('example')] }],
+[{ title: 'Example project', paragraphs: ['What I built and why.'], repository: repo('example') }],
 ```
 
 Run `npm run build` and preview with `npm run dev`. Open the edited book from the menu and its character when available. Check portrait and narrow views (one page), short landscape and desktop (two pages in landscape from 640 CSS pixels). Try increased text size, scrolling to the last link, turning pages by keyboard and swipe, rotating mid-page and returning with Escape. Verify images and external destinations after a turn.

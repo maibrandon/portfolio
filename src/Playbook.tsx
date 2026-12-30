@@ -10,14 +10,24 @@ import {
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
 import type { Role } from './experience'
-import type { Story } from './stories'
+import { profiles, type Story } from './stories'
 import { LinkArrow } from './LinkArrow'
 import './playbook.css'
 
 function StoryEntry({ story }: { story: Story }) {
+  const destination = story.website ?? story.repository
   return (
     <div className="story">
-      <h2>{story.title}</h2>
+      <h2>
+        {destination ? (
+          <a href={destination} target="_blank" rel="noopener noreferrer">
+            {story.title}
+            <LinkArrow />
+          </a>
+        ) : (
+          story.title
+        )}
+      </h2>
       {story.subtitle && <p className="byline">{story.subtitle}</p>}
       {story.terms && (
         <dl>
@@ -29,8 +39,25 @@ function StoryEntry({ story }: { story: Story }) {
           ))}
         </dl>
       )}
-      {story.paragraphs.map((text) => (
-        <p key={text}>{text}</p>
+      {story.paragraphs.map((paragraph, i) => (
+        <p key={i}>
+          {typeof paragraph === 'string'
+            ? paragraph
+            : paragraph.map((part) =>
+                typeof part === 'string' ? (
+                  part
+                ) : (
+                  <a
+                    key={part.href}
+                    href={part.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {part.text}
+                  </a>
+                ),
+              )}
+        </p>
       ))}
       {story.bullets && (
         <ul>
@@ -39,15 +66,51 @@ function StoryEntry({ story }: { story: Story }) {
           ))}
         </ul>
       )}
-      {story.links && (
-        <div className="story-links">
-          {story.links.map(([label, url]) => (
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-              {label} <LinkArrow />
-            </a>
-          ))}
-        </div>
+      {story.interview && (
+        <a
+          className="interview"
+          href={story.interview}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="/tmu-interview.jpg" width="818" height="613" alt="" />
+          <span>
+            <small>TMU interview</small>
+            <strong>
+              Balancing badminton, classes and my{' '}
+              <span className="whitespace-nowrap">internship<LinkArrow /></span>
+            </strong>
+          </span>
+        </a>
       )}
+    </div>
+  )
+}
+
+function SocialLinks({ project }: { project?: Story }) {
+  const links = [
+    [
+      'github',
+      project?.repository ? project.title + ' on GitHub' : 'GitHub',
+      project?.repository ?? profiles.github,
+    ],
+    ['linkedin', 'LinkedIn', profiles.linkedin],
+    ['x', 'X', profiles.x],
+  ]
+  return (
+    <div className="social-links">
+      {links.map(([icon, label, url]) => (
+        <a
+          key={icon}
+          href={url}
+          aria-label={label}
+          title={label}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src={'/social/' + icon + '.svg'} width="19" height="19" alt="" />
+        </a>
+      ))}
     </div>
   )
 }
@@ -234,9 +297,18 @@ function Leaf({
           </div>
         )}
       </div>
-      <div className="folio" aria-hidden="true">
-        {entries || !page ? page + 1 : '✦'}
-      </div>
+      <footer>
+        {entries && (
+          <SocialLinks
+            project={entries.find(
+              (entry): entry is Story => 'repository' in entry,
+            )}
+          />
+        )}
+        <div className="folio" aria-hidden="true">
+          {entries ? page + 1 : '✦'}
+        </div>
+      </footer>
     </section>
   )
 }
