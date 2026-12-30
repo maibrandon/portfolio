@@ -1,4 +1,5 @@
 #portfolio button {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -175,8 +176,7 @@
     transform: translateY(-50%);
     padding-right: 24px;
   }
-  .rail .toggle,
-  .rail nav strong {
+  .rail .toggle {
     display: none;
   }
   .rail #portfolio {
@@ -285,10 +285,21 @@
 .is-quick :focus-visible {
   outline-color: #8c481c;
 }
-.is-quick .toggle,
-.is-quick header:not(.rail) nav {
-  background: #412319;
-  box-shadow: 0 3px 12px #46250626;
+.is-quick .toggle {
+  background: none;
+  color: #532d1a;
+}
+.is-quick .menu-backdrop {
+  background: #f6eddbcf;
+}
+.is-quick header:not(.rail) #portfolio button {
+  color: #532d1a;
+}
+.is-quick header:not(.rail) #portfolio i {
+  border-color: #925b26;
+}
+.is-quick header:not(.rail) #portfolio [aria-current] i {
+  background: #925b26;
 }
 .is-quick .mode-switch:focus-visible,
 .is-quick .toggle:focus-visible {

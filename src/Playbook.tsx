@@ -361,10 +361,12 @@ function useBookPages(
 export function Playbook({
   item,
   back,
+  backLabel,
   paused,
 }: {
   paused: boolean
   item: Book
+  backLabel: string
   back: () => void
 }) {
   const showViewer = useSyncExternalStore(
@@ -476,7 +478,7 @@ export function Playbook({
       }}
     >
       <button className="return" onClick={back}>
-        ← Back to booth
+        ← {backLabel}
       </button>
       {showViewer &&
         'name' in item &&

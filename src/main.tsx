@@ -80,7 +80,10 @@ function SectionNavigation({
   const toggle = useRef<HTMLButtonElement>(null)
   const previous = useRef(page)
   useLayoutEffect(() => {
-    if (page === 'Booth' && previous.current !== 'Home') {
+    if (
+      (page === 'Booth' || page === 'Home') &&
+      sections.some((entry) => entry.section === previous.current)
+    ) {
       const control = wide
         ? root.current?.querySelector<HTMLButtonElement>('#portfolio button')
         : toggle.current
@@ -117,14 +120,15 @@ function SectionNavigation({
     <header ref={root} className={wide ? 'rail' : undefined}>
       <button
         ref={toggle}
+        aria-label={menu ? 'Close menu' : 'Menu'}
         className="toggle"
         aria-controls="portfolio"
         aria-expanded={menu}
         onClick={() => set(!menu)}
       >
         <svg
-          width="19"
-          height="19"
+          width="26"
+          height="26"
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
@@ -134,12 +138,18 @@ function SectionNavigation({
         >
           <path d={menu ? 'M4 4L16 16M4 16L16 4' : 'M2 4H18M2 10H14M2 16H18'} />
         </svg>
-        Menu
       </button>
+      {menu && !wide && (
+        <div
+          aria-hidden="true"
+          className="menu-backdrop"
+          onClick={() => {
+            set(false)
+            toggle.current?.focus()
+          }}
+        />
+      )}
       <nav id="portfolio" aria-label="Portfolio" hidden={!wide && !menu}>
-        <strong>
-          Brandon Mai <span aria-hidden="true">✦</span>
-        </strong>
         {[
           ...(!wide && location.pathname !== '/quick' ? ['Home'] : []),
           ...sections.map((p) => p.section),
@@ -164,6 +174,11 @@ function SectionNavigation({
 }
 function App() {
   const [page, go] = useState('Home')
+  // Switching between books never changes the scene they were opened from.
+  const origin = useRef<'Home' | 'Booth'>('Home')
+  useLayoutEffect(() => {
+    if (page === 'Home' || page === 'Booth') origin.current = page
+  }, [page])
   const [quick, setQuick] = useState(direct)
   const [loaded, setLoaded] = useState(!direct)
   const [active, setActive] = useState(location.hash.slice(1))
@@ -217,7 +232,7 @@ function App() {
   useEffect(() => {
     if (quick) return
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') go(item ? 'Booth' : 'Home')
+      if (e.key === 'Escape') go(item ? origin.current : 'Home')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -259,7 +274,10 @@ function App() {
               paused={quick}
               key={item.section}
               item={item}
-              back={() => go('Booth')}
+              backLabel={
+                origin.current === 'Home' ? 'Back to street' : 'Back to booth'
+              }
+              back={() => go(origin.current)}
             />
           )}
         </div>

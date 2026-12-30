@@ -247,7 +247,6 @@ export function Stage({
   const hinted = useRef(new Set<string>())
   const [showHint, setShowHint] = useState(false)
   const visitedBooth = useRef(false)
-  const inputWasInside = useRef(false)
   const wheel = useRef(-Infinity)
   const limits = useRef({ min: 0, max: 0 })
   const [tilt, setTilt] = useState(0)
@@ -359,7 +358,7 @@ export function Stage({
     // Books animate the camera independently. Keep the underlying orbit
     // (including its zoom gesture boundary) until we leave the room.
     if (page === 'Home') {
-      if (inputWasInside.current) seek(0)
+      if (visitedBooth.current) seek(0)
       visitedBooth.current = false
     } else if (page === 'Booth') {
       if (!visitedBooth.current) seek(start)
@@ -369,7 +368,6 @@ export function Stage({
       (page === 'Home' || page === 'Booth') && !hinted.current.has(page)
     setShowHint(hint)
     if (hint) hinted.current.add(page)
-    inputWasInside.current = page !== 'Home'
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
       gsap.fromTo(
@@ -509,8 +507,30 @@ export function Stage({
           {home && (progress > 0 || yaw !== 0 || tilt !== 0) ? (
             <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
-            <button onClick={() => (home ? seek(1) : go('Home'))}>
-              {home ? 'View whole building' : 'Return to street'}
+            <button
+              className={home ? undefined : 'outside-link'}
+              onClick={() => (home ? seek(1) : go('Home'))}
+            >
+              {home ? (
+                'View whole building'
+              ) : (
+                <>
+                  <svg
+                    aria-hidden="true"
+                    width="17"
+                    height="16"
+                    viewBox="0 0 17 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 3 1 8l5 5M1 8h15" />
+                  </svg>
+                  Outside
+                </>
+              )}
             </button>
           )}
         </div>
