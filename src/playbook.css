@@ -140,9 +140,9 @@
   display: grid;
   position: relative;
   text-align: center;
-  padding: clamp(0.85rem, 2.2dvh, 1.6rem) 0.7rem;
+  padding: clamp(1.5rem, 5dvh, 4rem) 0.7rem;
   margin-inline: auto;
-  width: min(100%, 27rem);
+  width: 100%;
 }
 .plate svg {
   position: absolute;
@@ -154,7 +154,7 @@
 }
 .plate h1 {
   font:
-    italic clamp(1.6rem, 2.65vw, 2.7rem)/1.13 Georgia,
+    italic clamp(1.6rem, 3.75vw, 4.25rem)/1.13 Georgia,
     serif;
 }
 .umbrella {

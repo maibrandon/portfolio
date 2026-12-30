@@ -78,7 +78,10 @@ function StoryEntry({ story }: { story: Story }) {
             <small>TMU interview</small>
             <strong>
               Balancing badminton, classes and my{' '}
-              <span className="whitespace-nowrap">internship<LinkArrow /></span>
+              <span className="whitespace-nowrap">
+                internship
+                <LinkArrow />
+              </span>
             </strong>
           </span>
         </a>
@@ -233,7 +236,7 @@ function Leaf({
   page: number
   active: boolean
 }) {
-  const entries = item.pages[page]
+  const entries = item.pages[page - 1]
   const paper = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const node = paper.current
@@ -264,24 +267,27 @@ function Leaf({
       <div className="running-title">{entries && <Umbrella />}</div>
       <div ref={paper} className="paper-text" tabIndex={0}>
         {page === 0 && (
-          <div className="plate">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 320 120"
-              preserveAspectRatio="none"
-              fill="none"
-              stroke="currentColor"
-            >
-              <path
-                strokeWidth="1.6"
-                d="M16 2H304V14H318V106H304V118H16V106H2V14H16Z"
-              />
-              <path
-                strokeWidth=".65"
-                d="M20 6H300V18H314V102H300V114H20V102H6V18H20Z"
-              />
-            </svg>
-            <h1>{item.section}</h1>
+          <div className="title-page">
+            <div className="plate">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 120"
+                preserveAspectRatio="none"
+                fill="none"
+                stroke="currentColor"
+              >
+                <path
+                  strokeWidth="1.6"
+                  d="M16 2H304V14H318V106H304V118H16V106H2V14H16Z"
+                />
+                <path
+                  strokeWidth=".65"
+                  d="M20 6H300V18H314V102H300V114H20V102H6V18H20Z"
+                />
+              </svg>
+              <h1>{item.section}</h1>
+            </div>
+            <Umbrella />
           </div>
         )}
         {entries?.map((entry) =>
@@ -291,7 +297,7 @@ function Leaf({
             <StoryEntry story={entry} key={entry.title} />
           ),
         )}
-        {!entries && (
+        {!entries && page > 0 && (
           <div className="title-page">
             <Umbrella />
           </div>
@@ -306,7 +312,7 @@ function Leaf({
           />
         )}
         <div className="folio" aria-hidden="true">
-          {entries ? page + 1 : '✦'}
+          {entries || page === 0 ? page + 1 : '✦'}
         </div>
       </footer>
     </section>
@@ -323,7 +329,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const lastSinglePage = useRef(0)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
-  const total = item.pages.length
+  const total = item.pages.length + 1
   const outside = useRef(false)
   const book = useRef<HTMLElement>(null)
   const opened = useRef(false)
@@ -358,9 +364,12 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     )
       return
     opened.current = true
-    article
-      .querySelector<HTMLElement>('.leaf:not([inert]) .paper-text')
-      ?.focus({ preventScroll: true })
+    const pages = article.querySelectorAll<HTMLElement>(
+      '.leaf:not([inert]) .paper-text',
+    )
+    // On the opening spread, keyboard scrolling should reach the first entry.
+    const target = first === 0 && step === 2 ? pages[1] : pages[0]
+    target?.focus({ preventScroll: true })
   }, [first, step, turn.hinge])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
@@ -481,7 +490,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              →
+              {portrait && first === 0 && <span>Read </span>}→
             </button>
           )}
         </div>
