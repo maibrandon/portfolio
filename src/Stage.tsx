@@ -241,6 +241,7 @@ export function Stage({
   const exploring = home || page === 'Booth'
   const hinted = useRef(new Set<string>())
   const [showHint, setShowHint] = useState(false)
+  const visitedBooth = useRef(false)
   const inputWasInside = useRef(false)
   const wheel = useRef(-Infinity)
   const limits = useRef({ min: 0, max: 0 })
@@ -349,9 +350,17 @@ export function Stage({
       '(pointer: coarse) and (max-width: 600px) and (orientation: portrait)',
     ).matches
     const start = phone ? 0.16 : boothProgress
-    if (page !== 'Home') seek(page === 'Booth' ? start : 0)
-    else if (inputWasInside.current) seek(0)
-    const hint = (page === 'Home' || page === 'Booth') && phone && !hinted.current.has(page)
+    // Books animate the camera independently. Keep the underlying orbit
+    // (including its zoom gesture boundary) until we leave the room.
+    if (page === 'Home') {
+      if (inputWasInside.current) seek(0)
+      visitedBooth.current = false
+    } else if (page === 'Booth') {
+      if (!visitedBooth.current) seek(start)
+      visitedBooth.current = true
+    }
+    const hint =
+      (page === 'Home' || page === 'Booth') && phone && !hinted.current.has(page)
     setShowHint(hint)
     if (hint) hinted.current.add(page)
     inputWasInside.current = page !== 'Home'
