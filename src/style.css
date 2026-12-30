@@ -363,7 +363,7 @@ nav button[aria-current] {
   font: clamp(13px, 4vw, 16px)/1.3 Georgia, serif;
   color: #fff4dc;
   text-shadow: 0 1px 4px #281308, 0 0 12px #281308;
-  animation: camera-hint 3s both;
+  animation: camera-hint 5s both;
 }
 .street-hint {
   text-shadow: 0 1px 3px #130b05, 0 0 6px #130b05, 0 0 14px #130b05;
