@@ -368,13 +368,22 @@
 
 .paper-text:has(> .role) {
   padding: 0.5rem 8%;
-  gap: 0;
+  gap: 1.25em;
   font:
     clamp(1rem, 1.24vw, 1.22rem)/1.43 Georgia,
     serif;
 }
+.role + .role::before {
+  content: '';
+  position: absolute;
+  top: -0.625em;
+  inset-inline: 0;
+  height: 1px;
+  background: #99673955;
+}
 .role {
-  flex: 1 0 auto;
+  position: relative;
+  flex: none;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;

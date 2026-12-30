@@ -9,7 +9,8 @@ import {
 } from 'react'
 import type { Person, contact } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
-import type { Role } from './experience'
+import { experience, type Role } from './experience'
+import { rolePages } from './rolePages'
 import { profiles, type Story } from './stories'
 import { LinkArrow } from './LinkArrow'
 import './playbook.css'
@@ -256,7 +257,7 @@ function Leaf({
       observer.disconnect()
       node.removeEventListener('scroll', update)
     }
-  }, [active])
+  }, [active, entries])
   return (
     <section
       inert={!active}
@@ -319,6 +320,46 @@ function Leaf({
   )
 }
 
+function useRolePages(
+  book: React.RefObject<HTMLElement | null>,
+  enabled: boolean,
+) {
+  const [pages, setPages] = useState(experience)
+  useLayoutEffect(() => {
+    const article = book.current
+    if (!enabled || !article) return
+    const roles = experience.flat()
+    const blocks = Array.from(article.querySelectorAll<HTMLElement>('.role'))
+    const paper = blocks[0].parentElement!
+    // Measure natural block heights, independent of how they are grouped.
+    const measure = () => {
+      const css = getComputedStyle(paper)
+      const available =
+        paper.clientHeight -
+        parseFloat(css.paddingTop) -
+        parseFloat(css.paddingBottom)
+      const next = rolePages(
+        roles,
+        blocks.map((block) => block.offsetHeight),
+        available - 2,
+        parseFloat(css.rowGap),
+      )
+      setPages((previous) =>
+        previous.length === next.length &&
+        previous.every((page, i) => page.length === next[i].length)
+          ? previous
+          : next,
+      )
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(paper)
+    blocks.forEach((block) => observer.observe(block))
+    measure()
+    return () => observer.disconnect()
+  }, [book, enabled, pages])
+  return enabled ? pages : experience
+}
+
 export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const showViewer = useSyncExternalStore(
     watchLayout,
@@ -326,12 +367,15 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   )
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
-  const lastSinglePage = useRef(0)
+  const book = useRef<HTMLElement>(null)
+  const grouped = useRolePages(book, item.pages === experience && !portrait)
+  const pages = item.pages === experience ? grouped : item.pages
+  const layout = useRef({ pages, step })
+  const bookmark = useRef<(typeof pages)[number][number] | undefined>(undefined)
   const [turn, setTurn] = useState(() => resting(0))
   const first = turn.page - (turn.page % step)
-  const total = item.pages.length + 1
+  const total = pages.length + 1
   const outside = useRef(false)
-  const book = useRef<HTMLElement>(null)
   const opened = useRef(false)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   function flip(direction: number) {
@@ -340,17 +384,26 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
     book.current?.focus({ preventScroll: true })
   }
   useLayoutEffect(() => {
-    // Return to the same leaf if the reader rotates back without flipping.
-    if (!portrait) lastSinglePage.current = turn.page
-    const saved = lastSinglePage.current
-    setTurn((state) =>
-      resting(
-        portrait && Math.floor(saved / 2) === Math.floor(state.page / 2)
-          ? saved
-          : state.page - (state.page % step),
-      ),
-    )
-  }, [step])
+    // Track the entry, not its page number, when a resize changes the spread.
+    if (layout.current.pages !== pages || layout.current.step !== step) {
+      layout.current = { pages, step }
+      const saved = bookmark.current
+      const page = saved
+        ? pages.findIndex((entries) => entries.includes(saved)) + 1
+        : 0
+      setTurn(resting(page - (page % step)))
+    } else if (turn.hinge === null) {
+      const saved = bookmark.current
+      if (
+        !saved ||
+        !pages
+          .slice(Math.max(0, first - 1), first + step - 1)
+          .some((entries) => entries.includes(saved))
+      ) {
+        bookmark.current = pages[first - 1]?.[0]
+      }
+    }
+  }, [pages, step, first, turn.hinge])
   useLayoutEffect(() => {
     if (turn.hinge !== null) return
     const article = book.current
@@ -395,7 +448,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   function leaf(page: number) {
     return (
       <Leaf
-        item={item}
+        item={{ ...item, pages }}
         page={page}
         active={page >= first && page < first + step && page < total}
       />

@@ -108,7 +108,7 @@ Start in `src/world.ts` to find the section and its data source. Ted opens About
 
 Each inner array is one page. Add a new array for another page or place two short stories in one array. Keep titles unique within a page. The renderer in `src/Playbook.tsx` uses the company field to distinguish a role from a story.
 
-- **Experience** — Edit a Role in `src/experience.ts`. For example, to revise an internship date range, change its `dates` string and leave the surrounding page array intact. Keep one role per page. The logo key selects `public/experience/<logo>.png`. Optional Editions links use a season key for `public/experience/<season>.jpg`, a feature label and a destination URL. Check the image alt text in the renderer when adding another year.
+- **Experience** — Edit a Role in `src/experience.ts`. For example, to revise an internship date range, change its `dates` string and leave the surrounding page array intact. Author one role per page. Spreads group consecutive roles when their measured heights fit. Roles with Editions previews stay separate, as do roles in single-page mode. The logo key selects `public/experience/<logo>.png`. Optional Editions links use a season key for `public/experience/<season>.jpg`, a feature label and a destination URL. Check the image alt text in the renderer when adding another year.
 - **Stories** — Edit `src/stories.ts` for other sections, including the shared footer URLs in `profiles`. Keep one project per page so the GitHub icon points to its repository. The optional `website` overrides the title destination. To add a project, insert a page like this in `projects`, replacing the example details with a public repository. The repo helper uses the profile URL in this file.
 
 ```ts
