@@ -3,13 +3,77 @@
 type Point = [number, number]
 type Brush = CanvasRenderingContext2D
 
+const phase = (t: number, start: number, end: number) =>
+  Math.min(1, Math.max(0, (t - start) / (end - start)))
+
+function ease(t: number) {
+  return t * t * (3 - 2 * t)
+}
+
+// A breeze arriving from the right catches the canopy just as it rolls to rest.
+function breeze(ctx: Brush, t: number) {
+  ctx.save()
+  const gust = phase(t, 0.12, 0.94)
+  ctx.globalAlpha = Math.sin(Math.PI * gust) ** 2
+  ctx.lineCap = 'round'
+  for (const [i, y] of [520, 565, 460].entries()) {
+    const front = phase(t, 0.17 + i * 0.046, 0.84 + i * 0.05)
+    // Let the tail catch the head so each wisp draws on and trails away.
+    const start = front ** 1.65
+    const end = 1 - (1 - front) ** 1.55
+    ctx.beginPath()
+    for (let j = 0; j <= 100; j++) {
+      const u = start + ((end - start) * j) / 100
+      const curl = i === 0 ? ease(phase(u, 0.43, 0.66)) * 2 * Math.PI : 0
+      const x = 1370 - 1240 * u + 91 * Math.sin(curl)
+      const h = y + 70 * Math.sin(5 * u + i * 0.48) - (290 - i * 37) * u * u
+      ctx.lineTo(x, h - 50 * (1 - Math.cos(curl)))
+    }
+    ctx.strokeStyle = i === 0 ? '#ffedbf9c' : '#ffedbf64'
+    ctx.lineWidth = i === 0 ? 2.6 : 1.7
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+// Use a fixed path per leaf so exported frames stay deterministic.
+function leaves(ctx: Brush, t: number) {
+  for (let i = 0; i < 6; i++) {
+    const u = phase(t, 0.12 + i * 0.065, 0.69 + i * 0.06)
+    if (!u || u === 1) continue
+    const angle = u * 8 + i * 2.4
+    ctx.save()
+    ctx.globalAlpha = Math.sin(Math.PI * u) ** 0.7
+    ctx.translate(
+      1340 - 1270 * u + 48 * Math.cos(angle),
+      502 + 64 * Math.sin(angle) - (245 + (i % 3) * 95) * u * u,
+    )
+    ctx.rotate(0.5 + 0.9 * Math.sin(angle) + Math.PI * u)
+    ctx.scale(0.65 + (i % 3) * 0.2, Math.cos(angle * 1.5))
+    ctx.fillStyle = ['#dda348', '#ca6531', '#fac75e'][i % 3]
+    ctx.beginPath()
+    ctx.moveTo(-15, 0)
+    ctx.quadraticCurveTo(-2, -12, 15, 0)
+    ctx.quadraticCurveTo(2, 13, -15, 0)
+    ctx.fill()
+    ctx.fillStyle = '#71311166'
+    ctx.beginPath()
+    ctx.moveTo(-15, 0)
+    ctx.quadraticCurveTo(2, 13, 15, 0)
+    ctx.fill()
+    ctx.restore()
+  }
+}
+
 function drawCanopy(ctx: Brush, t: number) {
-  // One gust, then ease to rest. Stay on the same face throughout.
-  const travel = 1 - (1 - t) ** 2
-  const turn = 0.31 - 0.85 * travel
-  const tilt = -0.46 - 0.34 * Math.sin(Math.PI * t) ** 2
-  const radius = 240 - 19 * travel
-  const x = 672 + 164 * travel
+  const roll = 1 - (1 - phase(t, 0, 0.38)) ** 2
+  const lift = phase(t, 0.29, 1)
+  const sail = ease(lift)
+  const bank = Math.sin(Math.PI * sail)
+  const turn = 0.31 - 0.52 * roll + 1.62 * sail
+  const tilt = -0.46 - 0.64 * bank
+  const radius = 240 - 8 * roll - 86 * sail
+  const x = 672 + 93 * roll - 585 * lift ** 1.65
   const project = (u: number, v: number, z: number): Point => {
     const across = u * Math.cos(tilt) + z * Math.sin(tilt)
     return [
@@ -32,7 +96,9 @@ function drawCanopy(ctx: Brush, t: number) {
     bottom -
     5 * Math.log(rim.reduce((sum, p) => sum + Math.exp((p[1] - bottom) / 5), 0))
   ctx.save()
-  ctx.translate(0, base)
+  // Leave the pavement tangentially, then let the centre follow a free arc.
+  const height = 423 - 652 * lift ** 1.45 - 34 * Math.sin(Math.PI * sail)
+  ctx.translate(0, base + (height - base) * ease(phase(lift, 0, 0.24)))
   function line(points: Point[], width: number, color: string) {
     ctx.beginPath()
     for (const [px, py] of points) ctx.lineTo(px, py)
@@ -152,8 +218,15 @@ export async function prepare() {
     layer.clearRect(0, 0, 1600, 900)
     drawCanopy(layer, t)
     frame.drawImage(bg.canvas, 0, 0, 1600, 900)
+    breeze(frame, t)
     frame.drawImage(layer.canvas, 0, 0, 1600, 900)
-    reflection(frame, layer.canvas, 655, 0.24)
+    reflection(
+      frame,
+      layer.canvas,
+      655,
+      0.24 * (1 - ease(phase(t, 0.31, 0.62))),
+    )
+    leaves(frame, t)
     return frame.canvas.toDataURL('image/jpeg', 0.98).split(',')[1]
   }
 }
