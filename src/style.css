@@ -302,3 +302,31 @@ nav button[aria-current] {
     #07040273
   );
 }
+
+.booth-hint {
+  position: absolute;
+  bottom: max(10%, calc(env(safe-area-inset-bottom) + 20px));
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  font: 15px Georgia, serif;
+  color: #fff4dc;
+  text-shadow: 0 1px 4px #281308, 0 0 12px #281308;
+  animation: booth-hint 5s both;
+}
+.booth-hint span {
+  margin: 0 0.45em;
+  color: #ffda92;
+  font-size: 0.8em;
+}
+@keyframes booth-hint {
+  0%, 23%, 100% { opacity: 0 }
+  32%, 90% { opacity: 1 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booth-hint { animation-timing-function: step-end }
+}
+@media (orientation: landscape), (min-width: 601px) {
+  .booth-hint { visibility: hidden }
+}
