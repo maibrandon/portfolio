@@ -306,6 +306,7 @@ export function Stage({
       setYaw(input.yaw)
     }
   }
+  const room = useRef<T.Group>(null)
   const bubble = useRef<HTMLDivElement>(null)
   const aura = useRef<HTMLDivElement>(null)
   const el = useRef<HTMLDivElement>(null)
@@ -428,7 +429,9 @@ export function Stage({
               <Building enter={enter} aura={aura} />
             </PickupContext.Provider>
           ) : (
-            <Room go={go} paused={page !== 'Booth'} />
+            <group ref={room}>
+              <Room go={go} paused={page !== 'Booth'} />
+            </group>
           )}
           {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
@@ -448,6 +451,16 @@ export function Stage({
       {home && <div className="shade" />}
       {(home || page === 'Booth') && (
         <div className="camera-keys">
+          {!home && (
+            <button
+              onKeyDown={(event) => {
+                if (event.repeat && event.key === 'Enter') event.preventDefault()
+              }}
+              onClick={() => room.current?.getObjectByName('thrower')?.userData.throwDart?.()}
+            >
+              Throw dart
+            </button>
+          )}
           {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
           {home && (progress > 0 || yaw !== 0 || tilt !== 0) ? (
