@@ -239,7 +239,7 @@ export function Stage({
   })
   const home = page === 'Home'
   const exploring = home || page === 'Booth'
-  const hinted = useRef(false)
+  const hinted = useRef(new Set<string>())
   const [showHint, setShowHint] = useState(false)
   const visitedBooth = useRef(false)
   const inputWasInside = useRef(false)
@@ -281,7 +281,7 @@ export function Stage({
       if (home && e.key === 'Escape') seek(0)
       if (!home && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault()
-        move(e.key === 'ArrowUp' ? 120 : -120, 1100, true)
+        move(e.key === 'ArrowUp' ? 120 : -120, 1100, !e.repeat)
       }
     }
     window.addEventListener('keydown', key)
@@ -307,6 +307,7 @@ export function Stage({
       setYaw(input.yaw)
     }
   }
+  const room = useRef<T.Group>(null)
   const bubble = useRef<HTMLDivElement>(null)
   const aura = useRef<HTMLDivElement>(null)
   const el = useRef<HTMLDivElement>(null)
@@ -358,9 +359,10 @@ export function Stage({
       if (!visitedBooth.current) seek(start)
       visitedBooth.current = true
     }
-    const hint = page === 'Booth' && phone && !hinted.current
+    const hint =
+      (page === 'Home' || page === 'Booth') && phone && !hinted.current.has(page)
     setShowHint(hint)
-    if (hint) hinted.current = true
+    if (hint) hinted.current.add(page)
     inputWasInside.current = page !== 'Home'
     gsap.killTweensOf(el.current)
     if (page === 'Home' || page === 'Booth')
@@ -436,7 +438,9 @@ export function Stage({
               <Building enter={enter} aura={aura} />
             </PickupContext.Provider>
           ) : (
-            <Room go={go} paused={page !== 'Booth'} />
+            <group ref={room}>
+              <Room go={go} paused={page !== 'Booth'} />
+            </group>
           )}
           {home && !entering && <InvitationAnchor bubble={bubble} />}
           <SceneProps scene={home ? 'street' : 'booth'} go={go} />
@@ -444,14 +448,28 @@ export function Stage({
         {home && !entering && <Invitation bubble={bubble} />}
         {home && <DoorGlints aura={aura} />}
       </div>
-      {showHint && !manual && page === 'Booth' && (
-        <div className="booth-hint" onAnimationEnd={() => setShowHint(false)}>
+      {showHint && !manual && !entering && exploring && (
+        <div
+          key={page}
+          className={home ? 'camera-hint street-hint' : 'camera-hint'}
+          onAnimationEnd={() => setShowHint(false)}
+        >
           Swipe to look around <span aria-hidden="true">✦</span> Pinch to zoom
         </div>
       )}
       {home && <div className="shade" />}
       {(home || page === 'Booth') && (
         <div className="camera-keys">
+          {!home && (
+            <button
+              onKeyDown={(event) => {
+                if (event.repeat && event.key === 'Enter') event.preventDefault()
+              }}
+              onClick={() => room.current?.getObjectByName('thrower')?.userData.throwDart?.()}
+            >
+              Throw dart
+            </button>
+          )}
           {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
           {home && (progress > 0 || yaw !== 0 || tilt !== 0) ? (

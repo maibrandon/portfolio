@@ -27,6 +27,10 @@ export function startIntro() {
   }
   // Keep navigation accessible even on a stalled renderer download.
   let timeout = window.setTimeout(dismiss, 6000)
+  const help = document.getElementById('startup-help')
+  // A late module can take over without replaying the intro.
+  help?.remove()
+  if (intro.hidden) dismiss()
   intro.addEventListener('click', dismiss, options)
   window.addEventListener(
     'keydown',

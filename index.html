@@ -2,7 +2,22 @@
 <html lang="en">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Brandon’s Pub</title>
+<title>Brandon Mai</title>
+<meta name="description" content="Software Engineer @ Shopify" />
+<link rel="canonical" href="https://brandonmai.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://brandonmai.com/" />
+<meta property="og:title" content="Brandon Mai" />
+<meta property="og:description" content="Software Engineer @ Shopify" />
+<meta property="og:image" content="https://brandonmai.com/booth-preview.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Five friends around a candlelit booth in Brandon’s miniature pub." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Brandon Mai" />
+<meta name="twitter:description" content="Software Engineer @ Shopify" />
+<meta name="twitter:image" content="https://brandonmai.com/booth-preview.jpg" />
+<meta name="twitter:image:alt" content="Five friends around a candlelit booth in Brandon’s miniature pub." />
 <link rel="icon" type="image/svg+xml" href="/blue-horn.svg" />
 <link rel="stylesheet" href="/src/intro.css" />
 <div id="intro" role="status">
@@ -38,6 +53,25 @@
 </svg>
 </div>
 <div id="root" inert></div>
+<section id="startup-help" aria-labelledby="profile-name">
+  <h1 id="profile-name">Brandon Mai</h1>
+  <p>I’m a software developer studying computer science at Toronto Metropolitan University. I’ve worked on retail payments at Shopify and sports livestreaming at theScore.</p>
+  <p>The interactive pub hasn’t loaded. You can still explore my work or get in touch.</p>
+  <a href="https://github.com/maibrandon">GitHub</a>
+  <a href="https://www.linkedin.com/in/brandon-mai">LinkedIn</a>
+  <a href="">Try again</a>
+</section>
+<script>
+  // Run independently of the module download. Without JS the profile stays visible.
+  const help = document.getElementById('startup-help')
+  help.hidden = true
+  setTimeout(() => {
+    if (!help.isConnected || document.getElementById('root').hasChildNodes()) return
+    document.getElementById('intro')?.setAttribute('hidden', '')
+    help.hidden = false
+  }, 6000)
+</script>
+<noscript><style>#intro { display: none }</style></noscript>
 <script type="module" src="/src/main.tsx"></script>
 
 </html>

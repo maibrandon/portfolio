@@ -170,6 +170,26 @@ function Leaf({
 }) {
   const cover = item.cover !== false
   const entries = item.pages[cover ? page - 1 : page]
+  const paper = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = paper.current
+    if (!active || !node) return
+    function update() {
+      if (!node) return
+      const remaining = node.scrollHeight - node.clientHeight - node.scrollTop
+      node.toggleAttribute('data-more', remaining > 1)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    // Text wrapping, fonts and images can change without resizing the leaf.
+    for (const child of node.children) observer.observe(child)
+    node.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => {
+      observer.disconnect()
+      node.removeEventListener('scroll', update)
+    }
+  }, [active])
   return (
     <section
       inert={!active}
@@ -180,7 +200,7 @@ function Leaf({
       <div className="running-title">
         {cover ? page > 0 && item.section : <Umbrella />}
       </div>
-      <div className="paper-text" tabIndex={0}>
+      <div ref={paper} className="paper-text" tabIndex={0}>
         {cover && page === 0 ? (
           <div className="title-page">
             <div className="plate">
@@ -234,6 +254,7 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
   const total = item.pages.length + (item.cover === false ? 0 : 1)
   const outside = useRef(false)
   const book = useRef<HTMLElement>(null)
+  const opened = useRef(false)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   function flip(direction: number) {
     const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -251,8 +272,22 @@ export function Playbook({ item, back }: { item: Book; back: () => void }) {
           : state.page - (state.page % step),
       ),
     )
-    book.current?.focus({ preventScroll: true })
   }, [step])
+  useLayoutEffect(() => {
+    if (turn.hinge !== null) return
+    const article = book.current
+    if (!article) return
+    // A menu opened during a page turn keeps its own focus.
+    const current = document.activeElement
+    if (
+      opened.current &&
+      current !== document.body &&
+      !article.contains(current)
+    ) return
+    opened.current = true
+    article.querySelector<HTMLElement>('.leaf:not([inert]) .paper-text')
+      ?.focus({ preventScroll: true })
+  }, [first, step, turn.hinge])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
     const sheet = book.current?.querySelector('.turning')
