@@ -121,6 +121,13 @@ export const interests: Story[][] = [
       title: 'From the court to theScore',
       paragraphs: [
         'Playing varsity badminton is a big part of why I wanted to work in sports. Getting to work on ESPN livestreams at theScore felt like a pretty great way to bring sports and computer science together!',
+      ],
+    },
+  ],
+  [
+    {
+      title: 'Finding my own way',
+      paragraphs: [
         'I didn’t get into co-op after first year, so I had to find my own way into the industry. I landed an eight-month QA internship at theScore, got to know other teams, and moved into software development that fall.',
       ],
       interview: tmu,

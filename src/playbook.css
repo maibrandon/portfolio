@@ -439,6 +439,10 @@
 .leaf:has(.role, .story) {
   padding-top: 0.45rem;
 }
+.book-ending .umbrella {
+  width: clamp(4rem, 18%, 6rem);
+  margin: clamp(0.5rem, 2dvh, 1.5rem) auto 0.25rem;
+}
 .running-title .umbrella {
   width: 3rem;
   margin: 0 0 0 6%;

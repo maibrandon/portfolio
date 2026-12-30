@@ -293,8 +293,8 @@ function Leaf({
             <StoryEntry story={entry} key={entry.title} />
           ),
         )}
-        {!entries && page > 0 && (
-          <div className="title-page">
+        {item.pages.length > 1 && page === item.pages.length && (
+          <div className="book-ending" aria-hidden="true">
             <Umbrella />
           </div>
         )}
