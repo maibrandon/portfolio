@@ -194,29 +194,20 @@
     padding: 0 5px;
     color: #fff1d5;
     opacity: 0.83;
-    transition:
-      opacity 0.2s,
-      translate 0.2s;
-    filter: drop-shadow(0 1px 3px #100b06);
+    transition: opacity 0.2s;
+    filter: drop-shadow(0 1px 1px #180b05) drop-shadow(0 0 3px #180b05cc);
+  }
+  .rail #portfolio button svg {
+    transition: translate 0.2s;
+  }
+  .rail #portfolio button:is(:hover, :focus-visible) svg {
+    translate: -4px;
   }
   .rail #portfolio button:hover,
   .rail #portfolio button:focus-visible,
   .rail #portfolio button[aria-current] {
     opacity: 1;
-    translate: -4px;
     background: none;
-  }
-  main:not(.is-quick) .rail::before {
-    content: '';
-    position: absolute;
-    inset: -100px 0 -100px -85px;
-    background: radial-gradient(
-      ellipse at right,
-      #071911ec 10%,
-      #0a1710a8 46%,
-      transparent 73%
-    );
-    pointer-events: none;
   }
   .is-quick .rail #portfolio button {
     color: #532d1a;
