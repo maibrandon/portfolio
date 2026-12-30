@@ -38,6 +38,25 @@
 </svg>
 </div>
 <div id="root" inert></div>
+<section id="startup-help" aria-labelledby="profile-name">
+  <h1 id="profile-name">Brandon Mai</h1>
+  <p>I’m a software developer studying computer science at Toronto Metropolitan University. I’ve worked on retail payments at Shopify and sports livestreaming at theScore.</p>
+  <p>The interactive pub hasn’t loaded. You can still explore my work or get in touch.</p>
+  <a href="https://github.com/maibrandon">GitHub</a>
+  <a href="https://www.linkedin.com/in/brandon-mai">LinkedIn</a>
+  <a href="">Try again</a>
+</section>
+<script>
+  // Run independently of the module download. Without JS the profile stays visible.
+  const help = document.getElementById('startup-help')
+  help.hidden = true
+  setTimeout(() => {
+    if (!help.isConnected || document.getElementById('root').hasChildNodes()) return
+    document.getElementById('intro')?.setAttribute('hidden', '')
+    help.hidden = false
+  }, 6000)
+</script>
+<noscript><style>#intro { display: none }</style></noscript>
 <script type="module" src="/src/main.tsx"></script>
 
 </html>

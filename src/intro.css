@@ -89,3 +89,26 @@
     animation: none;
   }
 }
+
+#startup-help {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  overflow: auto;
+  background: #10271f;
+  color: #fff4dc;
+  padding: 10vh max(24px, (100vw - 34rem) / 2);
+  font: 1.125rem/1.6 Georgia, serif;
+}
+#startup-help h1 {
+  font-size: 2rem;
+}
+#startup-help p {
+  margin: 1em 0;
+}
+#startup-help a {
+  display: inline-block;
+  color: #ffda92;
+  padding: 0.65em 1em 0.65em 0;
+  text-decoration: underline;
+}
