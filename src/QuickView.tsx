@@ -87,7 +87,7 @@ export function QuickView({
       ref={scroll}
       className="quick"
       tabIndex={-1}
-      aria-label="Quick View"
+      aria-label="Simplified Mode"
       role="region"
     >
       <div className="column">

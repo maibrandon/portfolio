@@ -30,7 +30,7 @@ class SceneBoundary extends Component<{ children: ReactNode }> {
     return this.state.failed ? (
       <div role="status" className="pt-32 text-center">
         The pub couldn’t load in 3D. You can still explore Brandon’s portfolio
-        in Quick View.
+        in Simplified Mode.
       </div>
     ) : (
       this.props.children
@@ -41,16 +41,35 @@ const desktop = matchMedia(
   '(min-width: 1024px) and (min-height: 611px) and (orientation: landscape)',
 )
 function SectionNavigation({
+  reading,
   page,
   go,
 }: {
+  reading: boolean
   page: string
   go: (p: string) => void
 }) {
   const [wide, setWide] = useState(desktop.matches)
+  useLayoutEffect(() => {
+    const book = reading && document.querySelector('.playbook')
+    function measure() {
+      setWide(
+        desktop.matches &&
+          (!book ||
+            window.innerWidth - book.getBoundingClientRect().right >= 170),
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (book) observer.observe(book)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [reading, page])
   useEffect(() => {
     function resize() {
-      setWide(desktop.matches)
       set(false)
     }
     desktop.addEventListener('change', resize)
@@ -95,7 +114,7 @@ function SectionNavigation({
     }
   }, [menu])
   return (
-    <header ref={root}>
+    <header ref={root} className={wide ? 'rail' : undefined}>
       <button
         ref={toggle}
         className="toggle"
@@ -207,6 +226,7 @@ function App() {
   return (
     <main className={quick ? 'is-quick' : ''}>
       <SectionNavigation
+        reading={!quick && !!item}
         page={
           quick
             ? (sections.find((p) => p.section.toLowerCase() === active)
@@ -253,7 +273,7 @@ function App() {
         />
       )}
       <button className="mode-switch" onClick={switchMode}>
-        {quick ? 'Explore Pub' : 'Quick View'}
+        {quick ? 'Explore Pub' : 'Simplified Mode'}
       </button>
     </main>
   )

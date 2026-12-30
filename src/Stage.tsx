@@ -483,7 +483,7 @@ export function Stage({
           {context === 'lost'
             ? 'Restoring the pub…'
             : 'The 3D view is unavailable.'}
-          <p>You can still browse every section in Quick View.</p>
+          <p>You can still browse every section in Simplified Mode.</p>
           {context === 'stalled' && (
             <button onClick={() => location.reload()}>Reload the pub</button>
           )}
