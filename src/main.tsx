@@ -224,11 +224,14 @@ function App() {
     setQuick(false)
     go(section)
   }
+  function leaveQuick(target: string) {
+    history.pushState({ page: target }, '', '/')
+    explore(target)
+  }
   function switchMode() {
     if (quick) {
       // The mounted world owns its location, independent of the scrolling view.
-      history.pushState({ page }, '', '/')
-      explore(page)
+      leaveQuick(page)
     } else {
       const id = item?.section.toLowerCase() ?? ''
       history.replaceState({ page }, '', '/')
@@ -274,13 +277,14 @@ function App() {
         page={
           quick
             ? (sections.find((p) => p.section.toLowerCase() === active)
-                ?.section ?? 'Home')
+                ?.section ?? '')
             : page
         }
         go={(section) => {
           if (!quick) return go(section)
-          const id = section === 'Home' ? '' : section.toLowerCase()
-          const hash = id ? '#' + id : ''
+          if (section === 'Home') return leaveQuick('Home')
+          const id = section.toLowerCase()
+          const hash = '#' + id
           if (location.hash !== hash)
             history.pushState(null, '', '/quick' + hash)
           navigate(id)
