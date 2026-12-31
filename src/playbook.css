@@ -773,3 +773,35 @@
     mask-image: linear-gradient(black calc(100% - 1.35rem), rgb(0 0 0 / 20%));
   }
 }
+
+.story h2.emoji-heading {
+  font-style: normal;
+  font-weight: normal;
+  font-synthesis: none;
+}
+.paper-text .sticker {
+  float: right;
+  width: clamp(3.6rem, 20%, 6rem);
+  aspect-ratio: 1;
+  margin: 0 -4% 0.25em 0.6em;
+  background: url('./assets/interests.png') 0 0 / 200% 200% no-repeat;
+  filter: drop-shadow(1px 2px 1px #542c192e);
+  transform: rotate(8deg);
+}
+.paper-text .matcha {
+  float: left;
+  margin: 0 0.4em 0.2em -4%;
+  background-position: right top;
+  transform: rotate(-8deg);
+}
+.paper-text .coffee {
+  background-position: left bottom;
+  margin-top: 1.8em;
+}
+.paper-text .gym {
+  background-position: right bottom;
+  transform: rotate(-9deg);
+}
+.paper-text .story:has(.sticker) > p {
+  display: flow-root;
+}

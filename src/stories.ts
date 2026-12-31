@@ -1,6 +1,8 @@
 export type Story = {
   title?: string
   subtitle?: string
+  emojiHeading?: boolean
+  stickers?: ('badminton' | 'matcha' | 'coffee' | 'gym')[][]
   paragraphs: (string | (string | { text: string; href: string })[])[]
   bullets?: string[]
   logo?: string
@@ -107,6 +109,8 @@ export const interests: Story[][] = [
   [
     {
       title: '🏸 🍵 ☕ 🏋️',
+      emojiHeading: true,
+      stickers: [['badminton'], ['matcha', 'coffee'], ['gym']],
       paragraphs: [
         'Outside of computer science, I competed on TMU’s varsity badminton team for over four years! From provincial (OUA Championships) to national (YONEX University Championships) competitions, I had the opportunity to compete against over 20 universities across Canada. Between badminton and my leadership experience @ TMUCSA, I really got to make the most of my university experience :)',
         'I’m also really into making matcha (my favourite is Ippodo’s Sayaka), and have recently started nerding out over the art of brewing a good cup of pour-over coffee!',
