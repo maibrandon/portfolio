@@ -41,7 +41,8 @@
   background: #ffda89;
   mask: url('./assets/page-mode.svg') center / contain no-repeat;
 }
-.mode-switch:is(:hover, :focus-visible) {
+.mode-switch:is(:hover, :focus-visible),
+.camera-keys button.scene-link:enabled:is(:hover, :focus-visible) {
   color: #ffda89;
 }
 .is-quick .mode-switch {
@@ -56,10 +57,12 @@
   color: #9b4218;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mode-switch::before {
+  .mode-switch::before,
+  .camera-keys .scene-link svg {
     transition: transform 180ms ease-out;
   }
-  .mode-switch:is(:hover, :focus-visible)::before {
+  .mode-switch:is(:hover, :focus-visible)::before,
+  .camera-keys .scene-link:enabled:is(:hover, :focus-visible) svg {
     transform: translateY(-2px) rotate(-6deg);
   }
 }
