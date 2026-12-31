@@ -185,7 +185,9 @@ function SectionNavigation({
           <button
             key={s}
             data-section={s}
-            aria-current={s === page ? 'page' : undefined}
+            aria-current={
+              (s === 'Home' ? page === 'Booth' : s === page) ? 'page' : undefined
+            }
             onClick={() => {
               set(false)
               toggle.current?.focus()
@@ -224,11 +226,14 @@ function App() {
     setQuick(false)
     go(section)
   }
+  function leaveQuick(target: string) {
+    history.pushState({ page: target }, '', '/')
+    explore(target)
+  }
   function switchMode() {
     if (quick) {
       // The mounted world owns its location, independent of the scrolling view.
-      history.pushState({ page }, '', '/')
-      explore(page)
+      leaveQuick(page)
     } else {
       const id = item?.section.toLowerCase() ?? ''
       history.replaceState({ page }, '', '/')
@@ -274,13 +279,15 @@ function App() {
         page={
           quick
             ? (sections.find((p) => p.section.toLowerCase() === active)
-                ?.section ?? 'Home')
+                ?.section ?? '')
             : page
         }
         go={(section) => {
+          // Home in the menu means the booth. The scene named Home is the street.
+          if (section === 'Home') return quick ? leaveQuick('Booth') : go('Booth')
           if (!quick) return go(section)
-          const id = section === 'Home' ? '' : section.toLowerCase()
-          const hash = id ? '#' + id : ''
+          const id = section.toLowerCase()
+          const hash = '#' + id
           if (location.hash !== hash)
             history.pushState(null, '', '/quick' + hash)
           navigate(id)
