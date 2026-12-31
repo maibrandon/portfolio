@@ -437,3 +437,46 @@ header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
   color: #ffdc96;
   text-decoration: underline;
 }
+
+.profiles .copy-email {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-inline: -10px;
+  border-radius: 50%;
+}
+.profiles .copy-email:is(:hover, :focus-visible) {
+  background: #9861271c;
+}
+.email-notice:not(:empty) {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(5rem, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 92vw;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border: 1px solid #bb925e;
+  border-radius: 24px;
+  background: #402319f5;
+  color: #ffe7b2;
+  font: 1rem/1.4 Georgia, serif;
+  text-align: center;
+  box-shadow: 0 4px 18px #24120b40;
+  pointer-events: none;
+}
+.email-notice:not(:empty):has(button) {
+  pointer-events: auto;
+}
+.email-notice strong {
+  user-select: all;
+}
+.email-notice button {
+  min-height: 44px;
+  text-decoration: underline;
+}

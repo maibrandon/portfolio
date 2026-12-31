@@ -1,3 +1,4 @@
+import { CopyEmail } from './CopyEmail'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { readingPosition } from './readingPosition'
 import { people, contact } from './world'
@@ -19,6 +20,7 @@ function Profiles() {
       <a href={profiles.github}>GitHub</a>
       <a href={profiles.linkedin}>LinkedIn</a>
       <a href={profiles.x}>X</a>
+      <CopyEmail />
     </div>
   )
 }
