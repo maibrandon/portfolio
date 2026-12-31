@@ -240,23 +240,17 @@
     animation: none;
   }
 }
-/* On narrow screens keep the controls outside the reading area. */
+/* Let the page scroll under the floating controls. */
 @media (max-width: 1023px), (orientation: portrait), (max-height: 610px) {
-  .is-quick {
-    background: #f6eddb;
-  }
   .quick {
-    inset: 74px 0 70px;
-    mask-image: linear-gradient(
-      transparent,
-      black 14px,
-      black calc(100% - 14px),
-      transparent
-    );
+    scroll-padding-block: 74px 80px;
   }
-  .quick section,
-  .identity {
-    padding-block: 2rem;
+  .column {
+    padding-bottom: max(80px, calc(env(safe-area-inset-bottom) + 60px));
+  }
+  .identity,
+  .quick section {
+    padding-block: max(78px, calc(env(safe-area-inset-top) + 60px)) 2rem;
   }
 
   .quick .role-heading span {
@@ -277,15 +271,21 @@
     top: 5px;
   }
   .quick {
-    inset: 52px 0 48px;
+    scroll-padding-block: 54px;
+  }
+  .identity,
+  .quick section {
+    padding-top: 58px;
   }
 }
 
 .is-quick :focus-visible {
   outline-color: #8c481c;
 }
+.is-quick .toggle[aria-expanded='false'] {
+  background: #fff7e6cc;
+}
 .is-quick .toggle {
-  background: none;
   color: #532d1a;
 }
 .is-quick .menu-backdrop {
