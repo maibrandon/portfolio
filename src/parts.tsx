@@ -1,3 +1,4 @@
+import { TextureContextError } from './sceneFailure'
 import { cube, sphere, tube } from './batch'
 import { useEffect, useMemo } from 'react'
 import * as T from 'three'
@@ -104,7 +105,9 @@ export function paint(
   const a = document.createElement('canvas')
   a.width = w
   a.height = h
-  draw(a.getContext('2d')!)
+  const context = a.getContext('2d')
+  if (!context) throw new TextureContextError('Could not create texture canvas')
+  draw(context)
   const t = new T.CanvasTexture(a)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
