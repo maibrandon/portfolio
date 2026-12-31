@@ -193,7 +193,7 @@ header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
 .camera-keys {
   z-index: 3;
 }
-.camera-keys button.outside-link {
+.camera-keys button.scene-link {
   position: fixed;
   top: max(18px, env(safe-area-inset-top));
   left: max(14px, env(safe-area-inset-left));
@@ -208,11 +208,11 @@ header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
   color: #fff1d5;
   text-shadow: 0 1px 4px #180b05;
 }
-.outside-link svg {
+.scene-link svg {
   filter: drop-shadow(0 1px 2px #180b05);
 }
 @media (pointer: coarse) and (max-height: 500px) {
-  .camera-keys button.outside-link {
+  .camera-keys button.scene-link {
     top: 5px;
   }
 }

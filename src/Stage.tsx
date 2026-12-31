@@ -502,37 +502,33 @@ export function Stage({
               Throw dart
             </button>
           )}
-          {home && <button onClick={enter}>Enter Brandon’s Pub</button>}
+          <button
+            className="scene-link"
+            onClick={home ? enter : () => go('Home')}
+            disabled={entering}
+          >
+            {home && 'Go inside'}
+            <svg
+              aria-hidden="true"
+              width="17"
+              height="16"
+              viewBox="0 0 17 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={home ? 'M11 3l5 5-5 5M16 8H1' : 'M6 3 1 8l5 5M1 8h15'} />
+            </svg>
+            {!home && 'Outside'}
+          </button>
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
-          {home && (progress > 0 || yaw !== 0 || tilt !== 0) ? (
+          {home && (progress > 0 || yaw !== 0 || tilt !== 0 ? (
             <button onClick={() => seek(0)}>Approach entrance</button>
           ) : (
-            <button
-              className={home ? undefined : 'outside-link'}
-              onClick={() => (home ? seek(1) : go('Home'))}
-            >
-              {home ? (
-                'View whole building'
-              ) : (
-                <>
-                  <svg
-                    aria-hidden="true"
-                    width="17"
-                    height="16"
-                    viewBox="0 0 17 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M6 3 1 8l5 5M1 8h15" />
-                  </svg>
-                  Outside
-                </>
-              )}
-            </button>
-          )}
+            <button onClick={() => seek(1)}>View whole building</button>
+          ))}
         </div>
       )}
     </>
