@@ -80,7 +80,8 @@ export function QuickView({
       // During a smooth jump, leave the requested anchor intact until arrival.
       if (smooth && Math.abs(root.scrollTop - top) > 1 && jumping) return
       jumping = false
-      const edge = root.scrollTop + root.clientHeight * 0.23
+      const edge =
+        root.scrollTop === 0 ? 0 : root.scrollTop + root.clientHeight * 0.23
       const id = entries.filter((el) => el.offsetTop <= edge).at(-1)?.id ?? ''
       if (current === id) return
       current = id
