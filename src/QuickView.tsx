@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { readingPosition } from './readingPosition'
 import { people, contact } from './world'
 import { profiles } from './stories'
 import { ExperienceEntry, StoryEntry, Umbrella } from './Playbook'
@@ -46,7 +47,34 @@ export function QuickView({
     root.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' })
     ;(target ?? root).focus({ preventScroll: true })
     let current = destination.id
+    let jumping = smooth
+    // Cache the old layout so a resize can recover the reader's position
+    // even if the browser has already clamped scrollTop to a shorter page.
+    const markers = Array.from(
+      root.querySelectorAll<HTMLElement>('section, article'),
+    )
+    const measure = () => [
+      0,
+      ...markers.map((el) => el.offsetTop),
+      root.scrollHeight,
+    ]
+    let offsets = measure()
+    let width = root.clientWidth
+    let position = root.scrollTop
     function update() {
+      if (width !== root.clientWidth || offsets.at(-1) !== root.scrollHeight) {
+        const next = measure()
+        root.scrollTo({
+          top: jumping
+            ? (target?.offsetTop ?? 0)
+            : readingPosition(offsets, next, position),
+          behavior: 'instant',
+        })
+        jumping = false
+        offsets = next
+        width = root.clientWidth
+      }
+      position = root.scrollTop
       // During a smooth jump, leave the requested anchor intact until arrival.
       if (smooth && Math.abs(root.scrollTop - top) > 1 && jumping) return
       jumping = false
@@ -57,16 +85,13 @@ export function QuickView({
       onActive(id)
       history.replaceState(null, '', '/quick' + (id ? '#' + id : ''))
     }
-    let jumping = smooth
     function settle() {
       jumping = false
       update()
     }
-    const observer = new IntersectionObserver(update, {
-      root,
-      rootMargin: '0px 0px -1px 0px',
-    })
-    entries.forEach((entry) => observer.observe(entry))
+    const observer = new ResizeObserver(update)
+    observer.observe(root)
+    observer.observe(root.firstElementChild!)
     root.addEventListener('scroll', update)
     root.addEventListener('scrollend', settle)
     root.addEventListener('wheel', settle)
