@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --max-warnings=0",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "benchmark": "node scripts/startup.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10",
