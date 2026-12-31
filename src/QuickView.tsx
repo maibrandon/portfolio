@@ -6,11 +6,11 @@ import { profiles } from './stories'
 import { ExperienceEntry, StoryEntry, Umbrella } from './Playbook'
 
 export const sections = [
-  'About',
   'Experience',
   'Projects',
   'Leadership',
   'Interests',
+  'About',
   'Contact',
 ].map((name) => [...people, contact].find((p) => p.section === name)!)
 

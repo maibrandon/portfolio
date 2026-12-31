@@ -216,12 +216,7 @@ function SectionNavigation({
         />
       )}
       <nav id="portfolio" aria-label="Portfolio" hidden={!wide && !menu}>
-        {[
-          'Home',
-          ...sections
-            .map((p) => p.section)
-            .filter((name) => name !== 'Contact'),
-        ].map((s) => (
+        {['Home', ...sections.map((p) => p.section)].map((s) => (
           <button
             key={s}
             data-section={s}
@@ -279,15 +274,19 @@ function App() {
     history.pushState(route, '', worldUrl(route))
     explore(route)
   }
+  function openQuick(id: string) {
+    const url = '/quick' + (id ? '#' + id : '')
+    if (location.pathname + location.hash !== url)
+      history.pushState(null, '', url)
+    navigate(id)
+    setQuick(true)
+  }
   function switchMode() {
     if (quick) {
       // The mounted world owns its location, independent of the scrolling view.
       leaveQuick(world)
     } else {
-      const id = item?.section.toLowerCase() ?? ''
-      history.pushState(null, '', '/quick' + (id ? '#' + id : ''))
-      navigate(id)
-      setQuick(true)
+      openQuick(item?.section.toLowerCase() ?? '')
     }
   }
   useEffect(() => {
@@ -334,12 +333,10 @@ function App() {
           // Home in the menu means the booth. The scene named Home is the street.
           if (section === 'Home')
             return quick ? leaveQuick(scene('Booth')) : go('Booth')
-          if (!quick) return go(section)
-          const id = section.toLowerCase()
-          const hash = '#' + id
-          if (location.hash !== hash)
-            history.pushState(null, '', '/quick' + hash)
-          navigate(id)
+          if (!quick && section !== 'Contact') return go(section)
+          // Explicit menu jumps always start at the section heading.
+          saved.current = { id: '', offset: 0 }
+          openQuick(section.toLowerCase())
         }}
       />
       {loaded && (
