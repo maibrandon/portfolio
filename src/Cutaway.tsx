@@ -5,9 +5,6 @@ import { buildingOpacity } from './districtPlan'
 import { wallOpacity } from './roomPlan'
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-// Compare the flat treatment with ?fade=uniform.
-const uniformFade =
-  new URLSearchParams(location.search).get('fade') === 'uniform'
 
 // District batches use world-space instance transforms. Share the same height
 // ramp across the masonry, windows, trim and roof so the seams stay aligned.
@@ -22,7 +19,6 @@ function fadeBuilding(
     shader.uniforms.windowDim = {
       value: material instanceof MeshBasicMaterial ? 0.5 : 0,
     }
-    shader.uniforms.flatFade = { value: uniformFade }
     shader.vertexShader =
       `varying float buildingY;
       ` +
@@ -39,13 +35,12 @@ function fadeBuilding(
       uniform float fadeAmount;
       uniform float roofHeight;
       uniform float windowDim;
-      uniform bool flatFade;
     ` +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
       float level = smoothstep(0.0, 0.8 * roofHeight, buildingY);
-      float alpha = flatFade ? 0.20 : mix(0.42, 0.14, level);
+      float alpha = mix(0.42, 0.14, level);
       diffuseColor.a *= mix(1.0, alpha, fadeAmount);
       outgoingLight *= 1.0 - windowDim * fadeAmount;
       #include <opaque_fragment>
