@@ -190,28 +190,26 @@ header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
   border-radius: 6px;
 }
 
-@media (max-width: 600px), (pointer: coarse) and (max-height: 600px) {
-  .camera-keys {
-    z-index: 3;
-  }
-  .camera-keys button.outside-link {
-    position: fixed;
-    top: max(18px, env(safe-area-inset-top));
-    left: max(14px, env(safe-area-inset-left));
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    width: auto;
-    height: 46px;
-    padding: 0 10px;
-    clip-path: none;
-    font: 15px Georgia, serif;
-    color: #fff1d5;
-    text-shadow: 0 1px 4px #180b05;
-  }
-  .outside-link svg {
-    filter: drop-shadow(0 1px 2px #180b05);
-  }
+.camera-keys {
+  z-index: 3;
+}
+.camera-keys button.outside-link {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: 46px;
+  padding: 0 10px;
+  clip-path: none;
+  font: 15px Georgia, serif;
+  color: #fff1d5;
+  text-shadow: 0 1px 4px #180b05;
+}
+.outside-link svg {
+  filter: drop-shadow(0 1px 2px #180b05);
 }
 @media (pointer: coarse) and (max-height: 500px) {
   .camera-keys button.outside-link {

@@ -20,34 +20,36 @@ export function StoryEntry({ story }: { story: Story }) {
   const destination = story.website
   return (
     <div className="story">
-      <div className={story.logo ? 'role-heading story-heading' : undefined}>
-        {story.logo && <img src={story.logo} alt="" width="44" height="44" />}
-        <div>
-          <h2 className={story.repository ? 'project-heading' : undefined}>
-            {destination ? (
-              <a href={destination} target="_blank" rel="noopener noreferrer">
-                {story.title}
-                <LinkArrow />
-              </a>
-            ) : (
-              story.title
-            )}
-            {story.repository && (
-              <a
-                className="project-repo"
-                href={story.repository}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={story.title + ' on GitHub'}
-                title={story.title + ' on GitHub'}
-              >
-                <img src="/social/github.svg" alt="" width="21" height="21" />
-              </a>
-            )}
-          </h2>
-          {story.subtitle && <p className="byline">{story.subtitle}</p>}
+      {story.title && (
+        <div className={story.logo ? 'role-heading story-heading' : undefined}>
+          {story.logo && <img src={story.logo} alt="" width="44" height="44" />}
+          <div>
+            <h2 className={story.repository ? 'project-heading' : undefined}>
+              {destination ? (
+                <a href={destination} target="_blank" rel="noopener noreferrer">
+                  {story.title}
+                  <LinkArrow />
+                </a>
+              ) : (
+                story.title
+              )}
+              {story.repository && (
+                <a
+                  className="project-repo"
+                  href={story.repository}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={story.title + ' on GitHub'}
+                  title={story.title + ' on GitHub'}
+                >
+                  <img src="/social/github.svg" alt="" width="21" height="21" />
+                </a>
+              )}
+            </h2>
+            {story.subtitle && <p className="byline">{story.subtitle}</p>}
+          </div>
         </div>
-      </div>
+      )}
       {story.paragraphs.map((paragraph, i) => (
         <p key={i}>
           {typeof paragraph === 'string'
