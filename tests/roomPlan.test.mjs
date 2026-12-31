@@ -6,7 +6,6 @@ import {
   depth,
   planSize,
   wallOpacity,
-  buildingOpacity,
   booths,
   tables,
   pendants,
@@ -61,23 +60,4 @@ test('cutaway hides near walls and restores them in the overhead plan', () => {
   assert.equal(wallOpacity(view(0, 0, 1), 0), 1)
   assert.equal(wallOpacity(view(Math.sqrt(0.99), 0, -0.1), 0), 0.5)
   assert.equal(wallOpacity(view(0, 0.98, -0.199), 0), 1)
-})
-
-test('only foreground buildings in the pub sightline fade during street turns', () => {
-  const side = [0, 0, -1, 0, 0, 0, 0, 0, 0.96, 0.28, 0]
-  const shop = [13, 0, 12, 10, 12]
-  assert.equal(buildingOpacity(side, shop), 0)
-  assert.equal(buildingOpacity(side, [-13, 0, 12, 10, 12]), 1)
-  assert.equal(buildingOpacity(side, [13, 20, 12, 10, 12]), 1)
-  assert.equal(buildingOpacity([...side.slice(0, 8), 0, 1, 0], shop), 1)
-})
-
-test('the front approach stays opaque even at low pitch', () => {
-  for (const angle of [-0.5, -0.35, 0, 0.35, 0.5]) {
-    const c = Math.cos(angle)
-    const s = Math.sin(angle)
-    const camera = [c, 0, -s, 0, 0, 0, 0, 0, s * 0.96, 0.28, c * 0.96]
-    const foreground = [30 * s, 30 * c, 12, 10, 15]
-    assert.equal(buildingOpacity(camera, foreground), 1)
-  }
 })

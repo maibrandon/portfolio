@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Group, Material, Mesh, Sprite } from 'three'
-import { buildingOpacity, wallOpacity } from './roomPlan'
+import { buildingOpacity } from './districtPlan'
+import { wallOpacity } from './roomPlan'
 
 export function Cutaway({
   yaw,

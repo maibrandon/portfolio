@@ -206,3 +206,33 @@ export const seats = [
   })),
   ...parkBenchXs.map((x) => ({ x, z: 22.93, y: 0.595, facing: -1, width: 3 })),
 ]
+
+const back = gardens.z - gardens.depth / 2
+const front = park.z + park.depth / 2
+
+// Project the roof down the camera rays onto the ground. The area hidden
+// by the building is its footprint swept to that projected position.
+export function buildingOpacity(
+  matrix: readonly number[],
+  lot: readonly [number, number, number, number, number],
+) {
+  const [x, z, width, depth, height] = lot
+  const scale = height / Math.max(matrix[9], 0.001)
+  const dx = (matrix[8] * scale) / 2
+  const dz = (matrix[10] * scale) / 2
+  const offsetZ = z - (front + back) / 2
+  const halfX = (width + Math.max(park.width, gardens.width)) / 2
+  const halfZ = (depth + front - back) / 2
+
+  // Test both ground axes and the axis perpendicular to the sweep.
+  // Ease through the first two units of overlap at the block's edge.
+  const overlap = Math.min(
+    halfX + Math.abs(dx) - Math.abs(x - dx),
+    halfZ + Math.abs(dz) - Math.abs(offsetZ - dz),
+    halfX * Math.abs(matrix[0]) +
+      halfZ * Math.abs(matrix[2]) -
+      Math.abs(x * matrix[0] + offsetZ * matrix[2]),
+  )
+  const t = Math.max(0, Math.min(1, overlap / 2))
+  return 1 - t * t * (3 - 2 * t)
+}
