@@ -798,10 +798,6 @@
   background-position: left bottom;
   margin-top: 1.8em;
 }
-.paper-text .gym {
-  background: url('./assets/dumbbell.png') center / 92% no-repeat;
-  transform: rotate(-9deg);
-}
 .paper-text .story:has(.sticker) > p {
   display: flow-root;
 }
