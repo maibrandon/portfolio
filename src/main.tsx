@@ -1,5 +1,18 @@
+import {
+  readWorld,
+  scene,
+  transition,
+  worldUrl,
+  type WorldRoute,
+} from './worldRoute'
 import { SceneImportError, sceneFailure } from './sceneFailure'
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  useCallback,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
 import { SectionLettering } from './SectionLettering'
@@ -10,12 +23,16 @@ import { Playbook } from './Playbook'
 import { lazy, Suspense, Component, type ReactNode } from 'react'
 import { startIntro } from './intro'
 const direct = location.pathname === '/quick'
-if (direct) {
+const initialWorld = direct
+  ? scene('Home')
+  : readWorld(location.hash, history.state)
+const skipIntro = direct || initialWorld.page !== initialWorld.origin
+if (skipIntro) {
   document.getElementById('intro')?.remove()
   document.getElementById('startup-help')?.remove()
   document.getElementById('root')!.inert = false
 }
-const reveal = direct ? () => {} : startIntro()
+const reveal = skipIntro ? () => {} : startIntro()
 const Stage = lazy(async () => {
   try {
     const { Stage } = await import('./Stage')
@@ -97,6 +114,28 @@ function SectionNavigation({
   const root = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const previous = useRef(page)
+  const restoreFocus = useRef(false)
+  useEffect(() => {
+    // Escape can close a pointer-opened book without starting keyboard navigation.
+    function key(event: KeyboardEvent) {
+      if (event.key === 'Tab') restoreFocus.current = true
+    }
+    function pointer() {
+      restoreFocus.current = false
+    }
+    function activate(event: MouseEvent) {
+      // Keyboard and assistive technology activations have no click count.
+      if (event.detail === 0) restoreFocus.current = true
+    }
+    window.addEventListener('keydown', key, true)
+    window.addEventListener('pointerdown', pointer, true)
+    window.addEventListener('click', activate, true)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      window.removeEventListener('pointerdown', pointer, true)
+      window.removeEventListener('click', activate, true)
+    }
+  }, [])
   useLayoutEffect(() => {
     const last = previous.current
     previous.current = page
@@ -108,6 +147,7 @@ function SectionNavigation({
     // Opening a book can collapse the rail. Wait for the layout measurement
     // on close, then focus the section that was open or the visible toggle.
     const frame = requestAnimationFrame(() => {
+      if (!restoreFocus.current) return
       const control = toggle.current?.getClientRects().length
         ? toggle.current
         : root.current?.querySelector<HTMLButtonElement>(
@@ -204,12 +244,20 @@ function SectionNavigation({
   )
 }
 function App() {
-  const [page, go] = useState('Home')
-  // Switching between books never changes the scene they were opened from.
-  const origin = useRef<'Home' | 'Booth'>('Home')
-  useLayoutEffect(() => {
-    if (page === 'Home' || page === 'Booth') origin.current = page
-  }, [page])
+  const [world, setWorld] = useState(initialWorld)
+  const { page, origin } = world
+  const go = useCallback(
+    (target: string) => {
+      const next = transition(world, target)
+      if (!next) return
+      if (next.action === 'back') return history.back()
+      if (next.action === 'push')
+        history.pushState(next.route, '', worldUrl(next.route))
+      else history.replaceState(next.route, '', worldUrl(next.route))
+      setWorld(next.route)
+    },
+    [world],
+  )
   const [holding, setHolding] = useState(false)
   const [quick, setQuick] = useState(direct)
   const [loaded, setLoaded] = useState(!direct)
@@ -221,22 +269,22 @@ function App() {
     setActive(id)
     jump({ id })
   }
-  function explore(section: string) {
+  function explore(route: WorldRoute) {
     setLoaded(true)
     setQuick(false)
-    go(section)
+    setWorld(route)
   }
-  function leaveQuick(target: string) {
-    history.pushState({ page: target }, '', '/')
-    explore(target)
+  function leaveQuick(target: WorldRoute) {
+    const route = { ...target, fromScene: false }
+    history.pushState(route, '', worldUrl(route))
+    explore(route)
   }
   function switchMode() {
     if (quick) {
       // The mounted world owns its location, independent of the scrolling view.
-      leaveQuick(page)
+      leaveQuick(world)
     } else {
       const id = item?.section.toLowerCase() ?? ''
-      history.replaceState({ page }, '', '/')
       history.pushState(null, '', '/quick' + (id ? '#' + id : ''))
       navigate(id)
       setQuick(true)
@@ -247,7 +295,7 @@ function App() {
       if (location.pathname === '/quick') {
         navigate(location.hash.slice(1))
         setQuick(true)
-      } else explore(history.state?.page ?? 'Home')
+      } else explore(readWorld(location.hash, history.state))
     }
     const link = document.querySelector<HTMLAnchorElement>('#intro-quick')
     function skip(e: MouseEvent) {
@@ -267,11 +315,11 @@ function App() {
   useEffect(() => {
     if (quick) return
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') go(item ? origin.current : 'Home')
+      if (e.key === 'Escape') go(item ? origin : 'Home')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [item, quick])
+  }, [item, quick, go, origin])
   return (
     <main className={quick ? 'is-quick' : ''}>
       <SectionNavigation
@@ -284,7 +332,8 @@ function App() {
         }
         go={(section) => {
           // Home in the menu means the booth. The scene named Home is the street.
-          if (section === 'Home') return quick ? leaveQuick('Booth') : go('Booth')
+          if (section === 'Home')
+            return quick ? leaveQuick(scene('Booth')) : go('Booth')
           if (!quick) return go(section)
           const id = section.toLowerCase()
           const hash = '#' + id
@@ -316,10 +365,8 @@ function App() {
               paused={quick}
               key={item.section}
               item={item}
-              backLabel={
-                origin.current === 'Home' ? 'Back to street' : 'Back to booth'
-              }
-              back={() => go(origin.current)}
+              backLabel={origin === 'Home' ? 'Back to street' : 'Back to booth'}
+              back={() => go(origin)}
             />
           )}
         </div>
