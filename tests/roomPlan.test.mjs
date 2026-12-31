@@ -5,6 +5,7 @@ import {
   width,
   depth,
   planSize,
+  wallOpacity,
   booths,
   tables,
   pendants,
@@ -48,4 +49,15 @@ test('keep table seating within the floor and off the front walking aisle', () =
     )
     assert.ok(Math.abs(x) > 6 || z < 0)
   }
+})
+
+test('cutaway hides near walls and restores them in the overhead plan', () => {
+  const view = (x, y, z) => [...Array(8).fill(0), x, y, z]
+  const right = view(1, 0, 0)
+  assert.equal(wallOpacity(right, -Math.PI / 2), 0)
+  assert.equal(wallOpacity(right, Math.PI / 2), 1)
+  assert.equal(wallOpacity(view(0, 0, -1), 0), 0)
+  assert.equal(wallOpacity(view(0, 0, 1), 0), 1)
+  assert.equal(wallOpacity(view(Math.sqrt(0.99), 0, -0.1), 0), 0.5)
+  assert.equal(wallOpacity(view(0, 0.98, -0.199), 0), 1)
 })

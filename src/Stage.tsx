@@ -114,18 +114,12 @@ function Camera({
       // booth for close inspection and to the room centre at overview scale.
       target.x += 1.95 * Math.sin(Math.PI * framing) ** 2
       orbit.theta = yaw + orbit.theta * (1 - overhead)
-      const side = Math.abs(Math.sin(orbit.theta))
-      const inclined = T.MathUtils.lerp(orbit.phi, 1.08 - 0.3 * side, progress)
-      // Rise above the permanent side and back walls on reverse orbits.
-      const away = T.MathUtils.smoothstep(
-        Math.abs(nearestAngle(0, orbit.theta)),
-        0.48,
-        1.55,
-      )
-      const base = T.MathUtils.lerp(inclined, 0.73, away)
+      // Wall clearance is handled by the room. Turning must never change
+      // the user's pitch or narrow the range of the next vertical drag.
+      const base = T.MathUtils.lerp(orbit.phi, 1.08, progress)
       limits.current =
-        overhead === 1 ? { min: 0, max: 0 } : tiltLimits(base, away)
-      orbit.phi = tiltedPolar(base, tilt, away) * (1 - overhead)
+        overhead === 1 ? { min: 0, max: 0 } : tiltLimits(base, 0)
+      orbit.phi = tiltedPolar(base, tilt, 0) * (1 - overhead)
       const plan = planSize(yaw)
       const wideZoom = Math.min(
         size.width / plan.width,
