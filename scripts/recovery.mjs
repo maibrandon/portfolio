@@ -19,7 +19,18 @@ async function check(failure) {
   })
   page.setDefaultTimeout(15000)
   try {
-    if (failure === 'download' || failure === 'module') {
+    if (failure === 'download-404') {
+      // A tab opened on Simplified Mode can request a retired scene chunk
+      // for the first time after a deployment.
+      await page.goto(url + 'quick')
+      await page.locator('.quick').waitFor()
+      await page.route(
+        '**/Stage-*.js',
+        (route) => route.fulfill({ status: 404 }),
+        { times: 1 },
+      )
+      await page.locator('main .mode-switch').click()
+    } else if (failure === 'download' || failure === 'module') {
       await page.route(
         '**/Stage-*.js',
         (route) =>
@@ -45,7 +56,7 @@ async function check(failure) {
         failure === 'canvas' ? '2d' : 'webgl',
       )
     }
-    await page.goto(url)
+    if (failure !== 'download-404') await page.goto(url)
     await page.getByText(new RegExp('Reference ' + failure + ' ·')).waitFor()
     await page.locator('main .mode-switch').click()
     await page.locator('.quick').waitFor()
@@ -67,8 +78,33 @@ async function check(failure) {
     await page.close()
   }
 }
+async function checkResume() {
+  const page = await browser.newPage()
+  try {
+    const session = await page.context().newCDPSession(page)
+    await page.goto(url)
+    await page.waitForSelector('.invitation')
+    await session.send('Page.setWebLifecycleState', { state: 'frozen' })
+    await new Promise((resolve) => setTimeout(resolve, 4200))
+    await session.send('Page.setWebLifecycleState', { state: 'active' })
+    await page.waitForSelector('#intro', { state: 'detached' })
+    await page.locator('.scene-link').click()
+    await page.locator('.scene-link', { hasText: 'Outside' }).waitFor()
+    console.log('resume during intro passed')
+  } finally {
+    await page.close()
+  }
+}
+
 try {
-  for (const failure of ['download', 'module', 'canvas', 'webgl'])
+  await checkResume()
+  for (const failure of [
+    'download',
+    'download-404',
+    'module',
+    'canvas',
+    'webgl',
+  ])
     await check(failure)
 } finally {
   await browser.close()

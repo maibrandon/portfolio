@@ -21,7 +21,7 @@ const Stage = lazy(async () => {
     const { Stage } = await import('./Stage')
     return { default: Stage }
   } catch (cause) {
-    throw new SceneImportError('Scene module failed to load', { cause })
+    throw new SceneImportError(cause)
   }
 })
 const build = import.meta.url.split('/').pop()?.split('?')[0]
@@ -38,7 +38,11 @@ class SceneBoundary extends Component<{ children: ReactNode }> {
     return failure ? (
       <div role="status" className="scene-recovery">
         <div>
-          <p>The pub couldn’t load in 3D.</p>
+          <p>
+            {failure === 'download-404' || failure === 'download-410'
+              ? 'A file for this scene is missing. Reload to get the latest version.'
+              : 'The pub couldn’t load in 3D.'}
+          </p>
           <p>You can still browse every section in Simplified Mode.</p>
           <button onClick={() => location.reload()}>Reload the pub</button>
           <small className="block opacity-75">
