@@ -84,6 +84,10 @@ export function buildingOpacity(
   const [x, z, width, depth, height] = lot
   const rightX = matrix[0],
     rightZ = matrix[2]
+  // Keep the entire front approach (including the overview) unchanged.
+  // The camera's right vector gives the heading independently of pitch.
+  const turn = smoothStep((Math.cos(0.5) - rightX) / 0.1)
+  if (!turn) return 1
   const along = z * rightX - x * rightZ
   if (along <= 0) return 1
   const side =
@@ -91,5 +95,5 @@ export function buildingOpacity(
     (width * Math.abs(rightX) + depth * Math.abs(rightZ)) / 2
   const near = along - (width * Math.abs(rightZ) + depth * Math.abs(rightX)) / 2
   const roof = height * Math.hypot(matrix[8], matrix[10]) - near * matrix[9]
-  return 1 - smoothStep((7 - side) / 3) * smoothStep((roof + 1) / 3)
+  return 1 - turn * smoothStep((7 - side) / 3) * smoothStep((roof + 1) / 3)
 }
