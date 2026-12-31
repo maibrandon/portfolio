@@ -114,6 +114,28 @@ function SectionNavigation({
   const root = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const previous = useRef(page)
+  const restoreFocus = useRef(false)
+  useEffect(() => {
+    // Escape can close a pointer-opened book without starting keyboard navigation.
+    function key(event: KeyboardEvent) {
+      if (event.key === 'Tab') restoreFocus.current = true
+    }
+    function pointer() {
+      restoreFocus.current = false
+    }
+    function activate(event: MouseEvent) {
+      // Keyboard and assistive technology activations have no click count.
+      if (event.detail === 0) restoreFocus.current = true
+    }
+    window.addEventListener('keydown', key, true)
+    window.addEventListener('pointerdown', pointer, true)
+    window.addEventListener('click', activate, true)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      window.removeEventListener('pointerdown', pointer, true)
+      window.removeEventListener('click', activate, true)
+    }
+  }, [])
   useLayoutEffect(() => {
     const last = previous.current
     previous.current = page
@@ -125,6 +147,7 @@ function SectionNavigation({
     // Opening a book can collapse the rail. Wait for the layout measurement
     // on close, then focus the section that was open or the visible toggle.
     const frame = requestAnimationFrame(() => {
+      if (!restoreFocus.current) return
       const control = toggle.current?.getClientRects().length
         ? toggle.current
         : root.current?.querySelector<HTMLButtonElement>(
