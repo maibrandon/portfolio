@@ -13,3 +13,30 @@ export function compareGyms({ mac, rac }: (typeof gymHours)[number]) {
   if (mac === rac) return 'Either gym works'
   return mac < rac ? 'I’d pick the MAC gym' : 'I’d pick the RAC gym'
 }
+
+// The last forecast extends one hour past the final selectable start time.
+const forecast = [...gymHours, { time: '10 PM', mac: 16, rac: 21 }]
+
+export function quietTimes(index: number) {
+  const remaining = forecast.slice(index)
+  const hours = Math.min(3, remaining.length - 1)
+  const { mac, rac } = remaining[0]
+  // When the current readings tie, compare both gyms for each future slot.
+  const readings = remaining.map((slot) => {
+    const useMac = mac === rac ? slot.mac <= slot.rac : mac < rac
+    return {
+      time: slot.time,
+      gym: useMac ? 'MAC' : 'RAC',
+      occupancy: useMac ? slot.mac : slot.rac,
+    }
+  })
+  const quietest = (slots: typeof readings) =>
+    slots.reduce((best, slot) =>
+      slot.occupancy < best.occupancy ? slot : best,
+    )
+  return {
+    hours,
+    soon: quietest(readings.slice(0, hours + 1)),
+    today: quietest(readings),
+  }
+}

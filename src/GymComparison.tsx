@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { compareGyms, gymHours } from './gymHours'
+import { compareGyms, gymHours, quietTimes } from './gymHours'
 import './gymComparison.css'
 
 function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number }) {
@@ -48,6 +48,7 @@ function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number }) {
 export function GymComparison() {
   const [index, select] = useState(1)
   const entry = gymHours[index]
+  const { hours, soon, today } = quietTimes(index)
   return (
     <div className="gym-demo" role="group" aria-label="Gym occupancy demo">
       <div aria-live="polite" aria-atomic="true">
@@ -58,6 +59,27 @@ export function GymComparison() {
           <Gym name="MAC" value={entry.mac} />
           <Gym name="RAC" value={entry.rac} />
         </div>
+        <dl className="gym-forecast">
+          <div>
+            <dt>
+              Quietest{' '}
+              {hours === 1
+                ? 'in the next hour'
+                : 'in the next ' + hours + ' hours'}
+            </dt>
+            <dd>
+              <span>{soon.gym}</span> <strong>{soon.time}</strong> ·{' '}
+              {soon.occupancy}%
+            </dd>
+          </div>
+          <div>
+            <dt>Quietest remaining today</dt>
+            <dd>
+              <span>{today.gym}</span> <strong>{today.time}</strong> ·{' '}
+              {today.occupancy}%
+            </dd>
+          </div>
+        </dl>
       </div>
       <input
         type="range"
