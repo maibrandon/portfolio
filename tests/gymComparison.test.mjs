@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareGyms, gymHours, snapshotHour } from '../src/gymHours.ts'
+import { compareGyms, gymHours } from '../src/gymHours.ts'
 
-test('sample timeline distinguishes observations from estimates', () => {
-  assert.ok(gymHours.some(({ hour }) => hour === snapshotHour))
-  for (const entry of gymHours) {
-    const { estimate, time } = compareGyms(entry)
-    assert.equal(estimate, entry.hour > snapshotHour)
-    assert.equal(time, entry.hour - 12 + ' PM')
-  }
+test('every afternoon slider stop has a PM label and two valid percentages', () => {
+  assert.equal(gymHours.length, 7)
+  gymHours.forEach(({ time, mac, rac }, index) => {
+    assert.equal(time, index + 3 + ' PM')
+    for (const value of [mac, rac])
+      assert.ok(Number.isFinite(value) && value >= 0 && value <= 100)
+  })
 })
 
-test('recommendations change with occupancy and never treat missing readings as empty', () => {
-  const pick = (mac, rac) => compareGyms({ hour: 16, mac, rac }).pick
-  assert.equal(pick(0, 35), 'I’d go to the MAC')
-  assert.equal(pick(76, 22), 'I’d go to the RAC')
+test('recommendations follow the quieter gym and allow ties', () => {
+  const pick = (mac, rac) => compareGyms({ mac, rac })
+  assert.equal(pick(0, 35), 'I’d pick the MAC gym')
+  assert.equal(pick(76, 22), 'I’d pick the RAC gym')
   assert.equal(pick(25, 25), 'Either gym works')
-  assert.equal(pick(35, null), 'Missing a reading')
-  assert.equal(pick(null, 35), 'Missing a reading')
 })

@@ -1,69 +1,49 @@
 .gym-demo {
-  margin-block: 1.15em;
-  padding: 18px clamp(18px, 5%, 34px) 20px;
-  color: #fff6de;
-  background: linear-gradient(145deg, #214c40, #102f29);
-  border: 1px solid #18372b;
-  outline: 1px solid #d8b16e88;
-  outline-offset: -6px;
-  border-radius: 10px;
-  line-height: 1.25;
-  text-align: center;
+  container-type: inline-size;
+  margin-block: 1.35em;
+  line-height: 1.3;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.gym-caption,
+.gym-pick {
+  text-align: center;
+  color: #592219;
+  font:
+    italic bold clamp(1rem, 5cqi, 1.32rem)/1.3 Georgia,
+    serif;
+  text-wrap: balance;
+}
+.gym-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9%;
+  margin: 1em auto 0.4em;
+}
+.gym svg {
+  width: min(90px, 80%);
+  margin: 0 auto 0.4em;
+  color: #895331;
+  stroke-width: 1.4;
+}
 .gym-reading,
 .gym-ticks {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
 }
-.gym-caption {
-  color: #f6d591;
-  font:
-    600 0.6875rem/1.5 system-ui,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.gym-pick {
-  margin: 0.45em 0 0.16em;
-  font:
-    italic bold clamp(1.25rem, 1.4em, 1.65rem)/1.2 Georgia,
-    serif;
-}
-.gym-time {
-  font-size: 0.875rem;
-  color: #e4e9d9;
-}
-.gym-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10%;
-  margin: 16px auto 6px;
-}
-.gym svg {
-  width: min(96px, 90%);
-  margin: 0 auto 6px;
-  color: #f4d69a;
-  stroke-width: 1.4;
-}
 .gym-reading {
   flex-wrap: wrap;
-  font-size: 1rem;
   gap: 2px;
+  font-size: clamp(0.875rem, 4.6cqi, 1rem);
 }
 .gym-meter {
   margin-top: 6px;
-  height: 7px;
-  background: #fff6de30;
+  height: 4px;
+  background: #99673930;
   border-radius: 2px;
 }
 .gym-meter > div {
   height: 100%;
-  background: #f1c56c;
+  background: #a55626;
   border-radius: inherit;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -73,81 +53,73 @@
 }
 .gym-demo input {
   display: block;
-  width: 100%;
+  width: calc(100% - 1.5rem);
+  margin: auto;
   height: 44px;
   cursor: pointer;
   touch-action: pan-y;
-  accent-color: #ffcf71;
-  color-scheme: dark;
+  accent-color: #822d16;
 }
 .gym-ticks {
-  margin: -6px 8px 0;
-  font:
-    0.875rem/1.2 system-ui,
-    sans-serif;
-  color: #d8e4db;
+  margin: -5px calc(0.75rem + 8px) 0;
+  color: #714027;
+  font-size: clamp(0.75rem, 3.8cqi, 0.9rem);
 }
-.gym-ticks span {
+.gym-ticks > span {
   width: 0;
+  gap: 0.2em;
   display: flex;
   justify-content: center;
+  white-space: nowrap;
 }
 .gym-ticks .selected {
   font-weight: bold;
-  color: #ffd17c;
+  color: #802811;
 }
-
-/* Keep the readings and time control together on short playbook pages. */
+@container (max-width: 270px) {
+  .gym-reading {
+    flex-direction: column;
+    align-items: center;
+  }
+  .gym-ticks > span {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
 @media (max-height: 530px) {
-  .paper-text .gym-demo {
-    padding: 11px 14px 12px;
-  }
-  .paper-text .gym-caption {
-    font-size: 0.625rem;
-    letter-spacing: 0.04em;
-  }
-  .paper-text .gym-pick {
-    font-size: 1.0625rem;
-    margin: 4px 0 1px;
-  }
-  .paper-text .gym-time {
-    font-size: 0.8125rem;
-  }
-  .paper-text .gym-pair {
-    margin: 7px 0 0;
-  }
   .paper-text .gym svg {
     display: none;
   }
-  .paper-text .gym-reading {
-    font-size: 0.875rem;
+  .paper-text .gym-pair {
+    margin-block: 0.45em 0;
   }
 }
 @media (forced-colors: none) {
   .gym-demo input {
     appearance: none;
-    background: linear-gradient(#d4be8c, #d4be8c) center / calc(100% - 16px) 2px
+    background: linear-gradient(#ae8057, #ae8057) center / calc(100% - 16px) 1px
       no-repeat;
   }
   .gym-demo input::-webkit-slider-thumb {
     appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
+    background: #913d1c;
+    border: 2px solid #fff5db;
     border-radius: 50%;
-    background: #ffcf71;
-    border: 2px solid #fff2c7;
-    box-shadow: 0 1px 4px #0007;
+    box-shadow: 0 0 0 1px #913d1c;
   }
   .gym-demo input::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
+    background: #913d1c;
+    border: 2px solid #fff5db;
     border-radius: 50%;
-    background: #ffcf71;
-    border: 2px solid #fff2c7;
-    box-shadow: 0 1px 4px #0007;
+    box-shadow: 0 0 0 1px #913d1c;
   }
   .gym-demo input:focus-visible {
-    outline: 2px solid #ffe3a2;
+    outline: 2px solid #913d1c;
     outline-offset: -6px;
   }
 }

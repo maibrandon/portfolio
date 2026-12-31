@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { compareGyms, gymHours, snapshotHour } from './gymHours'
+import { compareGyms, gymHours } from './gymHours'
 import './gymComparison.css'
 
-function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number | null }) {
+function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number }) {
   return (
     <div className="gym">
       <svg
@@ -35,36 +35,24 @@ function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number | null }) {
         )}
       </svg>
       <div className="gym-reading">
-        <strong>{name}</strong>
-        {value === null ? 'N/A' : value + '%'}
+        <strong>{name} gym</strong>
+        <span>{value}%</span>
       </div>
-      <div className="gym-meter" hidden={value === null} aria-hidden="true">
-        {value !== null && <div style={{ width: value + '%' }} />}
+      <div className="gym-meter" aria-hidden="true">
+        <div style={{ width: value + '%' }} />
       </div>
     </div>
   )
 }
 
 export function GymComparison() {
-  const [index, select] = useState(() =>
-    gymHours.findIndex((entry) => entry.hour === snapshotHour),
-  )
+  const [index, select] = useState(1)
   const entry = gymHours[index]
-  const { time, pick, estimate } = compareGyms(entry)
   return (
-    <div
-      className="gym-demo"
-      role="group"
-      aria-label="Compare gym occupancy with sample data"
-    >
-      <div className="gym-caption">
-        <span>Sample data</span>
-        <span>Toronto time</span>
-      </div>
+    <div className="gym-demo" role="group" aria-label="Gym occupancy demo">
       <div aria-live="polite" aria-atomic="true">
-        <div className="gym-pick">{pick}</div>
-        <div className="gym-time">
-          {estimate ? 'Estimated occupancy' : 'Occupancy'} · {time}
+        <div className="gym-pick">
+          {compareGyms(entry)} at {entry.time}
         </div>
         <div className="gym-pair">
           <Gym name="MAC" value={entry.mac} />
@@ -73,8 +61,8 @@ export function GymComparison() {
       </div>
       <input
         type="range"
-        aria-label="Compare gyms at a different time in Toronto"
-        aria-valuetext={time}
+        aria-label="Compare gym occupancy by time"
+        aria-valuetext={entry.time}
         min={0}
         max={gymHours.length - 1}
         value={index}
@@ -85,9 +73,10 @@ export function GymComparison() {
         onTouchStart={(event) => event.stopPropagation()}
       />
       <div className="gym-ticks" aria-hidden="true">
-        {gymHours.map(({ hour }, i) => (
-          <span key={hour} className={i === index ? 'selected' : ''}>
-            {hour - 12}
+        {gymHours.map(({ time }, i) => (
+          <span key={time} className={i === index ? 'selected' : ''}>
+            {time.split(' ')[0]}
+            <span>PM</span>
           </span>
         ))}
       </div>
