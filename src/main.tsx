@@ -15,22 +15,39 @@ if (direct) {
   document.getElementById('root')!.inert = false
 }
 const reveal = direct ? () => {} : startIntro()
-const Stage = lazy(() =>
-  import('./Stage').then(({ Stage }) => ({ default: Stage })),
-)
+class SceneImportError extends Error {}
+const Stage = lazy(async () => {
+  try {
+    const { Stage } = await import('./Stage')
+    return { default: Stage }
+  } catch (cause) {
+    throw new SceneImportError('Scene module failed to load', { cause })
+  }
+})
+const build = import.meta.url.split('/').pop()?.split('?')[0]
 class SceneBoundary extends Component<{ children: ReactNode }> {
   componentDidCatch() {
     reveal()
   }
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
+  state = { failure: '' }
+  static getDerivedStateFromError(error: unknown) {
+    if (error instanceof SceneImportError) return { failure: 'module' }
+    if (error instanceof Error && /creating webgl context/i.test(error.message))
+      return { failure: 'webgl' }
+    return { failure: 'scene' }
   }
   render() {
-    return this.state.failed ? (
-      <div role="status" className="pt-32 text-center">
-        The pub couldn’t load in 3D. You can still explore Brandon’s portfolio
-        in Simplified Mode.
+    const { failure } = this.state
+    return failure ? (
+      <div role="status" className="scene-recovery">
+        <div>
+          <p>The pub couldn’t load in 3D.</p>
+          <p>You can still browse every section in Simplified Mode.</p>
+          <button onClick={() => location.reload()}>Reload the pub</button>
+          <small className="block opacity-75">
+            Reference {failure} · {build}
+          </small>
+        </div>
       </div>
     ) : (
       this.props.children
@@ -80,17 +97,25 @@ function SectionNavigation({
   const toggle = useRef<HTMLButtonElement>(null)
   const previous = useRef(page)
   useLayoutEffect(() => {
-    if (
-      (page === 'Booth' || page === 'Home') &&
-      sections.some((entry) => entry.section === previous.current)
-    ) {
-      const control = wide
-        ? root.current?.querySelector<HTMLButtonElement>('#portfolio button')
-        : toggle.current
-      control?.focus({ preventScroll: true })
-    }
+    const last = previous.current
     previous.current = page
-  }, [page, wide])
+    if (
+      (page !== 'Booth' && page !== 'Home') ||
+      !sections.some((entry) => entry.section === last)
+    )
+      return
+    // Opening a book can collapse the rail. Wait for the layout measurement
+    // on close, then focus the section that was open or the visible toggle.
+    const frame = requestAnimationFrame(() => {
+      const control = toggle.current?.getClientRects().length
+        ? toggle.current
+        : root.current?.querySelector<HTMLButtonElement>(
+            `button[data-section="${last}"]`,
+          )
+      control?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [page])
   useEffect(() => {
     if (!menu) return
     const outside = (e: Event) => {
@@ -158,6 +183,7 @@ function SectionNavigation({
         ].map((s) => (
           <button
             key={s}
+            data-section={s}
             aria-current={s === page ? 'page' : undefined}
             onClick={() => {
               set(false)
@@ -181,6 +207,7 @@ function App() {
   useLayoutEffect(() => {
     if (page === 'Home' || page === 'Booth') origin.current = page
   }, [page])
+  const [holding, setHolding] = useState(false)
   const [quick, setQuick] = useState(direct)
   const [loaded, setLoaded] = useState(!direct)
   const [active, setActive] = useState(location.hash.slice(1))
@@ -267,7 +294,11 @@ function App() {
                 </div>
               }
             >
-              <Stage paused={quick} onReady={reveal} {...{ page, go }} />
+              <Stage
+                paused={quick || holding}
+                onReady={() => reveal(setHolding)}
+                {...{ page, go }}
+              />
             </Suspense>
           </SceneBoundary>
 
