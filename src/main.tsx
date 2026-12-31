@@ -185,7 +185,9 @@ function SectionNavigation({
           <button
             key={s}
             data-section={s}
-            aria-current={s === page ? 'page' : undefined}
+            aria-current={
+              (s === 'Home' ? page === 'Booth' : s === page) ? 'page' : undefined
+            }
             onClick={() => {
               set(false)
               toggle.current?.focus()
@@ -281,8 +283,9 @@ function App() {
             : page
         }
         go={(section) => {
+          // Home in the menu means the booth. The scene named Home is the street.
+          if (section === 'Home') return quick ? leaveQuick('Booth') : go('Booth')
           if (!quick) return go(section)
-          if (section === 'Home') return leaveQuick('Home')
           const id = section.toLowerCase()
           const hash = '#' + id
           if (location.hash !== hash)
