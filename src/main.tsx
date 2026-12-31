@@ -1,3 +1,4 @@
+import { SceneImportError, sceneFailure } from './sceneFailure'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
@@ -15,7 +16,6 @@ if (direct) {
   document.getElementById('root')!.inert = false
 }
 const reveal = direct ? () => {} : startIntro()
-class SceneImportError extends Error {}
 const Stage = lazy(async () => {
   try {
     const { Stage } = await import('./Stage')
@@ -31,10 +31,7 @@ class SceneBoundary extends Component<{ children: ReactNode }> {
   }
   state = { failure: '' }
   static getDerivedStateFromError(error: unknown) {
-    if (error instanceof SceneImportError) return { failure: 'module' }
-    if (error instanceof Error && /creating webgl context/i.test(error.message))
-      return { failure: 'webgl' }
-    return { failure: 'scene' }
+    return { failure: sceneFailure(error) }
   }
   render() {
     const { failure } = this.state
