@@ -1,5 +1,5 @@
 import { cube, sphere, tube } from './batch'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -43,6 +43,8 @@ export function box(
 }
 function Round({ p, size, c, r }: { p: XYZ; size: XYZ; c: string; r: number }) {
   const geo = useMemo(() => new RoundedBoxGeometry(...size, 2, r), [...size, r])
+  // This geometry belongs to this instance, unlike the shared primitives.
+  useEffect(() => () => geo.dispose(), [geo])
   return (
     <mesh
       position={p}
