@@ -15,7 +15,7 @@ export const cube = new BoxGeometry(),
   tube = new CylinderGeometry(1, 1, 1, 24)
 const partGeometry = new Set<BufferGeometry>([cube, sphere, tube])
 
-const white = new MeshStandardMaterial()
+export const white = new MeshStandardMaterial()
 
 export function batchParts(group: Group) {
   group.updateWorldMatrix(true, true)
