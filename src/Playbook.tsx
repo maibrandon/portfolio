@@ -24,7 +24,15 @@ export function StoryEntry({ story }: { story: Story }) {
         <div className={story.logo ? 'role-heading story-heading' : undefined}>
           {story.logo && <img src={story.logo} alt="" width="44" height="44" />}
           <div>
-            <h2 className={story.repository ? 'project-heading' : undefined}>
+            <h2
+              className={
+                story.emojiHeading
+                  ? 'emoji-heading'
+                  : story.repository
+                    ? 'project-heading'
+                    : undefined
+              }
+            >
               {destination ? (
                 <a href={destination} target="_blank" rel="noopener noreferrer">
                   {story.title}
@@ -52,6 +60,13 @@ export function StoryEntry({ story }: { story: Story }) {
       )}
       {story.paragraphs.map((paragraph, i) => (
         <p key={i}>
+          {story.stickers?.[i]?.map((sticker) => (
+            <span
+              key={sticker}
+              aria-hidden="true"
+              className={'sticker ' + sticker}
+            />
+          ))}
           {typeof paragraph === 'string'
             ? paragraph
             : paragraph.map((part) =>
