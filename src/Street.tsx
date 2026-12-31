@@ -2,12 +2,11 @@ import { StaticParts } from './StaticParts'
 import { Neighbours } from './Neighbours'
 import { Traffic } from './Traffic'
 import { Dundas } from './Dundas'
-import { tracks, railGauge } from './transit'
+import { roadBlocks, bookBlocks, bookHeight } from 'virtual:exterior'
 import { MaiTea } from './MaiTea'
 import { Suspense } from 'react'
-import { Blocks, type Block } from './Blocks'
+import { BakedBlocks } from './Blocks'
 import { District } from './District'
-import { sideRoads, roadWidth } from './districtPlan'
 import { lots, streetLamp } from './block'
 import { box, ball, cyl, glow, row, paint, paving, glass } from './parts'
 import { Model } from './SceneProps'
@@ -45,38 +44,6 @@ function Lamp() {
 }
 
 function Road() {
-  const items: Block[] = []
-  for (let i = -96; i < 96; i++) {
-    const x = (i + 0.5) * 1.29
-    if (sideRoads.some((center) => Math.abs(x - center) < roadWidth / 2))
-      continue
-    for (let j = 0; j < 4; j++)
-      if (i < -5 || i >= 5)
-        items.push([
-          x,
-          0,
-          3.56 + j * 1.19,
-          1.277,
-          0.105,
-          1.17,
-          ['#897663', '#786958', '#81725f'][Math.abs(i + j) % 3],
-        ])
-    for (const z of [7.9, 17.7])
-      items.push([x, 0, z, 1.277, 0.16, 0.26, '#ada08c'])
-    if (i % 3 === 0 && Math.abs(x - 1.5) > 3)
-      items.push([x, -0.045, 12.8, 2, 0.012, 0.09, '#d7a75b'])
-  }
-  for (const center of Object.values(tracks)) {
-    for (const sign of [-1, 1]) {
-      const z = center + (sign * railGauge) / 2
-      items.push([0, -0.033, z, 247.68, 0.016, 0.17, '#181b21'])
-      items.push([0, -0.021, z + sign * 0.033, 247.68, 0.014, 0.072, '#aaa597'])
-    }
-  }
-  for (let i = 0; i < 10; i++)
-    items.push([1.45, -0.044, 8.53 + i * 0.95, 3.8, 0.014, 0.5, '#d8cfc0'])
-  for (const x of [-1.3, 4.2])
-    items.push([x, -0.044, 12.8, 0.13, 0.014, 4.4, '#d8cfc0'])
   return (
     <>
       <mesh position={[0, -0.07, 0]} rotation-x={-Math.PI / 2} receiveShadow>
@@ -84,7 +51,7 @@ function Road() {
         <meshStandardMaterial map={paving} color="#827d77" />
       </mesh>
       {box(0, -0.085, 12.8, 247.68, 0.06, 9.8, '#323339')}
-      <Blocks items={items} />
+      <BakedBlocks batches={roadBlocks} />
       <group userData={{ noLanding: true }}>
         <Lamp />
         <Dundas />
@@ -115,114 +82,9 @@ const limestone = paint(768, 832, (c) => {
     }
 })
 
-// Keep the railings, cast stone trim and book spines in the facade batch.
-function bookshopDetails(items: Block[], h: number) {
-  const stone = '#ead9b7',
-    rail = '#222128'
-  items.push(
-    [0, h - 0.24, 3.6, 12.4, 0.25, 0.52, stone],
-    [0, 3.77, 3.66, 12.32, 0.16, 0.55, stone],
-  )
-  for (let i = 0; i < 26; i++)
-    items.push([i * 0.46 - 5.75, h - 0.53, 3.63, 0.18, 0.35, 0.3, '#b7a17e'])
-  for (let level = 0; level < 3; level++) {
-    const y = 3.98 + level * 3.2
-    // Iron landing and roof ladder
-    items.push(
-      [3.6, y, 4.14, 4.24, 0.1, 1.22, rail],
-      [3.6, y + 0.87, 4.73, 4.25, 0.07, 0.07, rail],
-    )
-    for (let i = 0; i <= 18; i++)
-      items.push([
-        1.5 + (i * 4.2) / 18,
-        y + 0.43,
-        4.73,
-        0.038,
-        0.87,
-        0.044,
-        rail,
-      ])
-    for (const x of [1.5, 5.7]) {
-      items.push([x, y + 0.87, 4.16, 0.07, 0.07, 1.18, rail])
-      for (let i = 1; i < 5; i++)
-        items.push([x, y + 0.43, 4.73 - i * 0.22, 0.04, 0.88, 0.04, rail])
-    }
-    const x = level % 2 ? 2.25 : 5.05
-    for (const dx of [-0.32, 0.32])
-      items.push([x + dx, y + 1.68, 4.51, 0.06, 3.42, 0.06, rail])
-    for (let i = 1; i < 12; i++)
-      items.push([x, y + 0.28 * i, 4.51, 0.64, 0.046, 0.055, rail])
-  }
-  const covers = ['#c59551', '#773745', '#3f5561', '#dbc7a2', '#915a37']
-  for (const bay of [-2, -1, 1, 2]) {
-    const x = bay * 2.24
-    for (let j = 0; j < 3; j++) {
-      const y = 0.42 + j * 0.49
-      items.push([x, y, 3.89, 1.95, 0.065, 0.19, '#543229'])
-      for (let i = 0; i < 12; i++) {
-        const k = Math.abs(i * 3 + j * 7 + bay) % 5
-        const height = 0.26 + 0.045 * k
-        items.push([
-          x - 0.87 + i * 0.157,
-          y + height / 2,
-          3.88,
-          0.135,
-          height,
-          0.14,
-          covers[k],
-        ])
-      }
-    }
-  }
-}
-
 function Bookshop() {
   const wall = '#d9c4a1',
-    levels = 4
-  const h = levels * 3.2 + 0.55
-  const items: Block[] = []
-  bookshopDetails(items, h)
-  for (let side = 0; side < 4; side++) {
-    const across = side % 2 === 0
-    const span = across ? 12 : 7
-    const count = across ? 5 : 3
-    const detail = (
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      height: number,
-      d: number,
-      color: string,
-    ) => {
-      const sign = side < 2 ? 1 : -1
-      items.push(
-        across
-          ? [x, y, sign * (3.5 + z), w, height, d, color]
-          : [sign * (6 + z), y, x, d, height, w, color],
-      )
-    }
-    for (let j = 0; j < levels; j++) {
-      if (side === 0 && !j) continue
-      for (let i = 0; i < count; i++) {
-        const x = ((i - (count - 1) / 2) * span) / count,
-          y = 1.77 + j * 3.2
-        detail(x, y, 0.06, 1.55, 2, 0.16, iron)
-        detail(
-          x,
-          y,
-          0.16,
-          1.27,
-          1.78,
-          0.045,
-          (i * 3 + j * 2 + side + levels) % 5 < 2 ? '#ffbe71' : '#374044',
-        )
-        detail(x, y + 1.05, 0.15, 1.85, 0.17, 0.42, '#e8dbc3')
-        detail(x, y + 0.25, 0.2, 1.32, 0.07, 0.06, iron)
-        detail(x, y - 1, 0.16, 1.8, 0.14, 0.37, '#aa8b6c')
-      }
-    }
-  }
+    h = bookHeight
   return (
     <>
       {box(0, h / 2, 0, 12, h, 7, wall)}
@@ -234,7 +96,7 @@ function Bookshop() {
       {box(0, h + 0.17, 0, 12.12, 0.11, 7.13, iron)}
       {box(-3, h + 0.58, -1, 2.3, 0.84, 1.7, '#5a554b')}
       {box(-3, h + 1, -1, 2.48, 0.11, 1.82, iron)}
-      <Blocks items={items} />
+      <BakedBlocks batches={bookBlocks} />
       {box(0, 1.8, 3.6, 12, 3.6, 0.3, trim)}
       {row(5, (i) => (
         <group position={[(i - 2) * 2.24, 1.54, 3.78]}>

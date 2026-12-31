@@ -1,5 +1,7 @@
+import { palette } from 'virtual:exterior'
+import { decodeBlocks, type PackedBlocks } from './instanceData'
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { groupBlocks, type Block } from './spatial'
+import { blockBatches, type Block } from './spatial'
 import * as T from 'three'
 export type { Block } from './spatial'
 
@@ -21,41 +23,52 @@ type Props = {
 }
 
 export function Blocks({ items, ...props }: Props) {
-  // Small sets cost more draws than they save. Split only dense sets
-  // into cells roughly the width of the opening view.
-  const groups = useMemo(
-    () => (items.length > 500 ? groupBlocks(items, 20) : null),
-    [items],
-  )
-  if (!groups) return <Batch items={items} {...props} />
-  return (
-    <>
-      {Array.from(groups, ([key, group]) => (
-        <Batch key={key} items={group} {...props} />
-      ))}
-    </>
-  )
+  const batches = useMemo(() => blockBatches(items), [items])
+  return batches.map((items, i) => <Batch key={i} data={items} {...props} />)
 }
 
-function Batch({ items, lit = false, shape = 'box' }: Props) {
+export function BakedBlocks({
+  batches,
+  ...props
+}: { batches: PackedBlocks[] } & Omit<Props, 'items'>) {
+  return batches.map((data, i) => <Batch key={i} data={data} {...props} />)
+}
+
+function Batch({
+  data,
+  lit = false,
+  shape = 'box',
+}: Omit<Props, 'items'> & { data: Block[] | PackedBlocks }) {
   const ref = useRef<T.InstancedMesh>(null!)
   useLayoutEffect(() => {
     const mesh = ref.current
-    items.forEach(([x, y, z, w, h, d, color], i) => {
-      mesh.setMatrixAt(
-        i,
-        new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
+    if (!Array.isArray(data)) {
+      const { colors } = decodeBlocks(
+        data,
+        palette,
+        mesh.instanceMatrix.array as Float32Array,
       )
-      mesh.setColorAt(i, new T.Color(color))
-    })
+      mesh.instanceColor = new T.InstancedBufferAttribute(colors, 3)
+    } else
+      data.forEach(([x, y, z, w, h, d, color], i) => {
+        mesh.setMatrixAt(
+          i,
+          new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
+        )
+        mesh.setColorAt(i, new T.Color(color))
+      })
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     mesh.computeBoundingSphere()
-  }, [items])
+  }, [data])
   return (
     <instancedMesh
       ref={ref}
-      args={[undefined, undefined, items.length]}
+      args={[
+        undefined,
+        undefined,
+        Array.isArray(data) ? data.length : data.count,
+      ]}
       receiveShadow
     >
       {shape === 'fir' ? (

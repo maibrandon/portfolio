@@ -12,3 +12,10 @@ export function groupBlocks(items: Block[], size: number) {
   }
   return cells
 }
+
+// Small sets cost more draws than they save. Use identical culling cells
+// for the build-time models and the remaining procedural scenery.
+export function blockBatches(items: Block[]) {
+  if (!items.length) return []
+  return items.length > 500 ? [...groupBlocks(items, 20).values()] : [items]
+}
