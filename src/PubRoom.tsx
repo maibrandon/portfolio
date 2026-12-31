@@ -22,6 +22,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode } from 'react'
 import type { Group, Texture } from 'three'
 import { box, ball, cyl, glow, row, paint, glass, sign } from './parts'
+import { Cutaway } from './Cutaway'
 import { StaticParts } from './StaticParts'
 
 const oak = '#6a3622',
@@ -289,28 +290,31 @@ function Wall({
   children: ReactNode
 }) {
   return (
-    <group position={[x, 0, z]} rotation-y={yaw}>
-      <StaticParts>
-        {z === room.back ? (
-          <>
-            {[-1, 1].map((side) => {
-              const edge = side < 0 ? room.left - 0.2 : room.right + 0.2
-              return (
-                <group key={side} position-x={(edge + side * 1.94) / 2 - cx}>
-                  <Paneling w={Math.abs(edge) - 1.94} />
-                </group>
-              )
-            })}
-            {box(-cx, 5.45, 0, 3.88, 1.1, 0.32, pine)}
-          </>
-        ) : (
-          <Paneling w={w} />
-        )}
-        {box(0, 5.95, 0.1, w, 0.32, 0.6, trim)}
-        {box(0, 5.74, 0.24, w, 0.07, 0.22, gold)}
-        {children}
-      </StaticParts>
-    </group>
+    <Cutaway yaw={yaw}>
+      {z === room.back && <Entry />}
+      <group position={[x, 0, z]} rotation-y={yaw}>
+        <StaticParts>
+          {z === room.back ? (
+            <>
+              {[-1, 1].map((side) => {
+                const edge = side < 0 ? room.left - 0.2 : room.right + 0.2
+                return (
+                  <group key={side} position-x={(edge + side * 1.94) / 2 - cx}>
+                    <Paneling w={Math.abs(edge) - 1.94} />
+                  </group>
+                )
+              })}
+              {box(-cx, 5.45, 0, 3.88, 1.1, 0.32, pine)}
+            </>
+          ) : (
+            <Paneling w={w} />
+          )}
+          {box(0, 5.95, 0.1, w, 0.32, 0.6, trim)}
+          {box(0, 5.74, 0.24, w, 0.07, 0.22, gold)}
+          {children}
+        </StaticParts>
+      </group>
+    </Cutaway>
   )
 }
 function Lamp() {
@@ -627,7 +631,6 @@ export function PubRoom() {
         />
       </StaticParts>
       <Pendants />
-      <Entry />
       <Wall x={cx} z={room.back} w={width + 0.4} yaw={0}>
         <group position-x={rearWindows[0] - cx}>
           <WindowBay />

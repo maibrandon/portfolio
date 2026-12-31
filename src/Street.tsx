@@ -265,21 +265,18 @@ export function Street() {
       <Road />
       <Traffic />
       <Neighbours />
+      {/* The pub's neighboring storefronts stay visible at every heading. */}
       {lots.map((lot) => (
-        <group key={lot.x + ',' + lot.z} position={[lot.x, 0, lot.z]}>
+        <group key={lot.x} position={[lot.x, 0, lot.z]}>
           {'url' in lot ? (
             <Suspense fallback={null}>
               <group scale={lot.scale}>
                 <Model url={lot.url} />
               </group>
             </Suspense>
-          ) : lot.building === 'tea' ? (
-            <StaticParts>
-              <MaiTea />
-            </StaticParts>
           ) : (
             <StaticParts>
-              <Bookshop />
+              {lot.building === 'tea' ? <MaiTea /> : <Bookshop />}
             </StaticParts>
           )}
         </group>

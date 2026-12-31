@@ -61,3 +61,16 @@ export function planSize(yaw: number) {
 
 export const jukebox = { x: room.left + 1.6, z: 3.6 }
 export const service = { x: bar.x - 1.46, z: bar.z + 2, top: 2.27 }
+
+// The camera's local +Z points toward the viewer. Compare it with the
+// inward-facing wall normal and restore all walls for the overhead plan.
+export function wallOpacity(matrix: readonly number[], yaw: number) {
+  const facing = matrix[8] * Math.sin(yaw) + matrix[10] * Math.cos(yaw)
+  const overhead = smoothStep((matrix[9] - 0.76) / 0.21)
+  return 1 - smoothStep(-facing / 0.2) * (1 - overhead)
+}
+
+function smoothStep(value: number) {
+  const t = Math.max(0, Math.min(1, value))
+  return t * t * (3 - 2 * t)
+}

@@ -1,3 +1,4 @@
+import { Cutaway } from './Cutaway'
 import { Strollers } from './Strollers'
 import { Promenade } from './Promenade'
 import { Gardens } from './Gardens'
@@ -78,143 +79,145 @@ function streets(items: Block[]) {
 }
 
 const clay = ['#97584a', '#c29669', '#a57559', '#815047', '#855043']
-function architecture(solid: Block[], lit: Block[], roofs: Block[]) {
-  buildings.forEach(([x, z, w, d, floors, style], id) => {
-    const glass = style === 'glass',
-      bay = style === 'bay'
-    const wall = glass ? '#394750' : clay[id % clay.length]
-    const h = floors * 2.93
+const architecture = buildings.map(([x, z, w, d, floors, style], id) => {
+  const solid: Block[] = [],
+    lit: Block[] = [],
+    roofs: Block[] = []
+  const glass = style === 'glass',
+    bay = style === 'bay'
+  const wall = glass ? '#394750' : clay[id % clay.length]
+  const h = floors * 2.93
+  solid.push(
+    [x, h / 2, z, w, h, d, wall],
+    [x, h, z, w + 0.38, 0.22, d + 0.4, glass ? '#89918d' : '#d1b594'],
+  )
+  if (bay) {
+    roofs.push([x, h + 1.2, z, w + 0.55, 2.44, d + 0.46, '#483d3a'])
+    solid.push([x - w * 0.28, h + 1, z - 2, 0.77, 2.94, 0.87, wall])
+  } else {
     solid.push(
-      [x, h / 2, z, w, h, d, wall],
-      [x, h, z, w + 0.38, 0.22, d + 0.4, glass ? '#89918d' : '#d1b594'],
+      [x, h + 0.16, z, w - 0.55, 0.17, d - 0.53, charcoal],
+      [x + 0.15 * w, h + 0.7, z - 1, w * 0.37, 1.2, d * 0.32, '#615f5b'],
     )
-    if (bay) {
-      roofs.push([x, h + 1.2, z, w + 0.55, 2.44, d + 0.46, '#483d3a'])
-      solid.push([x - w * 0.28, h + 1, z - 2, 0.77, 2.94, 0.87, wall])
-    } else {
-      solid.push(
-        [x, h + 0.16, z, w - 0.55, 0.17, d - 0.53, charcoal],
-        [x + 0.15 * w, h + 0.7, z - 1, w * 0.37, 1.2, d * 0.32, '#615f5b'],
+    for (let i = 0; i < 3; i++)
+      solid.push([
+        x - w * 0.3,
+        h + 0.52,
+        z + i * 1.25,
+        1.35,
+        0.69,
+        1,
+        '#85837b',
+      ])
+    if (glass) solid.push([x, h + 1.7, z, 0.1, 3.4, 0.1, charcoal])
+  }
+  for (let side = 0; side < 4; side++) {
+    const alongX = side % 2 === 0,
+      sign = side < 2 ? 1 : -1
+    const span = alongX ? w : d
+    const n = Math.max(2, Math.floor(span / (glass ? 1.92 : 2.55)))
+    function face(
+      a: number,
+      y: number,
+      out: number,
+      width: number,
+      height: number,
+      depth: number,
+      color: string,
+      light = false,
+    ) {
+      const batch = light ? lit : solid
+      batch.push(
+        alongX
+          ? [x + a, y, z + sign * (d / 2 + out), width, height, depth, color]
+          : [x + sign * (w / 2 + out), y, z + a, depth, height, width, color],
       )
-      for (let i = 0; i < 3; i++)
-        solid.push([
-          x - w * 0.3,
-          h + 0.52,
-          z + i * 1.25,
-          1.35,
-          0.69,
-          1,
-          '#85837b',
-        ])
-      if (glass) solid.push([x, h + 1.7, z, 0.1, 3.4, 0.1, charcoal])
     }
-    for (let side = 0; side < 4; side++) {
-      const alongX = side % 2 === 0,
-        sign = side < 2 ? 1 : -1
-      const span = alongX ? w : d
-      const n = Math.max(2, Math.floor(span / (glass ? 1.92 : 2.55)))
-      function face(
-        a: number,
-        y: number,
-        out: number,
-        width: number,
-        height: number,
-        depth: number,
-        color: string,
-        light = false,
-      ) {
-        const batch = light ? lit : solid
-        batch.push(
-          alongX
-            ? [x + a, y, z + sign * (d / 2 + out), width, height, depth, color]
-            : [x + sign * (w / 2 + out), y, z + a, depth, height, width, color],
-        )
-      }
-      for (let j = 0; j < floors; j++) {
-        const y = j * 2.93 + 1.5
-        if (glass || j === 0)
-          face(
-            0,
-            y + 1.35,
-            0.13,
-            span + 0.32,
-            0.15,
-            0.33,
-            glass ? '#828886' : '#d3b999',
-          )
-        for (let i = 0; i < n; i++) {
-          const a = span * ((i + 0.5) / n - 0.5)
-          const width = ((glass ? 0.9 : j === 0 ? 0.8 : 0.54) * span) / n
-          const seed = (i * 37 + j * 17 + side * 23 + id * 7 + j * i * 9) % 31
-          const on = seed < (j === 0 ? 23 : 16)
-          const pane = on
-            ? ['#ffbd75', '#d68c53', '#ffda9a'][seed % 3]
-            : glass
-              ? '#283948'
-              : '#252d34'
-          face(a, y, 0.06, width + 0.12, 2.03, 0.14, charcoal)
-          face(a, y, 0.15, width, 1.83, 0.055, pane, on)
-          if (!glass) {
-            face(a, y - 0.99, 0.13, width + 0.46, 0.15, 0.32, '#bcaa90')
-            face(a, y + 0.18, 0.19, width, 0.068, 0.052, charcoal)
-          }
-        }
-      }
-      if (side !== 0) continue
-      if (bay) {
-        // Projecting bay window, front gable, and a narrow raised entry.
-        const a = -span * 0.18
-        face(a, h * 0.47, 0.63, span * 0.43, h * 0.94, 1.27, wall)
-        roofs.push([
-          x + a,
-          h + 0.46,
-          z + d / 2 + 0.56,
-          span * 0.51,
-          1.29,
-          1.86,
-          '#453a36',
-        ])
-        for (let j = 0; j < floors; j++) {
-          for (let i = -1; i <= 1; i++)
-            face(
-              a + i * 0.88,
-              1.59 + j * 2.93,
-              1.29,
-              0.75,
-              1.73,
-              0.055,
-              i === 1 ? '#fac577' : '#23303a',
-              i === 1,
-            )
-          face(a, 0.6 + j * 2.93, 1.33, 3.18, 0.19, 0.35, '#d9bd98')
-        }
-        face(span * 0.27, 1.63, 0.32, 1.55, 2.54, 0.28, '#48262a')
-        for (let i = 0; i < 3; i++)
-          face(
-            span * 0.27,
-            0.09 + i * 0.18,
-            0.75 - i * 0.22,
-            1.89,
-            0.19,
-            1.3 - i * 0.39,
-            stone,
-          )
-      } else if (!glass) {
+    for (let j = 0; j < floors; j++) {
+      const y = j * 2.93 + 1.5
+      if (glass || j === 0)
         face(
           0,
-          2.73,
-          0.56,
-          span - 0.46,
-          0.28,
-          1.18,
-          ['#375955', '#8f3e37', '#36526c'][id % 3],
+          y + 1.35,
+          0.13,
+          span + 0.32,
+          0.15,
+          0.33,
+          glass ? '#828886' : '#d3b999',
         )
-        face(0, 2.55, 1.05, span - 0.57, 0.06, 0.08, '#d69b5f', true)
-        face(-span * 0.24, 1.18, 0.27, 1.47, 2.48, 0.15, '#382e29')
+      for (let i = 0; i < n; i++) {
+        const a = span * ((i + 0.5) / n - 0.5)
+        const width = ((glass ? 0.9 : j === 0 ? 0.8 : 0.54) * span) / n
+        const seed = (i * 37 + j * 17 + side * 23 + id * 7 + j * i * 9) % 31
+        const on = seed < (j === 0 ? 23 : 16)
+        const pane = on
+          ? ['#ffbd75', '#d68c53', '#ffda9a'][seed % 3]
+          : glass
+            ? '#283948'
+            : '#252d34'
+        face(a, y, 0.06, width + 0.12, 2.03, 0.14, charcoal)
+        face(a, y, 0.15, width, 1.83, 0.055, pane, on)
+        if (!glass) {
+          face(a, y - 0.99, 0.13, width + 0.46, 0.15, 0.32, '#bcaa90')
+          face(a, y + 0.18, 0.19, width, 0.068, 0.052, charcoal)
+        }
       }
     }
-  })
-}
+    if (side !== 0) continue
+    if (bay) {
+      // Projecting bay window, front gable, and a narrow raised entry.
+      const a = -span * 0.18
+      face(a, h * 0.47, 0.63, span * 0.43, h * 0.94, 1.27, wall)
+      roofs.push([
+        x + a,
+        h + 0.46,
+        z + d / 2 + 0.56,
+        span * 0.51,
+        1.29,
+        1.86,
+        '#453a36',
+      ])
+      for (let j = 0; j < floors; j++) {
+        for (let i = -1; i <= 1; i++)
+          face(
+            a + i * 0.88,
+            1.59 + j * 2.93,
+            1.29,
+            0.75,
+            1.73,
+            0.055,
+            i === 1 ? '#fac577' : '#23303a',
+            i === 1,
+          )
+        face(a, 0.6 + j * 2.93, 1.33, 3.18, 0.19, 0.35, '#d9bd98')
+      }
+      face(span * 0.27, 1.63, 0.32, 1.55, 2.54, 0.28, '#48262a')
+      for (let i = 0; i < 3; i++)
+        face(
+          span * 0.27,
+          0.09 + i * 0.18,
+          0.75 - i * 0.22,
+          1.89,
+          0.19,
+          1.3 - i * 0.39,
+          stone,
+        )
+    } else if (!glass) {
+      face(
+        0,
+        2.73,
+        0.56,
+        span - 0.46,
+        0.28,
+        1.18,
+        ['#375955', '#8f3e37', '#36526c'][id % 3],
+      )
+      face(0, 2.55, 1.05, span - 0.57, 0.06, 0.08, '#d69b5f', true)
+      face(-span * 0.24, 1.18, 0.27, 1.47, 2.48, 0.15, '#382e29')
+    }
+  }
+  return { solid, lit, roofs, lot: [x, z, w, d, h + 2.5] as const }
+})
 
 function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
   const foliage = ['#ae572a', '#883531', '#57623b', '#b87b32', '#70532a']
@@ -317,12 +320,10 @@ function landscape(solid: Block[], lit: Block[], leaves: Block[]) {
 function district() {
   const solid: Block[] = [],
     lit: Block[] = [],
-    leaves: Block[] = [],
-    roofs: Block[] = []
+    leaves: Block[] = []
   streets(solid)
-  architecture(solid, lit, roofs)
   landscape(solid, lit, leaves)
-  return { solid, lit, leaves, roofs }
+  return { solid, lit, leaves }
 }
 const city = district()
 export function District() {
@@ -334,7 +335,13 @@ export function District() {
       <Blocks items={city.solid} />
       {city.lit.length > 0 && <Blocks items={city.lit} lit />}
       {city.leaves.length > 0 && <Blocks items={city.leaves} shape="leaves" />}
-      {city.roofs.length > 0 && <Blocks items={city.roofs} shape="gable" />}
+      {architecture.map(({ solid, lit, roofs, lot }) => (
+        <Cutaway key={lot.join(',')} lot={lot}>
+          <Blocks items={solid} />
+          {lit.length > 0 && <Blocks items={lit} lit />}
+          {roofs.length > 0 && <Blocks items={roofs} shape="gable" />}
+        </Cutaway>
+      ))}
     </>
   )
 }

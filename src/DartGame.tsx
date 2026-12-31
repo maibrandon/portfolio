@@ -10,7 +10,9 @@ import { gsap } from 'gsap'
 import { ball, box, cyl } from './parts'
 import { walkers } from './districtPlan'
 import { WinterFigure } from './Neighbours'
-import { darts } from './roomPlan'
+import { darts, wallOpacity } from './roomPlan'
+import { useFrame } from '@react-three/fiber'
+import { useRef } from 'react'
 import { smooth } from './barTrip'
 
 const hits = [
@@ -51,6 +53,13 @@ function ThrowingArm() {
 }
 
 export function DartGame() {
+  const projectiles = useRef<Group>(null!)
+  useFrame(({ camera }) => {
+    const boardVisible = wallOpacity(camera.matrixWorld.elements, -Math.PI / 2) > 0.5
+    for (const dart of projectiles.current.children) {
+      dart.visible = !!dart.userData.active && (!dart.userData.landed || boardVisible)
+    }
+  })
   return (
     <>
       <group
@@ -75,18 +84,20 @@ export function DartGame() {
           person={{ ...walkers[1], pose: 'walk' }}
         />
       </group>
-      {hits.map(([, offset], i) => (
-        <group key={offset} name={'dart-' + i} visible={false}>
-          <group rotation-z={Math.PI / 2}>
-            {cyl(0, 0.09, 0, 0.016, 0.18, '#e2d9b9')}
-            {cyl(0, 0.24, 0, 0.045, 0.18, '#edb657')}
-            {cyl(0, 0.41, 0, 0.021, 0.19, '#f8eacd')}
+      <group ref={projectiles}>
+        {hits.map(([, offset], i) => (
+          <group key={offset} name={'dart-' + i} visible={false}>
+            <group rotation-z={Math.PI / 2}>
+              {cyl(0, 0.09, 0, 0.016, 0.18, '#e2d9b9')}
+              {cyl(0, 0.24, 0, 0.045, 0.18, '#edb657')}
+              {cyl(0, 0.41, 0, 0.021, 0.19, '#f8eacd')}
+            </group>
+            {box(-0.52, 0, 0, 0.2, 0.18, 0.018, '#ef4338')}
+            {box(-0.52, 0, 0, 0.2, 0.018, 0.18, '#ef4338')}
+            {box(-0.58, 0, 0, 0.028, 0.19, 0.021, '#ffdb85')}
           </group>
-          {box(-0.52, 0, 0, 0.2, 0.18, 0.018, '#ef4338')}
-          {box(-0.52, 0, 0, 0.2, 0.018, 0.18, '#ef4338')}
-          {box(-0.58, 0, 0, 0.028, 0.19, 0.021, '#ffdb85')}
-        </group>
-      ))}
+        ))}
+      </group>
     </>
   )
 }
@@ -136,11 +147,12 @@ export function animateDarts(
       watcher.rotation.y =
         0.16 + 1.13 * (smooth((t - 1.46) / 0.65) - smooth((t - 2.47) / 0.53))
       watcher.rotation.x = -0.18 * Math.sin(flight * Math.PI)
-      dart.visible = t > 0
+      dart.userData.active = t > 0
+      dart.userData.landed = flight === 1
       dart.scale.setScalar(smooth(t / 0.2))
       dart.position.set(x, y, z)
       dart.rotation.z = pitch
-      if (flight === 1) dartsInPlay[(i + 1) % hits.length].visible = false
+      if (flight === 1) dartsInPlay[(i + 1) % hits.length].userData.active = false
       invalidate()
     }
     function finish() {
