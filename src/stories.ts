@@ -106,6 +106,7 @@ export const projects: Story[][] = [
 export const interests: Story[][] = [
   [
     {
+      title: '🏸 🍵 ☕ 🏋️',
       paragraphs: [
         'Outside of computer science, I competed on TMU’s varsity badminton team for over four years! From provincial (OUA Championships) to national (YONEX University Championships) competitions, I had the opportunity to compete against over 20 universities across Canada. Between badminton and my leadership experience @ TMUCSA, I really got to make the most of my university experience :)',
         'I’m also really into making matcha (my favourite is Ippodo’s Sayaka), and have recently started nerding out over the art of brewing a good cup of pour-over coffee!',
