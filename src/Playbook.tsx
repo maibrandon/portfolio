@@ -1,3 +1,4 @@
+import { CopyEmail } from './CopyEmail'
 import { SceneArrow } from './SceneArrow'
 import {
   lazy,
@@ -137,6 +138,7 @@ function SocialLinks() {
           <img src={'/social/' + icon + '.svg'} width="19" height="19" alt="" />
         </a>
       ))}
+      <CopyEmail />
     </div>
   )
 }

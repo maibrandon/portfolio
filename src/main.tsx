@@ -173,7 +173,7 @@ function SectionNavigation({
       )}
       <nav id="portfolio" aria-label="Portfolio" hidden={!wide && !menu}>
         {[
-          ...(location.pathname !== '/quick' ? ['Home'] : []),
+          'Home',
           ...sections
             .map((p) => p.section)
             .filter((name) => name !== 'Contact'),
@@ -270,14 +270,15 @@ function App() {
         page={
           quick
             ? (sections.find((p) => p.section.toLowerCase() === active)
-                ?.section ?? '')
+                ?.section ?? 'Home')
             : page
         }
         go={(section) => {
           if (!quick) return go(section)
-          const id = section.toLowerCase()
-          if (location.hash !== '#' + id)
-            history.pushState(null, '', '/quick#' + id)
+          const id = section === 'Home' ? '' : section.toLowerCase()
+          const hash = id ? '#' + id : ''
+          if (location.hash !== hash)
+            history.pushState(null, '', '/quick' + hash)
           navigate(id)
         }}
       />
