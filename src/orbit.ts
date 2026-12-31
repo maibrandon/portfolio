@@ -191,10 +191,10 @@ export function createTwoFingerGesture() {
 }
 
 // Offsets are radians relative to the authored view. Positive means a
-// higher eye (smaller polar angle). Preserve the roof and wall clearances.
-export function tiltLimits(base: number, clearance: number) {
+// higher eye (smaller polar angle). Keep the same limits for every heading.
+export function tiltLimits(base: number) {
   return {
-    min: Math.min(0, base - (1.42 - 0.66 * clearance)),
+    min: Math.min(0, base - 1.42),
     max: Math.max(0, base - 0.16),
   }
 }
@@ -212,8 +212,8 @@ export function dragTilt(
   return clamp(clamp(current) + (dy * 1.25) / Math.max(440, height))
 }
 
-export function tiltedPolar(base: number, tilt: number, clearance: number) {
-  const { min, max } = tiltLimits(base, clearance)
+export function tiltedPolar(base: number, tilt: number) {
+  const { min, max } = tiltLimits(base)
   const limit = tilt > 0 ? max : -min
   const distance = Math.min(Math.abs(tilt), limit)
   // Ease only the final few degrees, leaving the middle linear.

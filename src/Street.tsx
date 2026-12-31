@@ -1,3 +1,4 @@
+import { Cutaway } from './Cutaway'
 import { StaticParts } from './StaticParts'
 import { Neighbours } from './Neighbours'
 import { Traffic } from './Traffic'
@@ -266,23 +267,25 @@ export function Street() {
       <Traffic />
       <Neighbours />
       {lots.map((lot) => (
-        <group key={lot.x + ',' + lot.z} position={[lot.x, 0, lot.z]}>
-          {'url' in lot ? (
-            <Suspense fallback={null}>
-              <group scale={lot.scale}>
-                <Model url={lot.url} />
-              </group>
-            </Suspense>
-          ) : lot.building === 'tea' ? (
-            <StaticParts>
-              <MaiTea />
-            </StaticParts>
-          ) : (
-            <StaticParts>
-              <Bookshop />
-            </StaticParts>
-          )}
-        </group>
+        <Cutaway key={lot.x} lot={[lot.x, lot.z, 12, 10, 12]}>
+          <group position={[lot.x, 0, lot.z]}>
+            {'url' in lot ? (
+              <Suspense fallback={null}>
+                <group scale={lot.scale}>
+                  <Model url={lot.url} />
+                </group>
+              </Suspense>
+            ) : lot.building === 'tea' ? (
+              <StaticParts>
+                <MaiTea />
+              </StaticParts>
+            ) : (
+              <StaticParts>
+                <Bookshop />
+              </StaticParts>
+            )}
+          </group>
+        </Cutaway>
       ))}
     </>
   )

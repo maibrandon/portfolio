@@ -89,19 +89,8 @@ function Camera({
       target.applyAxisAngle(camera.up, yaw)
       orbit.theta = overviewAngle * progress + yaw
       orbit.phi = T.MathUtils.lerp(orbit.phi, angle.phi, t)
-      // Look over neighboring roofs when orbiting beside or behind the pub.
-      const clearance = T.MathUtils.smoothstep(
-        Math.abs(nearestAngle(0, orbit.theta)),
-        0.5,
-        1.45,
-      )
-      orbit.phi = T.MathUtils.lerp(
-        orbit.phi,
-        Math.min(orbit.phi, 0.68),
-        clearance,
-      )
-      limits.current = tiltLimits(orbit.phi, clearance)
-      orbit.phi = tiltedPolar(orbit.phi, tilt, clearance)
+      limits.current = tiltLimits(orbit.phi)
+      orbit.phi = tiltedPolar(orbit.phi, tilt)
       orbit.radius = T.MathUtils.lerp(orbit.radius, angle.radius, t)
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
@@ -117,9 +106,8 @@ function Camera({
       // Wall clearance is handled by the room. Turning must never change
       // the user's pitch or narrow the range of the next vertical drag.
       const base = T.MathUtils.lerp(orbit.phi, 1.08, progress)
-      limits.current =
-        overhead === 1 ? { min: 0, max: 0 } : tiltLimits(base, 0)
-      orbit.phi = tiltedPolar(base, tilt, 0) * (1 - overhead)
+      limits.current = overhead === 1 ? { min: 0, max: 0 } : tiltLimits(base)
+      orbit.phi = tiltedPolar(base, tilt) * (1 - overhead)
       const plan = planSize(yaw)
       const wideZoom = Math.min(
         size.width / plan.width,

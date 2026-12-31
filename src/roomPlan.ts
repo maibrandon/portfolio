@@ -74,3 +74,22 @@ function smoothStep(value: number) {
   const t = Math.max(0, Math.min(1, value))
   return t * t * (3 - 2 * t)
 }
+
+// Project each footprint onto the camera's horizontal and depth axes.
+// Fade the whole building as its roof crosses the sightline to the pub.
+export function buildingOpacity(
+  matrix: readonly number[],
+  lot: readonly [number, number, number, number, number],
+) {
+  const [x, z, width, depth, height] = lot
+  const rightX = matrix[0],
+    rightZ = matrix[2]
+  const along = z * rightX - x * rightZ
+  if (along <= 0) return 1
+  const side =
+    Math.abs(x * rightX + z * rightZ) -
+    (width * Math.abs(rightX) + depth * Math.abs(rightZ)) / 2
+  const near = along - (width * Math.abs(rightZ) + depth * Math.abs(rightX)) / 2
+  const roof = height * Math.hypot(matrix[8], matrix[10]) - near * matrix[9]
+  return 1 - smoothStep((7 - side) / 3) * smoothStep((roof + 1) / 3)
+}

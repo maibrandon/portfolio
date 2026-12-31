@@ -1,15 +1,18 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Group, Material, Mesh, Sprite } from 'three'
-import { wallOpacity } from './roomPlan'
+import { buildingOpacity, wallOpacity } from './roomPlan'
 
 export function Cutaway({
   yaw,
+  lot,
   children,
 }: {
-  yaw: number
   children: ReactNode
-}) {
+} & (
+  | { yaw: number; lot?: never }
+  | { lot: readonly [number, number, number, number, number]; yaw?: never }
+)) {
   const group = useRef<Group>(null!)
   const fade = useRef<(opacity: number) => void>(() => {})
   useLayoutEffect(() => {
@@ -53,7 +56,8 @@ export function Cutaway({
     }
   }, [children])
   useFrame(({ camera }) => {
-    fade.current(wallOpacity(camera.matrixWorld.elements, yaw))
+    const matrix = camera.matrixWorld.elements
+    fade.current(lot ? buildingOpacity(matrix, lot) : wallOpacity(matrix, yaw))
   })
   return <group ref={group}>{children}</group>
 }
