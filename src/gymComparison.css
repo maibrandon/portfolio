@@ -1,0 +1,153 @@
+.gym-demo {
+  margin-block: 1.15em;
+  padding: 18px clamp(18px, 5%, 34px) 20px;
+  color: #fff6de;
+  background: linear-gradient(145deg, #214c40, #102f29);
+  border: 1px solid #18372b;
+  outline: 1px solid #d8b16e88;
+  outline-offset: -6px;
+  border-radius: 10px;
+  line-height: 1.25;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.gym-caption,
+.gym-reading,
+.gym-ticks {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.gym-caption {
+  color: #f6d591;
+  font:
+    600 0.6875rem/1.5 system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gym-pick {
+  margin: 0.45em 0 0.16em;
+  font:
+    italic bold clamp(1.25rem, 1.4em, 1.65rem)/1.2 Georgia,
+    serif;
+}
+.gym-time {
+  font-size: 0.875rem;
+  color: #e4e9d9;
+}
+.gym-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10%;
+  margin: 16px auto 6px;
+}
+.gym svg {
+  width: min(96px, 90%);
+  margin: 0 auto 6px;
+  color: #f4d69a;
+  stroke-width: 1.4;
+}
+.gym-reading {
+  flex-wrap: wrap;
+  font-size: 1rem;
+  gap: 2px;
+}
+.gym-meter {
+  margin-top: 6px;
+  height: 7px;
+  background: #fff6de30;
+  border-radius: 2px;
+}
+.gym-meter > div {
+  height: 100%;
+  background: #f1c56c;
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gym-meter > div {
+    transition: width 200ms ease-out;
+  }
+}
+.gym-demo input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+  touch-action: pan-y;
+  accent-color: #ffcf71;
+  color-scheme: dark;
+}
+.gym-ticks {
+  margin: -6px 8px 0;
+  font:
+    0.875rem/1.2 system-ui,
+    sans-serif;
+  color: #d8e4db;
+}
+.gym-ticks span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.gym-ticks .selected {
+  font-weight: bold;
+  color: #ffd17c;
+}
+
+/* Keep the readings and time control together on short playbook pages. */
+@media (max-height: 530px) {
+  .paper-text .gym-demo {
+    padding: 11px 14px 12px;
+  }
+  .paper-text .gym-caption {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+  .paper-text .gym-pick {
+    font-size: 1.0625rem;
+    margin: 4px 0 1px;
+  }
+  .paper-text .gym-time {
+    font-size: 0.8125rem;
+  }
+  .paper-text .gym-pair {
+    margin: 7px 0 0;
+  }
+  .paper-text .gym svg {
+    display: none;
+  }
+  .paper-text .gym-reading {
+    font-size: 0.875rem;
+  }
+}
+@media (forced-colors: none) {
+  .gym-demo input {
+    appearance: none;
+    background: linear-gradient(#d4be8c, #d4be8c) center / calc(100% - 16px) 2px
+      no-repeat;
+  }
+  .gym-demo input::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffcf71;
+    border: 2px solid #fff2c7;
+    box-shadow: 0 1px 4px #0007;
+  }
+  .gym-demo input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffcf71;
+    border: 2px solid #fff2c7;
+    box-shadow: 0 1px 4px #0007;
+  }
+  .gym-demo input:focus-visible {
+    outline: 2px solid #ffe3a2;
+    outline-offset: -6px;
+  }
+}
