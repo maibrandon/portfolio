@@ -10,16 +10,6 @@
   background: #140c0852;
   padding-top: max(0px, calc(140px - 16dvh));
 }
-.return {
-  position: absolute;
-  top: max(18px, env(safe-area-inset-top));
-  left: 4vw;
-  font:
-    bold 1rem Georgia,
-    serif;
-  min-height: 46px;
-  text-shadow: 0 1px 5px black;
-}
 .playbook {
   position: relative;
   outline: none;

@@ -273,8 +273,7 @@
   .mode-switch {
     bottom: 3px;
   }
-  header,
-  .return {
+  header {
     top: 5px;
   }
   .quick {
