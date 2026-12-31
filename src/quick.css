@@ -22,22 +22,46 @@
 .mode-switch {
   position: absolute;
   z-index: 4;
-  left: max(20px, env(safe-area-inset-left));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  padding: 0 20px;
-  line-height: 42px;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 10px;
   white-space: nowrap;
-  font-family: Georgia, serif;
-  font-size: 16px;
-  color: #ffe4ab;
-  border: 1px solid #cfac68aa;
-  background: #412319f5;
-  border-radius: 24px;
-  box-shadow: 0 3px 14px #060d0980;
+  font: 15px/1.25 Georgia, serif;
+  color: #fff1d5;
+  text-shadow: 0 1px 4px #180b05, 0 0 8px #180b05;
 }
-.mode-switch:hover {
-  background: #643323;
-  color: white;
+.mode-switch::before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: #ffda89;
+  mask: url('./assets/page-mode.svg') center / contain no-repeat;
+}
+.mode-switch:is(:hover, :focus-visible) {
+  color: #ffda89;
+}
+.is-quick .mode-switch {
+  color: #64341f;
+  text-shadow: none;
+}
+.is-quick .mode-switch::before {
+  mask-image: url('./assets/pub-mode.svg');
+  background: #985021;
+}
+.is-quick .mode-switch:is(:hover, :focus-visible) {
+  color: #9b4218;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mode-switch::before {
+    transition: transform 180ms ease-out;
+  }
+  .mode-switch:is(:hover, :focus-visible)::before {
+    transform: translateY(-2px) rotate(-6deg);
+  }
 }
 .world,
 .quick {
@@ -244,11 +268,19 @@
 }
 /* Let the page scroll under the floating controls. */
 @media (max-width: 1023px), (orientation: portrait), (max-height: 610px) {
+  .is-quick {
+    --switch-clearance: max(56px, calc(env(safe-area-inset-bottom) + 44px));
+    background: #f6eddb;
+  }
   .quick {
-    scroll-padding-block: 74px 80px;
+    scroll-padding-block: 74px calc(var(--switch-clearance) + 24px);
+    mask-image: linear-gradient(
+      black calc(100% - var(--switch-clearance) - 24px),
+      transparent calc(100% - var(--switch-clearance))
+    );
   }
   .column {
-    padding-bottom: max(80px, calc(env(safe-area-inset-bottom) + 60px));
+    padding-bottom: calc(var(--switch-clearance) + 24px);
   }
   .identity,
   .quick section {
@@ -266,14 +298,17 @@
   .reading .playbook {
     max-height: calc(100dvh - 110px);
   }
+  .is-quick {
+    --switch-clearance: max(47px, calc(env(safe-area-inset-bottom) + 44px));
+  }
   .mode-switch {
-    bottom: 3px;
+    bottom: max(3px, env(safe-area-inset-bottom));
   }
   header {
     top: 5px;
   }
   .quick {
-    scroll-padding-block: 54px;
+    scroll-padding-top: 54px;
   }
   .identity,
   .quick section {
