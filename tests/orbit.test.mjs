@@ -228,3 +228,22 @@ test('parallel vertical fingers tilt without yaw or pinch', () => {
   assert.equal(step.tilt, 40)
   assert.equal(step.zoom, 0)
 })
+
+import { planBlend, zoomTilt } from '../src/orbit.ts'
+
+test('the plan allows immediate tilt and a reversible return to overhead', () => {
+  const base = 1.08 * (1 - planBlend(1))
+  const bounds = tiltLimits(base, 0)
+  const down = dragTilt(0, -100, 800, bounds)
+  assert.equal(tiltedPolar(base, down, bounds), 0.15625)
+  assert.equal(zoomTilt(down, 1, 1), down)
+  assert.equal(tiltedPolar(base, dragTilt(down, 100, 800, bounds), bounds), 0)
+})
+
+test('zooming out settles into the plan independently of event count', () => {
+  const halfway = zoomTilt(-0.2, 0.5, 0.9)
+  assert.ok(Math.abs(halfway + 0.1) < 1e-10)
+  assert.equal(zoomTilt(halfway, 0.9, 1), 0)
+  assert.equal(zoomTilt(-0.2, 0.5, 1), 0)
+  assert.equal(zoomTilt(-0.2, 1, 0.9), -0.2)
+})

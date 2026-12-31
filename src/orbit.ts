@@ -7,6 +7,9 @@ export function createOrbitInput(overviewAngle = 0) {
   let crossing = 0
   let blocked = false
   return {
+    get progress() {
+      return progress
+    },
     get yaw() {
       return yaw
     },
@@ -192,10 +195,10 @@ export function createTwoFingerGesture() {
 
 // Offsets are radians relative to the authored view. Positive means a
 // higher eye (smaller polar angle). Keep the same limits for every heading.
-export function tiltLimits(base: number) {
+export function tiltLimits(base: number, minPolar = 0.16) {
   return {
     min: Math.min(0, base - 1.42),
-    max: Math.max(0, base - 0.16),
+    max: Math.max(0, base - minPolar),
   }
 }
 
@@ -212,8 +215,12 @@ export function dragTilt(
   return clamp(clamp(current) + (dy * 1.25) / Math.max(440, height))
 }
 
-export function tiltedPolar(base: number, tilt: number) {
-  const { min, max } = tiltLimits(base)
+export function tiltedPolar(
+  base: number,
+  tilt: number,
+  bounds = tiltLimits(base),
+) {
+  const { min, max } = bounds
   const limit = tilt > 0 ? max : -min
   const distance = Math.min(Math.abs(tilt), limit)
   // Ease only the final few degrees, leaving the middle linear.
@@ -222,4 +229,18 @@ export function tiltedPolar(base: number, tilt: number) {
     return base - Math.sign(tilt) * distance
   const t = (distance - limit + zone) / zone
   return base - Math.sign(tilt) * (distance + zone * t * t * (1 - t))
+}
+
+// Ease existing tilt into the plan only while zooming out. A drag at any
+// fixed zoom, including the top-down endpoint, keeps its full sensitivity.
+export function planBlend(progress: number) {
+  const t = Math.max(0, Math.min(1, (progress - 0.8) / 0.2))
+  return t * t * (3 - 2 * t)
+}
+
+export function zoomTilt(tilt: number, from: number, to: number) {
+  if (to <= from || to <= 0.8) return tilt
+  if (to === 1) return 0
+  const remaining = 1 - planBlend(from)
+  return remaining > 0 ? tilt * ((1 - planBlend(to)) / remaining) : 0
 }
