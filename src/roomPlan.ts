@@ -48,16 +48,9 @@ export const barEnd = {
   z: bar.z + bar.length / 2 + 0.14 + 0.81,
 }
 
-// Fit the rotated footprint at any aspect ratio. The border and margin
-// rotate with the room so the corners stay visible throughout a turn.
-export function planSize(yaw: number) {
-  const x = Math.abs(Math.cos(yaw)),
-    z = Math.abs(Math.sin(yaw))
-  return {
-    width: (width + 5) * x + (depth + 5) * z,
-    height: (width + 5) * z + (depth + 5) * x,
-  }
-}
+// The room sweeps out a circle as it turns. Fit that circle once with
+// room for the trim, so even diagonal views keep the same camera scale.
+export const planDiameter = Math.hypot(width, depth) + 3
 
 export const jukebox = { x: room.left + 1.6, z: 3.6 }
 export const service = { x: bar.x - 1.46, z: bar.z + 2, top: 2.27 }

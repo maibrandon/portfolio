@@ -1,5 +1,5 @@
 import { ContextRecovery, type ContextStatus } from './ContextRecovery'
-import { cx, cz, planSize } from './roomPlan'
+import { cx, cz, planDiameter } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -9,6 +9,8 @@ import {
   createOrbitInput,
   nearestAngle,
   dragTilt,
+  planBlend,
+  zoomTilt,
   tiltLimits,
   tiltedPolar,
 } from './orbit'
@@ -95,7 +97,7 @@ function Camera({
       logZoom = T.MathUtils.lerp(logZoom, Math.log(fit(far)), t)
     }
     if (page === 'Booth') {
-      const overhead = T.MathUtils.smoothstep(progress, 0.8, 1)
+      const overhead = planBlend(progress)
       const reveal = T.MathUtils.smoothstep(progress, 0.45, 0.82)
       const framing = T.MathUtils.lerp(progress, 1, reveal)
       target.lerp(new T.Vector3(cx, 1.7, cz), framing)
@@ -105,14 +107,10 @@ function Camera({
       orbit.theta = yaw + orbit.theta * (1 - overhead)
       // Wall clearance is handled by the room. Turning must never change
       // the user's pitch or narrow the range of the next vertical drag.
-      const base = T.MathUtils.lerp(orbit.phi, 1.08, progress)
-      limits.current = overhead === 1 ? { min: 0, max: 0 } : tiltLimits(base)
-      orbit.phi = tiltedPolar(base, tilt) * (1 - overhead)
-      const plan = planSize(yaw)
-      const wideZoom = Math.min(
-        size.width / plan.width,
-        size.height / plan.height,
-      )
+      const base = T.MathUtils.lerp(orbit.phi, 1.08, progress) * (1 - overhead)
+      limits.current = tiltLimits(base, 0.16 * (1 - overhead))
+      orbit.phi = tiltedPolar(base, tilt, limits.current)
+      const wideZoom = Math.min(size.width, size.height) / planDiameter
       // Keep the booth scale stable during close orbits. Pull back to the
       // whole cutaway before tilting into the overhead view.
       const openingZoom = Math.min(size.width / 48, size.height / 26)
@@ -282,6 +280,7 @@ export function Stage({
   }
   function move(delta: number, span: number, fresh: boolean, pinch = false) {
     if (!exploring || entering) return
+    const from = input.progress
     const next = input.move(delta, span, home, fresh, pinch)
     if (next === 'enter') enter()
     else if (next === 'exit') {
@@ -289,6 +288,7 @@ export function Stage({
       go('Home')
     } else {
       setManual(true)
+      if (!home) setTilt((value) => zoomTilt(value, from, next))
       setProgress(next)
       setYaw(input.yaw)
     }
