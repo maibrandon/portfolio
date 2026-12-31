@@ -1,5 +1,5 @@
 import { ContextRecovery, type ContextStatus } from './ContextRecovery'
-import { cx, cz, planSize } from './roomPlan'
+import { cx, cz, planDiameter } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -110,11 +110,7 @@ function Camera({
       const base = T.MathUtils.lerp(orbit.phi, 1.08, progress) * (1 - overhead)
       limits.current = tiltLimits(base, 0.16 * (1 - overhead))
       orbit.phi = tiltedPolar(base, tilt, limits.current)
-      const plan = planSize(yaw)
-      const wideZoom = Math.min(
-        size.width / plan.width,
-        size.height / plan.height,
-      )
+      const wideZoom = Math.min(size.width, size.height) / planDiameter
       // Keep the booth scale stable during close orbits. Pull back to the
       // whole cutaway before tilting into the overhead view.
       const openingZoom = Math.min(size.width / 48, size.height / 26)

@@ -4,7 +4,7 @@ import {
   room,
   width,
   depth,
-  planSize,
+  planDiameter,
   wallOpacity,
   booths,
   tables,
@@ -14,17 +14,16 @@ import {
   rearWindows,
 } from '../src/roomPlan.ts'
 
-test('the overview keeps all four corners in frame throughout a turn', () => {
+test('one fixed overview scale fits all four corners throughout a turn', () => {
   for (let degrees = 0; degrees <= 360; degrees++) {
     const yaw = (degrees * Math.PI) / 180
-    const size = planSize(yaw)
     for (const x of [-width / 2 - 0.21, width / 2 + 0.21])
       for (const z of [-depth / 2 - 0.21, depth / 2 + 0.21]) {
         assert.ok(
-          Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)) < size.width / 2,
+          Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)) < planDiameter / 2,
         )
         assert.ok(
-          Math.abs(z * Math.cos(yaw) + x * Math.sin(yaw)) < size.height / 2,
+          Math.abs(z * Math.cos(yaw) + x * Math.sin(yaw)) < planDiameter / 2,
         )
       }
   }
