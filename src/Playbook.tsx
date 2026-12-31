@@ -1,3 +1,4 @@
+import { SceneArrow } from './SceneArrow'
 import {
   lazy,
   Component,
@@ -494,8 +495,8 @@ export function Playbook({
         outside.current = false
       }}
     >
-      <button className="return" onClick={back}>
-        ← {backLabel}
+      <button className="scene-link" onClick={back}>
+        <SceneArrow /> {backLabel}
       </button>
       {showViewer &&
         'name' in item &&

@@ -66,14 +66,12 @@ export function LabelPositions({
     const opacity = phone
       ? MathUtils.smoothstep(camera.zoom, fadeStart - 4, fadeStart)
       : 1
-    const layer = labels.current
-    if (layer.style.opacity !== String(opacity)) {
-      layer.style.opacity = String(opacity)
-      layer.inert = opacity < 0.5
-    }
-    if (!opacity) return
     const width = compact ? 92 : 110
     const height = compact ? 48 : 56
+    let left = Infinity,
+      right = -Infinity,
+      top = Infinity,
+      bottom = -Infinity
     for (const a of anchors) {
       a.guest ??= room.current.getObjectByName('guest-' + a.p.section) as Group
       if (!a.guest) return
@@ -84,9 +82,23 @@ export function LabelPositions({
       a.y = Math.round(((1 - a.point.y) * size.height) / 2)
       a.visible =
         a.x >= 0 && a.x <= size.width && a.y >= 0 && a.y <= size.height
+      left = Math.min(left, a.x)
+      right = Math.max(right, a.x)
+      top = Math.min(top, a.y)
+      bottom = Math.max(bottom, a.y)
       a.head = a.x
       a.bottom = a.y - 13
     }
+    // Side-on views compress the booth even at the same zoom. Fade the
+    // labels together when the guests occupy too little space on both axes.
+    const spread = Math.max((right - left) / width, (bottom - top) / height)
+    const alpha = phone ? opacity : MathUtils.smoothstep(spread, 1.65, 2.4)
+    const layer = labels.current
+    if (layer.style.opacity !== String(alpha)) {
+      layer.style.opacity = String(alpha)
+      layer.inert = alpha < 0.5
+    }
+    if (!alpha) return
     // Give the central and outer seats first choice. A small horizontal
     // adjustment keeps staggered rows close to the guests on narrow phones.
     const clamp = (x: number) =>
@@ -136,8 +148,7 @@ export function LabelPositions({
           if (before === a.bottom) break
         }
         a.visible =
-          a.bottom >= height + 3 &&
-          (!phone || a.y - a.bottom <= 13 + 2 * (height + 7))
+          a.bottom >= height + 3 && a.y - a.bottom <= 13 + 2 * (height + 7)
       }
       const position = a.visible
         ? [a.x, a.y, a.bottom, a.head, width].join(',')

@@ -176,7 +176,7 @@ function SectionNavigation({
       )}
       <nav id="portfolio" aria-label="Portfolio" hidden={!wide && !menu}>
         {[
-          ...(!wide && location.pathname !== '/quick' ? ['Home'] : []),
+          ...(location.pathname !== '/quick' ? ['Home'] : []),
           ...sections
             .map((p) => p.section)
             .filter((name) => name !== 'Contact'),
