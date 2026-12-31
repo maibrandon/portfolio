@@ -110,7 +110,9 @@
 }
 .profiles {
   display: flex;
-  gap: 1.6em;
+  gap: 0.3em clamp(12px, 5vw, 1.6em);
+  flex-wrap: wrap;
+  align-items: center;
   margin-top: 1rem;
 }
 .quick a,
