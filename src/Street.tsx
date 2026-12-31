@@ -274,9 +274,11 @@ export function Street() {
                 <Model url={lot.url} />
               </group>
             </Suspense>
+          ) : lot.building === 'tea' ? (
+            <MaiTea />
           ) : (
             <StaticParts>
-              {lot.building === 'tea' ? <MaiTea /> : <Bookshop />}
+              <Bookshop />
             </StaticParts>
           )}
         </group>
