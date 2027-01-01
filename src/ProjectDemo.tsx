@@ -8,29 +8,53 @@ const deck = [
   ['What does a stack remove first?', 'The last item added.'],
   ['What does a queue remove first?', 'The first item added.'],
 ]
+function DeckDiagram({ queue }: { queue: boolean }) {
+  return (
+    <svg viewBox="0 0 112 66" width="112" height="66" aria-hidden="true">
+      {['#5266d5', '#9e8aee', '#ff994e'].map((fill, i) => (
+        <g
+          key={fill}
+          transform={queue
+            ? `translate(${23 + 33 * i} 28) scale(.56 1)`
+            : `translate(56 ${40 - 13 * i})`}
+        >
+          <path fill={fill} d="M-27 0 0-12 27 0v9L0 21-27 9Z" />
+          <path fill="#291763" opacity=".18" d="M-27 0 0 12v9L-27 9Z" />
+          <path fill="#291763" opacity=".34" d="M27 0 0 12v9L27 9Z" />
+          <path fill="none" stroke="white" opacity=".6" d="M-26 0 0 12 26 0" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 function Study() {
   const [index, select] = useState(0)
   const [back, flip] = useState(false)
   const [answers, edit] = useState(() => deck.map((card) => card[1]))
   return (
-    <>
-      <div>
-        Class notes · <strong>Stacks</strong> are last in, first out.{' '}
-        <strong>Queues</strong> are first in, first out.
-      </div>
-      <button
-        className="study-card"
-        aria-live="polite"
-        onClick={() => flip(!back)}
-      >
-        <span className="demo-lead reveal" key={index + String(back)}>
-          {back ? answers[index] || 'Add an answer below' : deck[index][0]}
+    <div className="study-deck">
+      <button className="study-card" onClick={() => flip(!back)}>
+        <span className="study-meta">
+          <span>Data structures</span>
+          <span>{index + 1} / {deck.length}</span>
         </span>
-        <span>{back ? 'Show question' : 'Reveal answer'}</span>
+        <span className="study-face" aria-live="polite">
+          <span key={index + String(back)} className="reveal">
+            <DeckDiagram queue={index === 1} />
+            {back ? answers[index] || 'Add an answer below' : deck[index][0]}
+          </span>
+        </span>
+        <span className="study-flip">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 3l-2-3m0 6v-6h6" />
+          </svg>
+          {back ? 'Show question' : 'Reveal answer'}
+        </span>
       </button>
-      {back ? (
+      {back && (
         <label className="study-answer">
-          Edit{' '}
+          Edit answer
           <input
             value={answers[index]}
             maxLength={56}
@@ -39,31 +63,34 @@ function Study() {
             }
           />
         </label>
-      ) : (
-        <div className="study-answer">Card {index + 1} of 2</div>
       )}
-      <div className="demo-row">
-        <button
-          className="ink"
-          onClick={() => {
-            select(1 - index)
-            flip(false)
-          }}
-        >
-          {index ? 'Previous card' : 'Next card'}
-        </button>
-        <button
-          className="ink"
-          onClick={() => {
-            edit(deck.map((card) => card[1]))
-            select(0)
-            flip(false)
-          }}
-        >
-          Reset
-        </button>
-      </div>
-    </>
+      <button
+        className="study-reset"
+        aria-label="Reset deck"
+        title="Reset deck"
+        onClick={() => {
+          edit(deck.map((card) => card[1]))
+          select(0)
+          flip(false)
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" />
+        </svg>
+      </button>
+      <button
+        className="study-next"
+        aria-label={index ? 'Previous card' : 'Next card'}
+        onClick={() => {
+          select(1 - index)
+          flip(false)
+        }}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path transform={index ? 'rotate(180 12 12)' : undefined} d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
+    </div>
   )
 }
 
