@@ -74,7 +74,7 @@ export const projects: Story[][] = [
       demo: 'specter',
       subtitle: 'Python · FastAPI · OpenClaw',
       paragraphs: [
-        'At a hackathon, we built a WhatsApp agent that helps paralegals turn a client’s message into a case workspace. Try organizing evidence for two fictional cases.',
+        'At a hackathon, we built a WhatsApp agent that helps paralegals turn a client’s message into a case workspace. Send the prepared replies to see how Specter asks follow-up questions and finds relevant statutes.',
       ],
       bullets: [
         'Searches 384 tagged statutes across six U.S. states.',
