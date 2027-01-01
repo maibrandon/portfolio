@@ -398,7 +398,7 @@ function Entry() {
         </group>
       ))}
       <group position={[0, 5.33, 0.33]}>
-        {box(0, 0, -0.30, 1.68, 0.52, 0.58, '#204932')}
+        {box(0, 0, -0.3, 1.68, 0.52, 0.58, '#204932')}
         <Panel map={wayOut} w={1.68} h={0.52} />
       </group>
       {box(0, 0.04, 1.23, 4.74, 0.062, 1.94, '#352e23')}
@@ -466,49 +466,97 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
     }
   }
 })
+// Extend the boards under the cutaway. Bake the light into one plane so
+// orbiting never moves the pools of light relative to the windows.
+const margin = 24
+const surroundWidth = width + 2 * margin
+const surroundDepth = depth + 2 * margin
+const sideTables = [-12, 9]
+const sideRow = room.front + 5
+const surround = paint(surroundWidth * 10, surroundDepth * 10, (c) => {
+  c.scale(10, 10)
+  c.translate(margin - room.left, margin - room.back)
+  c.fillStyle = '#150c09'
+  c.fillRect(
+    room.left - margin,
+    room.back - margin,
+    surroundWidth,
+    surroundDepth,
+  )
+  const boards = ['#392016', '#45271a', '#351c14', '#48281c', '#3b2117']
+  const overhang = Math.ceil(margin / 5.5)
+  for (let j = 0; j < surroundDepth * 2; j++) {
+    const z = room.back - margin + j * 0.5
+    for (let i = 0; i <= Math.ceil(surroundWidth / 5.5) + 1; i++) {
+      const x = room.left + (i - overhang) * 5.5 - (j % 3) * 1.26
+      c.fillStyle = boards[(i + j * 3) % boards.length]
+      c.fillRect(x, z, 5.45, 0.46)
+    }
+  }
+
+  function spill(x: number, z: number, radius: number, color: string) {
+    const light = c.createRadialGradient(x, z, 0, x, z, radius)
+    light.addColorStop(0, color)
+    light.addColorStop(1, '#ffad5000')
+    c.fillStyle = light
+    c.fillRect(x - radius, z - radius, radius * 2, radius * 2)
+  }
+  function windowLight(x: number, z: number, angle: number) {
+    spill(x, z, 7, '#ffae5344')
+    c.save()
+    c.translate(x, z)
+    c.rotate(angle)
+    c.transform(1, 0, -0.28, 1, 0, 0)
+    const light = c.createLinearGradient(0, 0, 0, -6)
+    light.addColorStop(0, '#ffc67238')
+    light.addColorStop(1, '#ffc67200')
+    c.fillStyle = light
+    for (let i = 0; i < 6; i++) {
+      for (let j = 0; j < 4; j++)
+        c.fillRect(-2.1 + i * 0.71, -1.7 - j * 1.45, 0.6, 1.3)
+    }
+    c.restore()
+  }
+  for (const x of rearWindows) windowLight(x, room.back, 0)
+  for (const z of [cz - 8, cz + 8]) windowLight(room.left, z, -Math.PI / 2)
+  spill(0, room.back - 3, 6, '#fdaa5044')
+  for (const x of sideTables) {
+    spill(x, sideRow, 8, '#ffa25035')
+    c.fillStyle = '#10090888'
+    c.beginPath()
+    c.arc(x, sideRow, 1.45, 0, 2 * Math.PI)
+    c.fill()
+  }
+
+  // Match the scene background at the perimeter, even on tall phones.
+  c.translate(cx, cz)
+  c.scale(surroundWidth / 2, surroundDepth / 2)
+  const shade = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+  shade.addColorStop(0.35, '#10090800')
+  shade.addColorStop(0.7, '#100908aa')
+  shade.addColorStop(0.98, '#100908')
+  c.fillStyle = shade
+  c.fillRect(-1, -1, 2, 2)
+})
+
 function Floor() {
   return (
     <>
-      {box(cx, -0.36, cz, width + 0.4, 0.58, depth + 0.4, trim)}
-      {box(cx, -0.17, cz, width + 0.42, 0.065, depth + 0.42, gold)}
-      {row(2, (i) => (
-        <group>
-          {box(
-            cx,
-            0.01,
-            i ? room.front + 0.1 : room.back - 0.1,
-            width + 0.4,
-            0.065,
-            0.2,
-            oak,
-          )}
-          {box(
-            i ? room.right + 0.1 : room.left - 0.1,
-            0.01,
-            cz,
-            0.2,
-            0.065,
-            depth,
-            oak,
-          )}
-          {box(
-            cx,
-            0.045,
-            i ? room.front + 0.1 : room.back - 0.1,
-            width + 0.24,
-            0.012,
-            0.035,
-            gold,
-          )}
-          {box(
-            i ? room.right + 0.1 : room.left - 0.1,
-            0.045,
-            cz,
-            0.035,
-            0.012,
-            depth + 0.2,
-            gold,
-          )}
+      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.015, cz]}>
+        <planeGeometry args={[surroundWidth, surroundDepth]} />
+        <meshBasicMaterial map={surround} />
+      </mesh>
+      {sideTables.map((x, index) => (
+        <group key={x} position={[x, 0, sideRow]}>
+          {cyl(0, 0.7, 0, 0.18, 1.4, trim)}
+          {cyl(0, 1.4, 0, 1.35, 0.2, '#492318')}
+          {cyl(0, 1.51, 0, 1.23, 0.025, oak)}
+          {row(3, (i) => (
+            <group rotation-y={(i + index * 0.5) * ((Math.PI * 2) / 3)}>
+              {cyl(0, 0.43, 1.86, 0.14, 0.86, trim)}
+              {cyl(0, 0.89, 1.86, 0.51, 0.18, '#681d22')}
+            </group>
+          ))}
         </group>
       ))}
       {row(depth * 2, (j) => (

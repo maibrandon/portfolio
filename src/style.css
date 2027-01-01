@@ -354,7 +354,7 @@ header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
   visibility: hidden;
 }
 .indoors {
-  background: radial-gradient(ellipse, #ad8370, #865c52 54%, #533640 90%);
+  background: #100908;
 }
 .indoors::after {
   content: '';
