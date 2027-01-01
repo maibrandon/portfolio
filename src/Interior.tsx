@@ -75,13 +75,13 @@ function Figure({ p }: { p: Person }) {
     <group name="figure" position-y={-0.4 * size} scale={size}>
       <group name="hips" rotation-y={seatYaw(p) + Math.PI + p.x * 0.285}>
         <group name="shins" position-z={0.67}>
-          <FriendLegs barney={barney} pants={pants} />
+          <FriendLegs barney={barney} pants={pants} seated />
         </group>
         <group name="thighs">
           {row(2, (i) => (
             <group position-x={i ? 0.143 : -0.143} rotation-x={Math.PI / 2}>
-              {ball(0, 0.67, -0.53, 0.124, 0.124, 0.124, pants)}
-              {cyl(0, 0.334, -0.53, 0.124, 0.67, pants)}
+              {ball(0, 0.645, -0.53, 0.123, 0.14, 0.123, pants)}
+              {cyl(0, 0.326, -0.53, 0.124, 0.652, pants)}
             </group>
           ))}
         </group>

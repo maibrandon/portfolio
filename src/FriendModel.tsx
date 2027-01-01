@@ -186,10 +186,12 @@ export function Features({
 }
 
 export function FriendLegs({
+  seated = false,
   barney,
   pants = barney ? '#35353e' : '#354963',
 }: {
   barney: boolean
+  seated?: boolean
   pants?: string
 }) {
   return (
@@ -200,7 +202,14 @@ export function FriendLegs({
           position={[i ? 0.143 : -0.143, 0.53, 0]}
         >
           {ball(0, -0.482, 0.058, 0.138, 0.048, 0.209, '#211b1b')}
-          {cyl(0, -0.189, 0, 0.124, 0.53, pants)}
+          {cyl(
+            0,
+            seated ? -0.23 : -0.189,
+            0,
+            0.124,
+            seated ? 0.46 : 0.53,
+            pants,
+          )}
           {ball(
             0,
             -0.439,

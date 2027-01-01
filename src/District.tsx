@@ -163,6 +163,58 @@ const architecture = buildings.map(([x, z, w, d, floors, style], id) => {
         }
       }
     }
+    // The three shops facing the park share their building's batches and fade.
+    if (z > 40 && side === 2) {
+      const trim = x < 0 ? '#743636' : x > 0 ? '#28544a' : '#30445c'
+      const ivory = '#efce93'
+      face(0, 1.34, 0.32, 1.65, 2.68, 0.28, trim)
+      face(0, 1.61, 0.49, 1.24, 1.7, 0.08, '#ffd087', true)
+      face(0, 1.58, 0.56, 0.065, 2.24, 0.055, trim)
+      if (x === 0) {
+        // A cinema marquee, ticket windows and stepped crown.
+        for (let j = 0; j < 3; j++)
+          face(0, h + 0.3 + j * 0.55, 0.14, 7 - 1.5 * j, 0.63, 0.56, trim)
+        face(0, 3.22, 0.98, span * 0.76, 1.08, 2, trim)
+        face(0, 3.22, 2, span * 0.73, 0.67, 0.1, ivory, true)
+        for (let i = -6; i <= 6; i++)
+          face(i * 0.9, 2.73, 2, 0.14, 0.14, 0.1, '#ffd481', true)
+        for (const s of [-1, 1]) {
+          face(s * 3, 1.3, 0.47, 1.7, 2.57, 0.62, trim)
+          face(s * 3, 1.6, 0.81, 1.35, 1.41, 0.09, ivory, true)
+          face(s * 3, 0.84, 0.93, 1.75, 0.12, 0.56, '#b88046')
+        }
+      } else {
+        // Striped bakery awning and a neighbouring florist's planters.
+        for (let i = -7; i <= 7; i++)
+          face(
+            (i * span) / 16,
+            2.66,
+            0.74,
+            span / 16,
+            0.33,
+            1.55,
+            i % 2 ? trim : ivory,
+          )
+        for (const s of [-1, 1]) {
+          face(s * 3.25, 0.55, 0.53, 3.65, 0.6, 0.74, trim)
+          for (let i = 0; i < 7; i++) {
+            const a = s * 3.25 + (i - 3) * 0.48
+            if (x > 0) {
+              face(a, 0.99, 0.54, 0.42, 0.32, 0.42, '#557047')
+              face(
+                a,
+                1.19,
+                0.53,
+                0.28,
+                0.24,
+                0.27,
+                ['#e49383', ivory, '#bf464c'][i % 3],
+              )
+            } else face(a, 0.96, 0.53, 0.39, 0.21, 0.36, '#cf8a47')
+          }
+        }
+      }
+    }
     if (side !== 0) continue
     if (bay) {
       // Projecting bay window, front gable, and a narrow raised entry.
