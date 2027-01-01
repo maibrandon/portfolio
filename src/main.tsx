@@ -257,12 +257,12 @@ function App() {
   const [quick, setQuick] = useState(direct)
   const [loaded, setLoaded] = useState(!direct)
   const [active, setActive] = useState(location.hash.slice(1))
-  const [destination, jump] = useState({ id: active })
+  const [destination, jump] = useState({ id: active, fromWorld: false })
   const saved = useRef({ id: '', offset: 0 })
   const item = sections.find((p) => p.section === page)
-  function navigate(id: string) {
+  function navigate(id: string, fromWorld = false) {
     setActive(id)
-    jump({ id })
+    jump({ id, fromWorld })
   }
   function explore(route: WorldRoute) {
     setLoaded(true)
@@ -278,7 +278,7 @@ function App() {
     const url = '/quick' + (id ? '#' + id : '')
     if (location.pathname + location.hash !== url)
       history.pushState(null, '', url)
-    navigate(id)
+    navigate(id, !quick)
     setQuick(true)
   }
   function switchMode() {
