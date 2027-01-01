@@ -30,7 +30,7 @@ export function QuickView({
   saved,
   onActive,
 }: {
-  destination: { id: string }
+  destination: { id: string; fromWorld: boolean }
   saved: RefObject<{ id: string; offset: number }>
   onActive: (id: string) => void
 }) {
@@ -42,11 +42,29 @@ export function QuickView({
     const target = entries.find((el) => el.id === destination.id)
     const restore = initial.current && saved.current.id === destination.id
     const top = (target?.offsetTop ?? 0) + (restore ? saved.current.offset : 0)
-    const smooth =
-      !initial.current &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const preview =
+      motion && destination.fromWorld && destination.id === 'contact'
+    const smooth = motion && !initial.current
     initial.current = false
-    root.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' })
+    let frame = 0
+    if (preview && target) {
+      // Let the header appear during the fade, then sweep to Contact at a
+      // fixed duration regardless of document length or screen size.
+      const start = performance.now() + 180
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / 520))
+        root.scrollTop = target.offsetTop * t * t * (3 - 2 * t)
+        frame = t < 1 ? requestAnimationFrame(step) : 0
+        if (!frame) {
+          jumping = true
+          update()
+        }
+      }
+      frame = requestAnimationFrame(step)
+    } else {
+      root.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' })
+    }
     ;(target ?? root).focus({ preventScroll: true })
     let current = destination.id
     let jumping = smooth
@@ -64,6 +82,7 @@ export function QuickView({
     let width = root.clientWidth
     let position = root.scrollTop
     function update() {
+      if (frame) return
       if (width !== root.clientWidth || offsets.at(-1) !== root.scrollHeight) {
         const next = measure()
         root.scrollTo({
@@ -92,22 +111,33 @@ export function QuickView({
       jumping = false
       update()
     }
+    function interrupt() {
+      cancelAnimationFrame(frame)
+      frame = 0
+      settle()
+    }
     const observer = new ResizeObserver(update)
     observer.observe(root)
     observer.observe(root.firstElementChild!)
     root.addEventListener('scroll', update)
     root.addEventListener('scrollend', settle)
-    root.addEventListener('wheel', settle)
-    root.addEventListener('touchstart', settle)
+    root.addEventListener('wheel', interrupt)
+    root.addEventListener('touchstart', interrupt)
+    root.addEventListener('keydown', interrupt)
     update()
     return () => {
+      cancelAnimationFrame(frame)
+      root.removeEventListener('keydown', interrupt)
       const start = entries.find((el) => el.id === current)?.offsetTop ?? 0
-      saved.current = { id: current, offset: root.scrollTop - start }
+      saved.current = {
+        id: current,
+        offset: frame ? 0 : root.scrollTop - start,
+      }
       observer.disconnect()
       root.removeEventListener('scroll', update)
       root.removeEventListener('scrollend', settle)
-      root.removeEventListener('wheel', settle)
-      root.removeEventListener('touchstart', settle)
+      root.removeEventListener('wheel', interrupt)
+      root.removeEventListener('touchstart', interrupt)
     }
   }, [destination, saved, onActive])
   return (
