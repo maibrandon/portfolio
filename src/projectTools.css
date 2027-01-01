@@ -1,0 +1,226 @@
+.project-tool,
+.dart-dialog {
+  color: #472a1e;
+  text-align: center;
+  font:
+    1rem/1.45 Georgia,
+    serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  container-type: inline-size;
+}
+.project-tool {
+  margin-block: 1.2em;
+  padding-block: 0.8em;
+  border-block: 1px solid #99673955;
+}
+.demo-lead {
+  font:
+    bold italic clamp(1.06rem, 5cqi, 1.32rem)/1.32 Georgia,
+    serif;
+  color: #592219;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.demo-row,
+.study-answer,
+.sleep-result,
+.dart-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem clamp(0.6rem, 4cqi, 2rem);
+  flex-wrap: wrap;
+}
+.project-tool input {
+  min-width: 0;
+  padding: 0.35rem;
+  accent-color: #923914;
+  background: transparent;
+  border-bottom: 1px solid #a56e4d;
+}
+.ink,
+.study-card {
+  min-height: 44px;
+  color: #793413;
+  position: relative;
+}
+.ink::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+}
+.ink[aria-pressed='true']::after,
+.ink:hover::after,
+.ink:focus-visible::after {
+  transform: scaleX(1);
+}
+.ink[aria-pressed='true'],
+.ink:hover,
+.study-card:hover {
+  color: #562014;
+}
+.ink[aria-pressed='true'] {
+  text-shadow: 0.4px 0 currentColor;
+}
+:is(.project-tool, .dart-dialog) :focus-visible {
+  outline: 2px solid #923914;
+  outline-offset: 2px;
+}
+.study-card {
+  display: grid;
+  width: 96%;
+  padding: 0.75rem;
+  margin: 0.8rem auto;
+  align-content: center;
+  min-height: 8em;
+  gap: 0.45rem;
+  background: #fff9e88c;
+  border: 1px solid #aa734654;
+  box-shadow:
+    0 3px #f7ebce,
+    0 4px #aa734654;
+}
+.study-answer input {
+  width: min(80%, 22rem);
+}
+.case-note {
+  display: grid;
+  align-items: center;
+  min-height: 4.5em;
+  margin: 0.35em auto 0.75em;
+  max-width: 34em;
+  text-wrap: balance;
+  font-style: italic;
+}
+.evidence {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 44px;
+  margin: auto;
+  width: min(100%, 16em);
+  cursor: pointer;
+}
+.evidence input {
+  width: 1.1em;
+  height: 1.1em;
+}
+.evidence:has(:checked) {
+  text-decoration: line-through;
+  color: #805338;
+}
+.sleep-result {
+  padding-block: 1em;
+}
+.sleep-result svg {
+  width: 3.75rem;
+  color: #8c4220;
+}
+.dart-round {
+  gap: 0.6rem 2rem;
+}
+.dart-board {
+  width: min(100%, 15rem);
+  cursor: crosshair;
+  aspect-ratio: 1;
+  touch-action: manipulation;
+}
+.dart-board svg {
+  width: 100%;
+  overflow: visible;
+}
+.dart-board[aria-disabled='true'] {
+  cursor: default;
+}
+.dart-aim {
+  opacity: 0;
+  filter: drop-shadow(0 0 2px black);
+}
+.dart-board:focus-visible .dart-aim {
+  opacity: 1;
+}
+.dart-help {
+  width: 10em;
+  margin: 0.45em auto 0;
+}
+.dart-hits {
+  font-style: normal;
+  font-weight: 400;
+}
+.dart-dialog {
+  width: min(92vw, 34rem);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 1.5rem;
+  background: #fbf1d7;
+  border: 4px double #936342;
+  border-radius: 0.4rem;
+}
+.dart-dialog::backdrop {
+  background: #190c08b8;
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ink::after {
+    transition: transform 0.18s ease-out;
+  }
+  .project-tool button:active:not(.dart-board) {
+    translate: 0 1px;
+  }
+  .reveal {
+    animation: ink-in 0.21s ease-out;
+  }
+  .dart-pin {
+    animation: land-dart 0.18s cubic-bezier(0.2, 0.7, 0.35, 1);
+  }
+  @keyframes ink-in {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
+  @keyframes land-dart {
+    from {
+      opacity: 0;
+      transform: translate(-18px, -28px) scale(1.4);
+    }
+  }
+}
+.study-answer {
+  min-height: 44px;
+  color: #78482b;
+}
+.study-answer input {
+  flex: 1;
+  max-width: 22rem;
+}
+.dart-help {
+  min-height: 2.9em;
+}
+.key-help,
+.dart-board:focus-visible + div .tap-help {
+  display: none;
+}
+.dart-board:focus-visible + div .key-help {
+  display: inline;
+}
+.sleep-result svg g path {
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sleep-result svg g path {
+    transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+  .study-card .reveal {
+    animation: turn-card 0.24s cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+  @keyframes turn-card {
+    from {
+      opacity: 0;
+      transform: perspective(24rem) rotateX(-38deg);
+    }
+  }
+}

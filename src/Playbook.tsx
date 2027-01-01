@@ -1,4 +1,4 @@
-import { GymComparison } from './GymComparison'
+import { ProjectDemo } from './ProjectDemo'
 import { CopyEmail } from './CopyEmail'
 import { SceneArrow } from './SceneArrow'
 import {
@@ -88,7 +88,7 @@ export function StoryEntry({ story }: { story: Story }) {
               )}
         </p>
       ))}
-      {story.demo === 'gyms' && <GymComparison />}
+      {story.demo && <ProjectDemo demo={story.demo} />}
       {story.bullets && (
         <ul>
           {story.bullets.map((text) => (

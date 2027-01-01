@@ -1,0 +1,220 @@
+import { useState } from 'react'
+import { Darts } from './Darts'
+import { GymComparison } from './GymComparison'
+import { sleepTime, targetMinutes } from './projectTools'
+import type { Story } from './stories'
+
+const deck = [
+  ['What does a stack remove first?', 'The last item added.'],
+  ['What does a queue remove first?', 'The first item added.'],
+]
+function Study() {
+  const [index, select] = useState(0)
+  const [back, flip] = useState(false)
+  const [answers, edit] = useState(() => deck.map((card) => card[1]))
+  return (
+    <>
+      <div>
+        Class notes · <strong>Stacks</strong> are last in, first out.{' '}
+        <strong>Queues</strong> are first in, first out.
+      </div>
+      <button
+        className="study-card"
+        aria-live="polite"
+        onClick={() => flip(!back)}
+      >
+        <span className="demo-lead reveal" key={index + String(back)}>
+          {back ? answers[index] || 'Add an answer below' : deck[index][0]}
+        </span>
+        <span>{back ? 'Show question' : 'Reveal answer'}</span>
+      </button>
+      {back ? (
+        <label className="study-answer">
+          Edit{' '}
+          <input
+            value={answers[index]}
+            maxLength={56}
+            onChange={(e) =>
+              edit(answers.map((a, i) => (i === index ? e.target.value : a)))
+            }
+          />
+        </label>
+      ) : (
+        <div className="study-answer">Card {index + 1} of 2</div>
+      )}
+      <div className="demo-row">
+        <button
+          className="ink"
+          onClick={() => {
+            select(1 - index)
+            flip(false)
+          }}
+        >
+          {index ? 'Previous card' : 'Next card'}
+        </button>
+        <button
+          className="ink"
+          onClick={() => {
+            edit(deck.map((card) => card[1]))
+            select(0)
+            flip(false)
+          }}
+        >
+          Reset
+        </button>
+      </div>
+    </>
+  )
+}
+
+const files = [
+  {
+    name: 'Crosswalk',
+    message:
+      '“A car turned into the crosswalk at 6 PM. A nearby café has a camera.”',
+    items: ['Café footage', 'Intersection photos', 'Witness details'],
+  },
+  {
+    name: 'Store entrance',
+    message:
+      '“I slipped near the entrance after lunch. A cashier helped me up.”',
+    items: ['Entrance footage', 'Cashier statement', 'Incident report'],
+  },
+]
+function Specter() {
+  const [index, select] = useState(0)
+  const [checked, update] = useState<string[]>([])
+  const file = files[index]
+  const count = file.items.filter((i) => checked.includes(i)).length
+  return (
+    <>
+      <div className="demo-row">
+        {files.map(({ name }, i) => (
+          <button
+            key={name}
+            className="ink"
+            aria-pressed={index === i}
+            onClick={() => select(i)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="case-note reveal" key={index}>
+        {file.message}
+      </div>
+      <div className="demo-lead" role="status">
+        Evidence collected · {count} of 3
+      </div>
+      {file.items.map((item) => (
+        <label className="evidence" key={item}>
+          <input
+            type="checkbox"
+            checked={checked.includes(item)}
+            onChange={(e) =>
+              update(
+                e.target.checked
+                  ? [...checked, item]
+                  : checked.filter((i) => i !== item),
+              )
+            }
+          />
+          {item}
+        </label>
+      ))}
+    </>
+  )
+}
+
+function Sleep() {
+  const [wake, setWake] = useState(true)
+  const [time, setTime] = useState('07:00')
+  const [cycles, setCycles] = useState(5)
+  const target = targetMinutes(time, cycles, wake)
+  // Matrix interpolation follows the shorter arc across twelve o’clock.
+  function hand(degrees: number) {
+    const radians = (degrees * Math.PI) / 180
+    const s = Math.sin(radians),
+      c = Math.cos(radians)
+    return { transform: `matrix(${c},${s},${-s},${c},0,0)` }
+  }
+  return (
+    <>
+      <div className="demo-row">
+        {['Wake up at', 'Go to bed at'].map((name, i) => (
+          <button
+            className="ink"
+            key={name}
+            aria-pressed={wake === (i === 0)}
+            onClick={() => setWake(i === 0)}
+          >
+            {name}
+          </button>
+        ))}
+        <input
+          aria-label={wake ? 'Wake time' : 'Bedtime'}
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+        />
+      </div>
+      <div role="status" className="sleep-result">
+        <svg
+          aria-hidden="true"
+          viewBox="-32 -32 64 64"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+        >
+          <circle r="30" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={i} transform={`rotate(${i * 30})`} d="M0 -28v3" />
+          ))}
+          {time && (
+            <g strokeWidth="2">
+              <path d="M0 0V-15" style={hand(target * 0.5)} />
+              <path d="M0 0V-22" style={hand(target * 6)} />
+            </g>
+          )}
+        </svg>
+        <div>
+          <div className="demo-lead">
+            {time
+              ? (wake ? 'Bedtime · ' : 'Alarm · ') +
+                sleepTime(time, cycles, wake)
+              : 'Choose a time'}
+          </div>
+          {cycles * 1.5} hours + 15 min to fall asleep
+        </div>
+      </div>
+      <div className="demo-row">
+        {[4, 5, 6].map((n) => (
+          <button
+            className="ink"
+            key={n}
+            aria-pressed={cycles === n}
+            onClick={() => setCycles(n)}
+          >
+            {n} cycles
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+const demos = { anki: Study, specter: Specter, pub: Darts, sleep: Sleep }
+export function ProjectDemo({ demo }: { demo: NonNullable<Story['demo']> }) {
+  if (demo === 'gyms') return <GymComparison />
+  const Demo = demos[demo]
+  return (
+    <div
+      className="project-tool"
+      onTouchStart={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key.startsWith('Arrow')) e.stopPropagation()
+      }}
+    >
+      <Demo />
+    </div>
+  )
+}
