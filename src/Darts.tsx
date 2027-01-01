@@ -62,7 +62,7 @@ export function Darts() {
         }
         aria-disabled={done}
         onKeyDown={(e) => {
-          if (!e.key.startsWith('Arrow')) return
+          if (done || !e.key.startsWith('Arrow')) return
           e.preventDefault()
           e.stopPropagation()
           const step = e.shiftKey ? 10 : 3
@@ -102,7 +102,7 @@ export function Darts() {
           <Board />
           {hits.map(({ x, y }, i) => (
             <g transform={`translate(${x} ${y})`} key={i}>
-              <g className="dart-pin">
+              <g className="dart-pin" transform={`rotate(${(i - 1) * 25})`}>
                 <path d="M0 0l-11 -18" stroke="#fff6d6" strokeWidth="3" />
                 <path d="M0 0l-11 -18" stroke="#38261c" strokeWidth="1.4" />
                 <path
@@ -154,6 +154,7 @@ export function Darts() {
         </div>
         <button
           className="ink"
+          disabled={!hits.length && !aim.x && !aim.y}
           onClick={() => {
             setHits([])
             setAim(centre)

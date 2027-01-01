@@ -178,8 +178,11 @@ export function Specter() {
               : 'Send: ' + next.message
         }
       >
+        <span className="chat-sizer" aria-hidden="true">
+          {conversation[2].message}
+        </span>
         {done ? (
-          'Replay conversation'
+          <span className="chat-replay">Replay conversation</span>
         ) : (
           <>
             <span>{typing ? 'Message' : next.message}</span>
