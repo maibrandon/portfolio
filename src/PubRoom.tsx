@@ -694,7 +694,7 @@ export function PubRoom() {
           </group>
           <Panel map={dart} w={2.64} h={2.64} />
         </group>
-        <group position-x={6.15}>
+        <group position-x={darts.z - (cz + 0.2) + 5.5}>
           <Gallery />
         </group>
       </Wall>
