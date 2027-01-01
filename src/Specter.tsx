@@ -4,42 +4,39 @@ import './specter.css'
 const code =
   'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=VEH&sectionNum='
 
-// Adapted from a recorded demo. Replies are scripted and stay local.
+// Fictional intake. Replies are scripted and stay local.
 const conversation = [
   {
     time: '6:29 PM',
-    message: 'can you help me out with my case',
-    reply:
-      "Yeah. Hit me with the facts — jurisdiction, what happened, injuries, coverage if you've got it.",
+    message:
+      'Our client was rear-ended in Oakland. The drivers disagree about the light.',
+    reply: 'What does each driver say happened just before impact?',
   },
   {
-    time: '6:37 PM',
-    message: 'I ran a red light and rear ended a car in california',
+    time: '6:30 PM',
+    message: 'She says she stopped for red. He says she braked on green.',
     reply: (
       <>
-        Quick reality check before I dig in:
-        <br />
-        <strong>Anyone hurt?</strong> (theirs or yours)
-        <br />
-        <strong>Were you ticketed?</strong> And has anyone filed a claim yet?
+        Is there footage showing <strong>the signal and both cars</strong>? I’d
+        want to see the gap between them before she braked.
       </>
     ),
   },
   {
-    time: '6:38 PM',
+    time: '6:31 PM',
     message:
-      'Yes hurt someone - what is the relevant statute for the liability',
+      'A café camera caught it. Which statutes should I flag for our attorney?',
     reply: (
       <>
-        I’d start with two sections of the California Vehicle Code.
+        I’d flag two sections of the California Vehicle Code.
         <a href={code + '21453.'} target="_blank" rel="noopener noreferrer">
           § 21453(a) · Red signals
         </a>
-        Stopping at a steady circular red light.
+        Was the light already red when she reached the stop line?
         <a href={code + '21703.'} target="_blank" rel="noopener noreferrer">
           § 21703 · Following distance
         </a>
-        Whether the gap was reasonable given speed, traffic and road conditions.
+        Was he leaving enough room for the speed, traffic and road conditions?
       </>
     ),
   },
