@@ -1,6 +1,10 @@
 {
   "trailingSlash": false,
-  "rewrites": [{ "source": "/quick", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/quick", "destination": "/index.html" },
+    { "source": "/pub", "destination": "/index.html" },
+    { "source": "/outside", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/assets/:file(.*-[a-zA-Z0-9_-]{8}\\.[a-zA-Z0-9]+)",

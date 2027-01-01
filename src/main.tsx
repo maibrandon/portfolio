@@ -22,11 +22,21 @@ import { Playbook } from './Playbook'
 
 import { lazy, Suspense, Component, type ReactNode } from 'react'
 import { startIntro } from './intro'
+
+function currentWorld() {
+  const route = readWorld(location.pathname, location.hash, history.state)
+  // Keep legacy links working without adding a redirect to browser history.
+  if (route.page !== route.origin && location.pathname !== '/pub') {
+    const url = new URL(worldUrl(route), location.origin)
+    url.search = location.search
+    history.replaceState(route, '', url)
+  }
+  return route
+}
 const direct = location.pathname === '/quick'
-const initialWorld = direct
-  ? scene('Home')
-  : readWorld(location.hash, history.state)
-const skipIntro = direct || initialWorld.page !== initialWorld.origin
+const initialWorld = direct ? scene('Home') : currentWorld()
+const skipIntro =
+  direct || location.pathname === '/pub' || location.pathname === '/outside'
 if (skipIntro) {
   document.getElementById('intro')?.remove()
   document.getElementById('startup-help')?.remove()
@@ -221,7 +231,9 @@ function SectionNavigation({
             key={s}
             data-section={s}
             aria-current={
-              (s === 'Home' ? page === 'Booth' : s === page) ? 'page' : undefined
+              (s === 'Home' ? page === 'Booth' : s === page)
+                ? 'page'
+                : undefined
             }
             onClick={() => {
               set(false)
@@ -294,7 +306,7 @@ function App() {
       if (location.pathname === '/quick') {
         navigate(location.hash.slice(1))
         setQuick(true)
-      } else explore(readWorld(location.hash, history.state))
+      } else explore(currentWorld())
     }
     const link = document.querySelector<HTMLAnchorElement>('#intro-quick')
     function skip(e: MouseEvent) {
