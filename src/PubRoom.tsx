@@ -20,8 +20,14 @@ import {
   barEnd,
 } from './roomPlan'
 import { useFrame } from '@react-three/fiber'
-import { useRef, type ReactNode } from 'react'
-import { RepeatWrapping, type Group, type Texture } from 'three'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import {
+  Color,
+  Matrix4,
+  type InstancedMesh,
+  type Group,
+  type Texture,
+} from 'three'
 import { box, ball, cyl, glow, row, paint, glass } from './parts'
 import { Cutaway } from './Cutaway'
 import { StaticParts } from './StaticParts'
@@ -255,20 +261,10 @@ function Paneling({ w }: { w: number }) {
   return (
     <>
       {' '}
-      {box(0, 3, 0, w, 6, 0.32, pine)}
-      {box(0, 0.24, -0.19, w, 0.46, 0.08, trim)}
-      {box(0, 5.71, -0.18, w, 0.06, 0.04, gold)}
-      {row(Math.round(w / 4) + 1, (i) =>
-        box(
-          (w - 0.36) * (i / Math.round(w / 4) - 0.5),
-          3,
-          -0.18,
-          0.21,
-          5.84,
-          0.08,
-          trim,
-        ),
-      )}
+      <mesh position={[0, wallHeight / 2, 0.16]} receiveShadow>
+        <planeGeometry args={[w, wallHeight]} />
+        <meshStandardMaterial color={pine} />
+      </mesh>
       {box(0, 0.92, 0.16, w, 1.84, 0.22, oak)}
       {row(Math.floor(w), (i) =>
         box(i - (Math.floor(w) - 1) / 2, 0.96, 0.28, 0.85, 1.44, 0.06, trim),
@@ -277,18 +273,8 @@ function Paneling({ w }: { w: number }) {
     </>
   )
 }
-// Only the inward face is visible. The upper wall cannot obscure the
-// room when seen from behind or straight down.
-const upperWall = paint(256, 512, (c) => {
-  const shade = c.createLinearGradient(0, 512, 0, 0)
-  shade.addColorStop(0, '#15382c')
-  shade.addColorStop(0.2, '#10251e')
-  shade.addColorStop(1, '#0d1613')
-  c.fillStyle = shade
-  c.fillRect(0, 0, 256, 512)
-  c.fillStyle = '#100d0b55'
-  for (let i = 0; i < 10; i++) c.fillRect(25.6 * i, 0, 0.8, 512)
-})
+// One continuous inward face keeps the near cutaway clear at high angles.
+const wallHeight = 30
 
 function Wall({
   x,
@@ -308,10 +294,6 @@ function Wall({
       {z === room.back && <Entry />}
       <group position={[x, 0, z]} rotation-y={yaw}>
         <StaticParts>
-          <mesh position={[0, 18, 0]}>
-            <planeGeometry args={[w, 24]} />
-            <meshBasicMaterial map={upperWall} />
-          </mesh>
           {z === room.back ? (
             <>
               {[-1, 1].map((side) => {
@@ -322,13 +304,19 @@ function Wall({
                   </group>
                 )
               })}
-              {box(-cx, 5.45, 0, 3.88, 1.1, 0.32, pine)}
+              <mesh
+                position={[-cx, (wallHeight + 4.9) / 2, 0.16]}
+                receiveShadow
+              >
+                <planeGeometry args={[3.88, wallHeight - 4.9]} />
+                <meshStandardMaterial color={pine} />
+              </mesh>
             </>
           ) : (
             <Paneling w={w} />
           )}
-          {box(0, 5.95, 0.1, w, 0.32, 0.6, trim)}
-          {box(0, 5.74, 0.24, w, 0.07, 0.22, gold)}
+          {box(0, wallHeight - 0.05, 0.1, w, 0.32, 0.6, trim)}
+          {box(0, wallHeight - 0.26, 0.24, w, 0.07, 0.22, gold)}
           {children}
         </StaticParts>
       </group>
@@ -485,49 +473,64 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
     }
   }
 })
-// A small repeating tile keeps the near cutaway filled at shallow angles.
-const surround = paint(550, 150, (c) => {
-  c.fillStyle = '#150c09'
-  c.fillRect(0, 0, 550, 150)
-  const boards = ['#392016', '#45271a', '#351c14', '#48281c', '#3b2117']
-  for (let j = 0; j < 15; j++) {
-    for (let i = 0; i <= 5; i++) {
-      c.fillStyle = boards[(i + j * 3) % boards.length]
-      c.fillRect(i * 110 - (j % 3) * 25, j * 10, 109, 9.6)
-    }
-  }
-})
-surround.wrapS = surround.wrapT = RepeatWrapping
-surround.repeat.set(12, 44)
-
+// Continue the same staggered plank courses past the cutaway. Only the
+// top faces are visible, so a single instanced plane replaces the boxes.
+const plankColors = ['#693921', '#75442b', '#613524', '#80482d', '#703c26'].map(
+  (c) => new Color(c),
+)
+const columns = 56,
+  rows = columns * 11
+const span = rows * 0.5
+// Clamp the painted pools to the room while carrying its base tint to the edges.
+floorLight.repeat.set(span / width, span / depth)
+floorLight.offset.set((1 - span / width) / 2, (1 - span / depth) / 2)
 function Floor() {
+  const boards = useRef<InstancedMesh>(null!)
+  useLayoutEffect(() => {
+    const instance = boards.current
+    const matrix = new Matrix4()
+      .makeRotationX(-Math.PI / 2)
+      .multiply(new Matrix4().makeScale(5.5 - 0.017, 0.486, 1))
+    for (let j = 0; j < rows; j++) {
+      const course = j - rows / 2 + depth
+      for (let i = 0; i < columns; i++) {
+        const plank = i - columns / 2
+        const index = j * columns + i
+        const shift = (((course % 3) + 3) % 3) * 1.26
+        instance.setMatrixAt(
+          index,
+          matrix.setPosition(
+            room.left + (plank + 0.5) * 5.5 - shift,
+            0.01,
+            room.back + (course + 0.5) * 0.5,
+          ),
+        )
+        instance.setColorAt(
+          index,
+          plankColors[(((plank + course * 3) % 5) + 5) % 5],
+        )
+      }
+    }
+    instance.instanceMatrix.needsUpdate = true
+    instance.instanceColor!.needsUpdate = true
+    instance.computeBoundingSphere()
+  }, [])
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.015, cz]}>
-        <planeGeometry args={[330, 330]} />
-        <meshBasicMaterial map={surround} />
+      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.003, cz]}>
+        <planeGeometry args={[span, span]} />
+        <meshStandardMaterial color={trim} />
       </mesh>
-      {row(depth * 2, (j) => (
-        <group position-z={room.back + 0.25 + j * 0.5}>
-          {row(8, (i) => {
-            const a = i === 0 ? 0 : i * 5.5 - (j % 3) * 1.26,
-              b = i === 7 ? width : (i + 1) * 5.5 - (j % 3) * 1.26
-            return box(
-              room.left + (a + b) / 2,
-              -0.04,
-              0,
-              b - a - 0.017,
-              0.1,
-              0.486,
-              ['#693921', '#75442b', '#613524', '#80482d', '#703c26'][
-                (i + j * 3) % 5
-              ],
-            )
-          })}
-        </group>
-      ))}
+      <instancedMesh
+        ref={boards}
+        args={[undefined, undefined, columns * rows]}
+        receiveShadow
+      >
+        <planeGeometry />
+        <meshStandardMaterial />
+      </instancedMesh>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0.018, cz]}>
-        <planeGeometry args={[width, depth]} />
+        <planeGeometry args={[span, span]} />
         <meshBasicMaterial map={floorLight} transparent depthWrite={false} />
       </mesh>
     </>
