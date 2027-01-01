@@ -48,9 +48,26 @@ export const barEnd = {
   z: bar.z + bar.length / 2 + 0.14 + 0.81,
 }
 
-// The room sweeps out a circle as it turns. Fit that circle once with
-// room for the trim, so even diagonal views keep the same camera scale.
-export const planDiameter = Math.hypot(width, depth) + 3
+// Preserve the opening composition, then frame the seating area even at
+// full zoom-out. Neither yaw nor tilt participates in the scale calculation.
+export function boothZoom(
+  w: number,
+  h: number,
+  fit: number,
+  progress: number,
+) {
+  const start = 0.25
+  const close = Math.max(fit, w / 20)
+  const opening = Math.min(w / 48, h / 26)
+  const initial = close * (opening / close) ** Math.min(start, progress)
+  if (progress <= start) return initial
+
+  // Keep enough horizontal space for the guests on narrow phones, and
+  // crop the ends of the room even on wide monitors.
+  const wide = Math.max(w / 32, Math.min(h / 20, w / 16))
+  const t = (progress - start) / (1 - start)
+  return initial * (wide / initial) ** (t * (2 - t))
+}
 
 export const jukebox = { x: room.left + 1.6, z: 3.6 }
 export const service = { x: bar.x - 1.46, z: bar.z + 2, top: 2.27 }

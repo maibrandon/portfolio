@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import {
   room,
   width,
-  depth,
-  planDiameter,
+  boothZoom,
   wallOpacity,
   booths,
   tables,
@@ -14,20 +13,33 @@ import {
   rearWindows,
 } from '../src/roomPlan.ts'
 
-test('one fixed overview scale fits all four corners throughout a turn', () => {
-  for (let degrees = 0; degrees <= 360; degrees++) {
-    const yaw = (degrees * Math.PI) / 180
-    for (const x of [-width / 2 - 0.21, width / 2 + 0.21])
-      for (const z of [-depth / 2 - 0.21, depth / 2 + 0.21]) {
-        assert.ok(
-          Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)) < planDiameter / 2,
-        )
-        assert.ok(
-          Math.abs(z * Math.cos(yaw) + x * Math.sin(yaw)) < planDiameter / 2,
-        )
-      }
+test('zoom stays on the seating area and preserves the opening view', () => {
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+    [1024, 768],
+    [1600, 820],
+    [2560, 1080],
+  ]) {
+    const close = Math.min(w / 10, h / 7.6)
+    const zoom = (progress) => boothZoom(w, h, close, progress)
+    const opening = Math.min(w / 48, h / 26)
+    for (const p of [0, 0.16, 0.21])
+      assert.ok(Math.abs(zoom(p) - close * (opening / close) ** p) < 1e-8)
+    for (let i = 1; i <= 100; i++)
+      assert.ok(zoom(i / 100) < zoom((i - 1) / 100))
+    assert.ok(w / zoom(1) < width)
+    assert.ok(Math.hypot(w, h) / zoom(1) < width)
   }
 })
+
+test('ultrawide zoom never reverses as the view opens', () => {
+  const zoom = (p) => boothZoom(3840, 1080, 1080 / 7.6, p)
+  assert.ok(zoom(0) > zoom(0.25))
+  assert.ok(zoom(0.25) > zoom(1))
+  assert.ok(3840 / zoom(1) < width)
+})
+
 test('align rear seating, hanging lights, and the two counter edges', () => {
   assert.deepEqual(
     booths.slice(0, 2).map(([x]) => x),

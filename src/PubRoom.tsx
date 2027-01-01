@@ -471,8 +471,6 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
 const margin = 24
 const surroundWidth = width + 2 * margin
 const surroundDepth = depth + 2 * margin
-const sideTables = [-12, 9]
-const sideRow = room.front + 5
 const surround = paint(surroundWidth * 10, surroundDepth * 10, (c) => {
   c.scale(10, 10)
   c.translate(margin - room.left, margin - room.back)
@@ -520,14 +518,6 @@ const surround = paint(surroundWidth * 10, surroundDepth * 10, (c) => {
   for (const x of rearWindows) windowLight(x, room.back, 0)
   for (const z of [cz - 8, cz + 8]) windowLight(room.left, z, -Math.PI / 2)
   spill(0, room.back - 3, 6, '#fdaa5044')
-  for (const x of sideTables) {
-    spill(x, sideRow, 8, '#ffa25035')
-    c.fillStyle = '#10090888'
-    c.beginPath()
-    c.arc(x, sideRow, 1.45, 0, 2 * Math.PI)
-    c.fill()
-  }
-
   // Match the scene background at the perimeter, even on tall phones.
   c.translate(cx, cz)
   c.scale(surroundWidth / 2, surroundDepth / 2)
@@ -546,19 +536,6 @@ function Floor() {
         <planeGeometry args={[surroundWidth, surroundDepth]} />
         <meshBasicMaterial map={surround} />
       </mesh>
-      {sideTables.map((x, index) => (
-        <group key={x} position={[x, 0, sideRow]}>
-          {cyl(0, 0.7, 0, 0.18, 1.4, trim)}
-          {cyl(0, 1.4, 0, 1.35, 0.2, '#492318')}
-          {cyl(0, 1.51, 0, 1.23, 0.025, oak)}
-          {row(3, (i) => (
-            <group rotation-y={(i + index * 0.5) * ((Math.PI * 2) / 3)}>
-              {cyl(0, 0.43, 1.86, 0.14, 0.86, trim)}
-              {cyl(0, 0.89, 1.86, 0.51, 0.18, '#681d22')}
-            </group>
-          ))}
-        </group>
-      ))}
       {row(depth * 2, (j) => (
         <group position-z={room.back + 0.25 + j * 0.5}>
           {row(8, (i) => {
@@ -711,6 +688,18 @@ export function PubRoom() {
         <group position-x={17.43} scale-x={0.54}>
           <Bottles />
         </group>
+      </Wall>
+      <Wall x={cx} z={room.front} w={width + 0.4} yaw={Math.PI}>
+        {[-16, -8, 0, 8, 16].map((x) => (
+          <group key={x} position-x={x}>
+            <WindowBay />
+          </group>
+        ))}
+        {[-12, -4, 4, 12].map((x) => (
+          <group key={x} position-x={x}>
+            <Lamp />
+          </group>
+        ))}
       </Wall>
       <Wall x={room.left} z={cz + 0.2} w={depth - 0.4} yaw={Math.PI / 2}>
         {row(2, (i) => (

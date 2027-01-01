@@ -1,6 +1,6 @@
 import { SceneArrow } from './SceneArrow'
 import { ContextRecovery, type ContextStatus } from './ContextRecovery'
-import { cx, cz, planDiameter } from './roomPlan'
+import { cx, cz, boothZoom } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -99,27 +99,21 @@ function Camera({
     }
     if (page === 'Booth') {
       const overhead = planBlend(progress)
-      const reveal = T.MathUtils.smoothstep(progress, 0.45, 0.82)
-      const framing = T.MathUtils.lerp(progress, 1, reveal)
+      // Keep the booth in reach while revealing the tables behind it.
+      const framing = Math.min(progress, 0.25)
       target.lerp(new T.Vector3(cx, 1.7, cz), framing)
-      // Include the service counter in the opening shot. Ease back to the
-      // booth for close inspection and to the room centre at overview scale.
       target.x += 1.95 * Math.sin(Math.PI * framing) ** 2
+      target.lerp(
+        new T.Vector3(0, 1.7, -1.5),
+        T.MathUtils.smoothstep(progress, 0.25, 1),
+      )
       orbit.theta = yaw + orbit.theta * (1 - overhead)
       // Wall clearance is handled by the room. Turning must never change
       // the user's pitch or narrow the range of the next vertical drag.
       const base = T.MathUtils.lerp(orbit.phi, 1.08, progress) * (1 - overhead)
       limits.current = tiltLimits(base, 0.16 * (1 - overhead))
       orbit.phi = tiltedPolar(base, tilt, limits.current)
-      const wideZoom = Math.min(size.width, size.height) / planDiameter
-      // Keep the booth scale stable during close orbits. Pull back to the
-      // whole cutaway before tilting into the overhead view.
-      const openingZoom = Math.min(size.width / 48, size.height / 26)
-      logZoom = T.MathUtils.lerp(
-        logZoom,
-        Math.log(T.MathUtils.lerp(openingZoom, wideZoom, reveal)),
-        framing,
-      )
+      logZoom = Math.log(boothZoom(size.width, size.height, zoom, progress))
     }
     if (guest) {
       const actual = scene.getObjectByName('guest-' + page)?.position ?? guest
@@ -495,11 +489,12 @@ export function Stage({
             {!home && 'Outside'}
           </button>
           {home && <button onClick={() => go('Booth')}>Skip to booth</button>}
-          {home && (progress > 0 || yaw !== 0 || tilt !== 0 ? (
-            <button onClick={() => seek(0)}>Approach entrance</button>
-          ) : (
-            <button onClick={() => seek(1)}>View whole building</button>
-          ))}
+          {home &&
+            (progress > 0 || yaw !== 0 || tilt !== 0 ? (
+              <button onClick={() => seek(0)}>Approach entrance</button>
+            ) : (
+              <button onClick={() => seek(1)}>View whole building</button>
+            ))}
         </div>
       )}
     </>
