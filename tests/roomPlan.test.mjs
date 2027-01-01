@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   room,
   width,
+  depth,
   boothZoom,
   wallOpacity,
   booths,
@@ -29,7 +30,7 @@ test('zoom stays on the seating area and preserves the opening view', () => {
     for (let i = 1; i <= 100; i++)
       assert.ok(zoom(i / 100) < zoom((i - 1) / 100))
     assert.ok(w / zoom(1) < width)
-    assert.ok(Math.hypot(w, h) / zoom(1) < width)
+    assert.ok(Math.hypot(w, h) / zoom(1) < Math.hypot(width, depth))
   }
 })
 

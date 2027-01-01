@@ -1,11 +1,13 @@
-// Progress runs from the front door (0) to the complete miniature (1).
-// One gesture may approach the door or cross it, never both.
+// Outside, approach and entry are separate gestures. Inside, pause at
+// the widest view before counting any additional motion toward the exit.
 export function createOrbitInput(overviewAngle = 0) {
   let yaw = 0
   let arc: ReturnType<typeof returnArc> | undefined
   let progress = 0
   let crossing = 0
   let blocked = false
+  let reachedOverview = 0
+  let lastPush = -Infinity
   return {
     get progress() {
       return progress
@@ -21,6 +23,8 @@ export function createOrbitInput(overviewAngle = 0) {
     reset(value = 0) {
       arc = undefined
       yaw = 0
+      crossing = 0
+      lastPush = -Infinity
       progress = value
       blocked = true
     },
@@ -30,24 +34,33 @@ export function createOrbitInput(overviewAngle = 0) {
       outside: boolean,
       fresh: boolean,
       pinch = false,
+      now = performance.now(),
     ) {
-      // At bird’s-eye, block continued outward motion to guard the exit,
-      // but let the same two fingers immediately zoom back into the room.
-      const reversing = pinch && !outside && progress === 1 && pixels > 0
-      if (fresh || reversing) {
+      // Reversing always works immediately, even in the same pinch.
+      if (!outside && progress === 1 && !blocked && pixels < 0) {
+        if (now - reachedOverview < 450) return progress
+        if (now - lastPush > 600 || (fresh && pinch)) crossing = 0
+        lastPush = now
+        // A single large wheel event must not carry the user outside.
+        crossing += pinch ? -pixels : Math.min(-pixels, 120)
+        if (crossing < (pinch ? 64 : 180)) return progress
+        blocked = true
+        return 'exit'
+      }
+      if (fresh) {
         crossing = 0
         blocked = false
       }
       if (!blocked) {
-        // Only desktop approach follows the return arc. A pinch changes
-        // distance while the fingers independently control the heading.
-        if (!outside && (progress < 1 || pixels > 0)) {
+        if (!outside) {
           crossing = 0
           progress = Math.max(0, Math.min(1, progress - pixels / span))
-          if (progress === 1) blocked = true
+          if (progress === 1) reachedOverview = now
           return progress
         }
-        if (outside && pinch) {
+        // Only desktop approach follows the return arc. A pinch changes
+        // distance while the fingers independently control the heading.
+        if (pinch) {
           arc = undefined
           crossing = 0
           const next = Math.max(0, Math.min(1, progress - pixels / span))
@@ -55,25 +68,25 @@ export function createOrbitInput(overviewAngle = 0) {
           progress = next
           return progress
         }
-        if (outside && pixels > 0 && !arc && Math.abs(yaw) > 0.001) {
+        if (pixels > 0 && !arc && Math.abs(yaw) > 0.001) {
           arc = returnArc(progress, yaw, overviewAngle)
         }
-        if (outside && arc) {
+        if (arc) {
           crossing = 0
           const pose = arc(pixels / span)
           progress = pose.progress
           yaw = pose.yaw
           if (pose.atDoor) blocked = true
           if (pose.atDoor || pose.atStart) arc = undefined
-        } else if (outside && (progress > 0 || pixels < 0)) {
+        } else if (progress > 0 || pixels < 0) {
           crossing = 0
           progress = Math.max(0, Math.min(1, progress - pixels / span))
           if (progress === 0) blocked = true
         } else {
-          crossing = Math.max(0, crossing + (outside ? pixels : -pixels))
+          crossing = Math.max(0, crossing + pixels)
           if (crossing >= 64) {
             blocked = true
-            return outside ? 'enter' : 'exit'
+            return 'enter'
           }
         }
       }

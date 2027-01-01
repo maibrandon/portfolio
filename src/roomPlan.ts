@@ -64,7 +64,7 @@ export function boothZoom(
 
   // Keep enough horizontal space for the guests on narrow phones, and
   // crop the ends of the room even on wide monitors.
-  const wide = Math.max(w / 32, Math.min(h / 20, w / 16))
+  const wide = Math.max(w / 36, Math.min(h / 22, w / 18))
   const t = (progress - start) / (1 - start)
   return initial * (wide / initial) ** (t * (2 - t))
 }
