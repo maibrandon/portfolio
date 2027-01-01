@@ -1,23 +1,7 @@
-.gym-demo {
-  container-type: inline-size;
-  margin-block: 1.2em;
-  padding-block: 1em;
-  border-block: 1px solid #99673955;
-  line-height: 1.3;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.gym-pick {
-  text-align: center;
-  color: #592219;
-  font:
-    italic bold clamp(1rem, 5cqi, 1.32rem)/1.3 Georgia,
-    serif;
-  text-wrap: balance;
-}
 .gym-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9%;
+  gap: 7%;
   margin: 1em auto 0.4em;
 }
 .gym {
@@ -27,7 +11,7 @@
   --gym-color: #27648a;
 }
 .gym svg {
-  width: min(90px, 80%);
+  width: min(112px, 90%);
   margin: 0 auto 0.4em;
   color: var(--gym-color);
   stroke-width: 1.4;
@@ -45,9 +29,9 @@
 }
 .gym-meter {
   margin-top: 6px;
-  height: 4px;
+  height: 6px;
   background: #99673930;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 .gym-meter > div {
   height: 100%;
@@ -84,7 +68,7 @@
   font-weight: bold;
   color: #802811;
 }
-@container (max-width: 270px) {
+@container (max-width: 305px) {
   .gym-reading {
     flex-direction: column;
     align-items: center;
@@ -135,7 +119,7 @@
   margin-top: 1em;
   text-align: center;
   color: #714027;
-  font-size: clamp(.875rem, 4cqi, 1rem);
+  font-size: 0.9rem;
 }
 .gym-forecast strong {
   color: #592219;

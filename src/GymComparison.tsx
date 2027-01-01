@@ -16,6 +16,7 @@ function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number }) {
         <path d="M2 42h106M8 39h5m84 0h5" />
         {name === 'MAC' ? (
           <>
+            <path fill="currentColor" opacity=".13" d="M15 42V18Q55-10 95 18V42Z" />
             <path d="M15 42V18Q55-10 95 18V42M15 20h80M20 17Q55-5 90 17M36 42V16h38v26M33 16h44v-4H33zM40 42V31h30v11M50 31v11m10 0V31" />
             <path
               strokeWidth="3"
@@ -25,6 +26,7 @@ function Gym({ name, value }: { name: 'MAC' | 'RAC'; value: number }) {
           </>
         ) : (
           <>
+            <path fill="currentColor" opacity=".13" d="M14 42V23h23V12l55-8v38Z" />
             <path d="M14 42V23h23V12l55-8v38M32 13l65-10M14 26h23m0-10 55-8M37 42V15m7 0v15h41V10M45 42v-8h22v8M56 34v8M72 42v-8h13v8M44 22l41-3M54 14v16m10-18v18m10-19v19" />
             <path
               strokeWidth="3"
@@ -52,7 +54,7 @@ export function GymComparison() {
   return (
     <div className="gym-demo" role="group" aria-label="Gym occupancy demo">
       <div aria-live="polite" aria-atomic="true">
-        <div className="gym-pick">
+        <div className="demo-lead">
           {compareGyms(entry)} at {entry.time}
         </div>
         <div className="gym-pair">

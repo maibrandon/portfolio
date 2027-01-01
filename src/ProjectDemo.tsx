@@ -8,19 +8,20 @@ const deck = [
   ['What does a stack remove first?', 'The last item added.'],
   ['What does a queue remove first?', 'The first item added.'],
 ]
-function DeckDiagram({ queue }: { queue: boolean }) {
+function DeckDiagram({ queue, back }: { queue: boolean; back: boolean }) {
   return (
-    <svg viewBox="0 0 112 66" width="112" height="66" aria-hidden="true">
-      {['#5266d5', '#9e8aee', '#ff994e'].map((fill, i) => (
+    <svg viewBox="0 0 112 80" width="112" height="80" aria-hidden="true">
+      {['#396296', '#71a5c7', '#ffad44'].map((fill, i) => (
         <g
           key={fill}
+          className={back && i === (queue ? 0 : 2) ? 'study-out' : undefined}
           transform={queue
-            ? `translate(${23 + 33 * i} 28) scale(.56 1)`
-            : `translate(56 ${40 - 13 * i})`}
+            ? `translate(${23 + 33 * i} 38) scale(.56 1)`
+            : `translate(56 ${54 - 13 * i})`}
         >
           <path fill={fill} d="M-27 0 0-12 27 0v9L0 21-27 9Z" />
-          <path fill="#291763" opacity=".18" d="M-27 0 0 12v9L-27 9Z" />
-          <path fill="#291763" opacity=".34" d="M27 0 0 12v9L27 9Z" />
+          <path fill="#362136" opacity=".18" d="M-27 0 0 12v9L-27 9Z" />
+          <path fill="#362136" opacity=".34" d="M27 0 0 12v9L27 9Z" />
           <path fill="none" stroke="white" opacity=".6" d="M-26 0 0 12 26 0" />
         </g>
       ))}
@@ -39,9 +40,9 @@ function Study() {
           <span>Data structures</span>
           <span>{index + 1} / {deck.length}</span>
         </span>
-        <span className="study-face" aria-live="polite">
+        <span className="study-face demo-lead" aria-live="polite">
           <span key={index + String(back)} className="reveal">
-            <DeckDiagram queue={index === 1} />
+            <DeckDiagram queue={index === 1} back={back} />
             {back ? answers[index] || 'Add an answer below' : deck[index][0]}
           </span>
         </span>
@@ -127,28 +128,44 @@ function Specter() {
           </button>
         ))}
       </div>
-      <div className="case-note reveal" key={index}>
-        {file.message}
+      <div className="case-file">
+        <div className="case-note reveal" key={index}>
+          <svg width="58" height="48" viewBox="0 0 58 48" aria-hidden="true">
+            <path fill="#b75631" d="M3 39V8q0-4 4-4h14l6 6h21q4 0 4 4v25Z" />
+            <g transform="rotate(-7 29 23)">
+              <rect x="11" y="4" width="34" height="36" rx="2" fill="#fffdf4" stroke="#c99252" />
+              <path stroke="#aa6746" d="M16 10h14m-14 5h24m-24 5h20" />
+            </g>
+            <path fill="#efac48" d="M3 41l4-18q1-3 4-3h42q3 0 2 4l-4 17q-1 3-4 3H6q-4 0-3-3Z" />
+            <path stroke="#fff5d0" strokeWidth="3" d="M13 28h11" />
+          </svg>
+          {file.message}
+        </div>
+        <div>
+          <div className="demo-lead" role="status">
+            Evidence · {count} of {file.items.length}
+          </div>
+          <div className="case-progress" aria-hidden="true">
+            <span style={{ width: (count / file.items.length) * 100 + '%' }} />
+          </div>
+          {file.items.map((item) => (
+            <label className="evidence" key={item}>
+              <input
+                type="checkbox"
+                checked={checked.includes(item)}
+                onChange={(e) =>
+                  update(
+                    e.target.checked
+                      ? [...checked, item]
+                      : checked.filter((i) => i !== item),
+                  )
+                }
+              />
+              {item}
+            </label>
+          ))}
+        </div>
       </div>
-      <div className="demo-lead" role="status">
-        Evidence collected · {count} of 3
-      </div>
-      {file.items.map((item) => (
-        <label className="evidence" key={item}>
-          <input
-            type="checkbox"
-            checked={checked.includes(item)}
-            onChange={(e) =>
-              update(
-                e.target.checked
-                  ? [...checked, item]
-                  : checked.filter((i) => i !== item),
-              )
-            }
-          />
-          {item}
-        </label>
-      ))}
     </>
   )
 }
@@ -168,17 +185,19 @@ function Sleep() {
   }
   return (
     <>
-      <div className="demo-row">
-        {['Wake up at', 'Go to bed at'].map((name, i) => (
-          <button
-            className="ink"
-            key={name}
-            aria-pressed={wake === (i === 0)}
-            onClick={() => setWake(i === 0)}
-          >
-            {name}
-          </button>
-        ))}
+      <div className="sleep-settings">
+        <div className="demo-row">
+          {['Wake up at', 'Go to bed at'].map((name, i) => (
+            <button
+              className="ink"
+              key={name}
+              aria-pressed={wake === (i === 0)}
+              onClick={() => setWake(i === 0)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
         <input
           aria-label={wake ? 'Wake time' : 'Bedtime'}
           type="time"
