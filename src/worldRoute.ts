@@ -13,14 +13,16 @@ export function scene(page: WorldRoute['origin']): WorldRoute {
 }
 
 export function readWorld(
+  path: string,
   hash: string,
   state: Partial<WorldRoute> | null,
 ): WorldRoute {
-  if (!hash) return scene(state?.page === 'Booth' ? 'Booth' : 'Home')
+  const base = scene(path === '/pub' ? 'Booth' : 'Home')
+  if (!hash) return base
   const book = books.find(
     (b) => b.section.toLowerCase() === hash.slice(1).toLowerCase(),
   )
-  if (!book) return scene('Home')
+  if (!book) return base
   const saved = state?.page === book.section
   return {
     page: book.section,
@@ -30,12 +32,15 @@ export function readWorld(
 }
 
 export function worldUrl({ page, origin }: WorldRoute) {
-  return page === origin ? '/' : '/#' + page.toLowerCase()
+  if (page === origin) return page === 'Home' ? '/outside' : '/pub'
+  return '/pub#' + page.toLowerCase()
 }
 
 export function transition(current: WorldRoute, page: string) {
   if (page === current.page) return null
   if (page === 'Home' || page === 'Booth') {
+    if (current.page === current.origin)
+      return { action: 'push', route: scene(page) }
     const action =
       page === current.origin && current.fromScene ? 'back' : 'replace'
     return { action, route: scene(page) }
