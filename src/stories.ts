@@ -9,6 +9,7 @@ export type Story = {
   repository?: string
   website?: string
   interview?: string
+  demo?: 'gyms'
 }
 
 const github = 'https://github.com/maibrandon'
@@ -40,6 +41,7 @@ export const projects: Story[][] = [
   [
     {
       title: 'MAC or RAC?',
+      demo: 'gyms',
       subtitle: 'React · TypeScript · Tailwind CSS · Cloudflare Workers',
       paragraphs: [
         'I kept running into the same problem before heading to the gym at TMU. Is the RAC packed? Should I go to the MAC instead? Or should I just wait an hour?',
