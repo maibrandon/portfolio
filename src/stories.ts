@@ -96,7 +96,8 @@ export const projects: Story[][] = [
   ],
   [
     {
-      title: 'mai-sleep',
+      title: 'Mai Sleep',
+      website: 'https://maibrandon.github.io/mai-sleep/',
       demo: 'sleep',
       subtitle: 'React · Vite',
       paragraphs: [

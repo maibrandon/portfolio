@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { scoreDart, segments, sleepTime } from '../src/projectTools.ts'
+import { scoreDart, segments, sleepOptions } from '../src/projectTools.ts'
 import { projects } from '../src/stories.ts'
 test('all five projects offer a different offline interaction', () => {
   assert.deepEqual(
@@ -28,9 +28,39 @@ test('dart rings, sectors and misses match the board', () => {
       )
   })
 })
-test('bedtimes and alarms account for the buffer, midnight and noon', () => {
-  assert.equal(sleepTime('07:00', 5, true), '11:15 PM')
-  assert.equal(sleepTime('23:15', 5, false), '7:00 AM')
-  assert.equal(sleepTime('14:45', 6, false), '12:00 AM')
-  assert.equal(sleepTime('18:15', 4, true), '12:00 PM')
+test('Sleep now matches Mai Sleep at 4:13 PM and rolls over midnight', () => {
+  const results = sleepOptions(new Date(2027, 0, 1, 16, 13), false)
+  assert.deepEqual(
+    results.map(({ time }) => [
+      time.getDate(),
+      time.getHours(),
+      time.getMinutes(),
+    ]),
+    [
+      [2, 1, 27],
+      [1, 23, 57],
+      [1, 22, 27],
+      [1, 20, 57],
+      [1, 19, 27],
+      [1, 17, 57],
+    ],
+  )
+  assert.deepEqual(
+    results.map((r) => r.quality),
+    ['Best', 'Best', 'Good', 'Okay', 'Short', 'Short'],
+  )
+})
+
+test('wake targets give four bedtimes, including the previous day', () => {
+  const results = sleepOptions(new Date(2027, 0, 2, 8, 0), true)
+  assert.deepEqual(
+    results.map((r) => r.count),
+    [6, 5, 4, 3],
+  )
+  assert.equal(+results[0].time, +new Date(2027, 0, 1, 22, 46))
+  assert.equal(+results[3].time, +new Date(2027, 0, 2, 3, 16))
+  assert.equal(
+    +sleepOptions(new Date(2027, 0, 1, 2, 46), false)[0].time,
+    +new Date(2027, 0, 1, 12, 0),
+  )
 })

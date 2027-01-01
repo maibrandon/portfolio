@@ -13,18 +13,21 @@ export function scoreDart(x: number, y: number) {
   return base * (radius >= 81 ? 2 : radius >= 47 && radius <= 56 ? 3 : 1)
 }
 
-export function targetMinutes(time: string, cycles: number, wake: boolean) {
-  const [hours, minutes] = time.split(':').map(Number)
-  return (
-    (hours * 60 + minutes + (wake ? -1 : 1) * (cycles * 90 + 15) + 1440) % 1440
-  )
-}
-export function sleepTime(time: string, cycles: number, wake: boolean) {
-  const target = targetMinutes(time, cycles, wake)
-  return (
-    (Math.floor(target / 60) % 12 || 12) +
-    ':' +
-    String(target % 60).padStart(2, '0') +
-    (target < 720 ? ' AM' : ' PM')
-  )
+// Match Mai Sleep's 14-minute onset and 90-minute cycles, including DST changes.
+export function sleepOptions(start: Date, wakeAt: boolean) {
+  const cycles = wakeAt ? [6, 5, 4, 3] : [6, 5, 4, 3, 2, 1]
+  return cycles.map((count) => ({
+    count,
+    time: new Date(
+      start.getTime() + (wakeAt ? -1 : 1) * (count * 90 + 14) * 60000,
+    ),
+    quality:
+      count >= 5
+        ? 'Best'
+        : count === 4
+          ? 'Good'
+          : count === 3
+            ? 'Okay'
+            : 'Short',
+  }))
 }

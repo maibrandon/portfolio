@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
-import { TimeControl } from './TimeControl'
+import { MaiSleep } from './MaiSleep'
 import { Specter } from './Specter'
 import { Darts } from './Darts'
 import { GymComparison } from './GymComparison'
-import { sleepTime, targetMinutes } from './projectTools'
 import type { Story } from './stories'
 
 const deck = [
@@ -131,102 +130,7 @@ function Study() {
   )
 }
 
-function Sleep() {
-  const [wake, setWake] = useState(true)
-  const [time, setTime] = useState('07:00')
-  const [cycles, setCycles] = useState(5)
-  const target = targetMinutes(time, cycles, wake)
-  const night = target < 360 || target >= 1080
-  // Matrix interpolation follows the shorter arc across twelve o’clock.
-  function hand(degrees: number) {
-    const radians = (degrees * Math.PI) / 180
-    const s = Math.sin(radians),
-      c = Math.cos(radians)
-    return { transform: `matrix(${c},${s},${-s},${c},0,0)` }
-  }
-  return (
-    <>
-      <div className="sleep-settings">
-        <div className="demo-row">
-          {['Wake up at', 'Go to bed at'].map((name, i) => (
-            <button
-              className="ink"
-              key={name}
-              aria-pressed={wake === (i === 0)}
-              onClick={() => setWake(i === 0)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <TimeControl
-          label={wake ? 'Wake time' : 'Bedtime'}
-          value={time}
-          onChange={setTime}
-        />
-      </div>
-      <div role="status" className="sleep-result">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 64 64"
-          fill="none"
-          stroke={night ? '#fff2cd' : '#473057'}
-          strokeLinecap="round"
-        >
-          <circle
-            cx="32"
-            cy="32"
-            r="30"
-            fill={night ? '#282754' : '#ffe4a2'}
-            stroke="#bd8038"
-            strokeWidth="2"
-          />
-          {night ? (
-            <path
-              d="M34 11a5 5 0 1 0 4 7 6 6 0 0 1-4-7Z"
-              fill="#ffcd65"
-              stroke="none"
-            />
-          ) : (
-            <circle cx="32" cy="16" r="4" fill="#eb8329" stroke="none" />
-          )}
-          {Array.from({ length: 12 }, (_, i) => (
-            <path key={i} transform={`rotate(${i * 30} 32 32)`} d="M32 5v3" />
-          ))}
-
-          <g strokeWidth="2">
-            <path d="M32 32V17" strokeWidth="3" style={hand(target * 0.5)} />
-            <path
-              d="M32 32V10"
-              stroke={night ? '#ffd45b' : '#ac3723'}
-              style={hand(target * 6)}
-            />
-            <circle cx="32" cy="32" r="2" fill="#db783d" strokeWidth="1" />
-          </g>
-        </svg>
-        <div>
-          <div className="demo-lead">
-            {(wake ? 'Bedtime · ' : 'Alarm · ') + sleepTime(time, cycles, wake)}
-          </div>
-          {cycles * 1.5} hours + 15 min to fall asleep
-        </div>
-      </div>
-      <div className="demo-row">
-        {[4, 5, 6].map((n) => (
-          <button
-            className="ink"
-            key={n}
-            aria-pressed={cycles === n}
-            onClick={() => setCycles(n)}
-          >
-            {n} cycles
-          </button>
-        ))}
-      </div>
-    </>
-  )
-}
-const demos = { anki: Study, specter: Specter, pub: Darts, sleep: Sleep }
+const demos = { anki: Study, specter: Specter, pub: Darts, sleep: MaiSleep }
 export function ProjectDemo({ demo }: { demo: NonNullable<Story['demo']> }) {
   if (demo === 'gyms') return <GymComparison />
   const Demo = demos[demo]
