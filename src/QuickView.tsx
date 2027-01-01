@@ -156,7 +156,6 @@ export function QuickView({
           <div className="employers">
             <img src="/experience/shopify.png" alt="Shopify" />
             <img src="/experience/thescore.png" alt="theScore" />
-            <img src="/experience/nike.png" alt="Nike" />
           </div>
           <Profiles />
         </div>
