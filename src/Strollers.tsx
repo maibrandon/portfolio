@@ -57,7 +57,27 @@ function Dog() {
   )
 }
 
+const parkPair = [
+  {
+    center: 0,
+    lane: -1,
+    phase: 6,
+    coat: '#635088',
+    scarf: '#f7cb77',
+    skin: '#cc875a',
+  },
+  {
+    center: 0,
+    lane: 1,
+    phase: 6,
+    coat: '#b74a3c',
+    scarf: '#f9e4c5',
+    skin: '#e6ac81',
+  },
+]
+
 function Walker({ index }: { index: number }) {
+  const park = index > walkers.length
   const dog = index === walkers.length
   const outfit = dog
     ? {
@@ -68,7 +88,9 @@ function Walker({ index }: { index: number }) {
         scarf: '#ffba55',
         skin: '#b46a42',
       }
-    : walkers[index]
+    : park
+      ? parkPair[index - walkers.length - 1]
+      : walkers[index]
   const root = useRef<Group>(null!)
   const invalidate = useThree((state) => state.invalidate)
   const animate = useRef<((time: number) => boolean) | null>(null)
@@ -143,13 +165,18 @@ function Walker({ index }: { index: number }) {
       userData={{ resident: true }}
       position={[
         0,
-        dog ? 0.12 : 0.075,
-        dog ? 21.5 : promenade.z + outfit.lane * 0.52,
+        dog || park ? 0.12 : 0.075,
+        dog
+          ? 21.5
+          : park
+            ? 31 + outfit.lane * 0.42
+            : promenade.z + outfit.lane * 0.52,
       ]}
     >
       <group position-y={-0.06}>
         <WinterCoat
           walker={root}
+          inPark={park || dog}
           person={{
             ...outfit,
             turn: 0,
@@ -168,7 +195,7 @@ function Walker({ index }: { index: number }) {
 export function Strollers() {
   return (
     <>
-      {row(walkers.length + 1, (i) => (
+      {row(walkers.length + 1 + parkPair.length, (i) => (
         <Walker index={i} />
       ))}
     </>

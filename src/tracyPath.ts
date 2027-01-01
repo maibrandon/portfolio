@@ -13,7 +13,7 @@ const wall = { x: 3.17, z: -17.32 }
 const edge = { x: seat.x - 0.36, z: tablePint.z + 0.96 }
 
 // Ease only at the ends of each walk. Arc length drives both heading and stride.
-function route(points: number[][]) {
+export function route(points: number[][]) {
   const curve = new CatmullRomCurve3(
     points.map(([x, z]) => new Vector3(x, 0, z)),
   )

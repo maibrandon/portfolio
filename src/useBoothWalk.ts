@@ -1,3 +1,5 @@
+import { serverRig } from './Wendy'
+import { servicePeriod } from './wendyPath'
 import { entranceDuration } from './tracyPath'
 import { animateDarts } from './DartGame'
 import { barService, counterPosition } from './barService'
@@ -133,7 +135,7 @@ function rig(root: Group, p: Person) {
 }
 
 // A single clock owns the aisle, the movable chairs and Carl's handoff.
-// Timeline gaps schedule no renders. No trip repeats while the room is mounted.
+// The guests order once per visit. Wendy continues her rounds.
 export function useBoothWalk(paused: boolean) {
   const root = useRef<Group>(null!)
   const game = useRef<ReturnType<typeof animateDarts> | null>(null)
@@ -161,6 +163,23 @@ export function useBoothWalk(paused: boolean) {
       0,
     )
     animateRegulars(group, timeline, invalidate)
+    const serve = serverRig(group)
+    const shift = { time: 0 }
+    serve(0)
+    timeline.to(
+      shift,
+      {
+        time: servicePeriod,
+        duration: servicePeriod,
+        repeat: -1,
+        ease: 'none',
+        onUpdate() {
+          serve(this.totalTime())
+          invalidate()
+        },
+      },
+      0,
+    )
     game.current = animateDarts(group, invalidate)
     motion.current = timeline
     let start = 0
@@ -292,12 +311,16 @@ export function useBoothWalk(paused: boolean) {
         invalidate()
       } else {
         if (timeline.time() === 0) arrival(root.current).place(0)
-        timeline.paused(paused)
+        timeline.paused(paused || document.hidden)
       }
     }
     update()
     pref.addEventListener('change', update)
-    return () => pref.removeEventListener('change', update)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      pref.removeEventListener('change', update)
+      document.removeEventListener('visibilitychange', update)
+    }
   }, [paused, invalidate])
   return root
 }
