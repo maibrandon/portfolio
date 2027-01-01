@@ -196,7 +196,7 @@ export function useBoothWalk(paused: boolean) {
             invalidate()
           },
         },
-        start + (index === 0 ? 0.6 : 11),
+        start + (index === 0 ? 0.6 : index === 4 ? 16 : 11),
       )
       const { sips, departure } = round(index)
       for (const sip of sips) {
@@ -257,7 +257,7 @@ export function useBoothWalk(paused: boolean) {
               grip +
               0.32 * grip * (1 - smooth((t - 2.78) / 0.56))
             for (const g of guests) g.pose(guest.p, frame, carry, reach)
-            if (t >= -2.6) carl.pour(t)
+            if (t >= -2.6 && t <= 2.35) carl.pour(t)
             if (name === 'Ted')
               counter.z -= 0.49 * (1 - smooth((t + 3.45) / 0.72))
             // Hold the glass above the lip until the guest has turned away.
@@ -332,6 +332,7 @@ function animateRegulars(
   invalidate: () => void,
 ) {
   regularDrinks.forEach(({ tenths, first, interval }, index) => {
+    if (index === 2 || index === 3) return // Wendy supplies these glasses.
     const patron = group.getObjectByName('regular-' + index)!
     const left = patron.getObjectByName('leftArm')!,
       right = patron.getObjectByName('rightArm')!
