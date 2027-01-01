@@ -123,6 +123,11 @@ export function QuickView({
           <Umbrella />
           <h1>Brandon Mai</h1>
           <p>Software Engineer · Toronto, Canada</p>
+          <div className="employers">
+            <img src="/experience/shopify.png" alt="Shopify" />
+            <img src="/experience/thescore.png" alt="theScore" />
+            <img src="/experience/nike.png" alt="Nike" />
+          </div>
           <Profiles />
         </div>
         {sections.map(({ section, pages }) => (

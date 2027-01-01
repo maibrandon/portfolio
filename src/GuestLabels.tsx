@@ -17,12 +17,11 @@ export function GuestLabels({
     <div className="guest-labels" ref={labels}>
       {people.map((p) => (
         <button
-          aria-label={p.section + ' · ' + p.name}
+          aria-label={p.section}
           key={p.section}
           onClick={() => go(p.section)}
         >
           <SectionLettering section={p.section} />
-          <small>{p.name}</small>
         </button>
       ))}
     </div>
@@ -67,7 +66,7 @@ export function LabelPositions({
       ? MathUtils.smoothstep(camera.zoom, fadeStart - 4, fadeStart)
       : 1
     const width = compact ? 92 : 110
-    const height = compact ? 48 : 56
+    const height = touch.matches ? 44 : 38
     let left = Infinity,
       right = -Infinity,
       top = Infinity,
