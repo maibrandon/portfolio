@@ -131,6 +131,7 @@ function Sleep() {
   const [time, setTime] = useState('07:00')
   const [cycles, setCycles] = useState(5)
   const target = targetMinutes(time, cycles, wake)
+  const night = target < 360 || target >= 1080
   // Matrix interpolation follows the shorter arc across twelve o’clock.
   function hand(degrees: number) {
     const radians = (degrees * Math.PI) / 180
@@ -161,19 +162,36 @@ function Sleep() {
       <div role="status" className="sleep-result">
         <svg
           aria-hidden="true"
-          viewBox="-32 -32 64 64"
+          viewBox="0 0 64 64"
           fill="none"
-          stroke="currentColor"
+          stroke={night ? '#fff2cd' : '#473057'}
           strokeLinecap="round"
         >
-          <circle r="30" />
+          <circle
+            cx="32"
+            cy="32"
+            r="30"
+            fill={night ? '#282754' : '#ffe4a2'}
+            stroke="#bd8038"
+            strokeWidth="2"
+          />
+          {night ? (
+            <path d="M34 11a5 5 0 1 0 4 7 6 6 0 0 1-4-7Z" fill="#ffcd65" stroke="none" />
+          ) : (
+            <circle cx="32" cy="16" r="4" fill="#eb8329" stroke="none" />
+          )}
           {Array.from({ length: 12 }, (_, i) => (
-            <path key={i} transform={`rotate(${i * 30})`} d="M0 -28v3" />
+            <path key={i} transform={`rotate(${i * 30} 32 32)`} d="M32 5v3" />
           ))}
           {time && (
             <g strokeWidth="2">
-              <path d="M0 0V-15" style={hand(target * 0.5)} />
-              <path d="M0 0V-22" style={hand(target * 6)} />
+              <path d="M32 32V17" strokeWidth="3" style={hand(target * 0.5)} />
+              <path
+                d="M32 32V10"
+                stroke={night ? '#ffd45b' : '#ac3723'}
+                style={hand(target * 6)}
+              />
+              <circle cx="32" cy="32" r="2" fill="#db783d" strokeWidth="1" />
             </g>
           )}
         </svg>
@@ -208,7 +226,7 @@ export function ProjectDemo({ demo }: { demo: NonNullable<Story['demo']> }) {
   const Demo = demos[demo]
   return (
     <div
-      className="project-tool"
+      className={`project-tool demo-${demo}`}
       onTouchStart={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         if (e.key.startsWith('Arrow')) e.stopPropagation()

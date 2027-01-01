@@ -2,19 +2,20 @@ import { useState } from 'react'
 import { scoreDart, segments } from './projectTools'
 import './projectTools.css'
 
+const flights = ['#b5273a', '#186d70', '#3b529f']
 const centre = { x: 0, y: 0 }
 type Hit = typeof centre
 
 function Board() {
   return (
     <g>
-      <circle r="91" fill="#fae9c6" stroke="#663523" strokeWidth="2" />
+      <circle r="91" fill="#fae9c6" stroke="#ae7331" strokeWidth="2" />
       {segments.map((number, i) => (
         <g key={number} transform={`rotate(${i * 18})`}>
           {i % 2 === 0 && (
             <path
               d="M0 0 L-14.08 -88.89 A90 90 0 0 1 14.08 -88.89Z"
-              fill="#603624"
+              fill="#232942"
             />
           )}
           {[51.5, 85.5].map((r) => (
@@ -22,7 +23,7 @@ function Board() {
               key={r}
               d={`M${-r * Math.sin(Math.PI / 20)} ${-r * Math.cos(Math.PI / 20)} A${r} ${r} 0 0 1 ${r * Math.sin(Math.PI / 20)} ${-r * Math.cos(Math.PI / 20)}`}
               fill="none"
-              stroke={i % 2 ? '#bc812d' : '#a43823'}
+              stroke={i % 2 ? '#19867e' : '#cd3440'}
               strokeWidth="9"
             />
           ))}
@@ -39,7 +40,7 @@ function Board() {
         </g>
       ))}
       <circle r="11" fill="#dca24a" />
-      <circle r="5" fill="#92291d" />
+      <circle r="5" fill="#bb2437" />
     </g>
   )
 }
@@ -106,8 +107,8 @@ export function Darts() {
                 <path d="M0 0l-11 -18" stroke="#38261c" strokeWidth="1.4" />
                 <path
                   d="M-7 -12l-9 -3 -1 -11 10 6Z"
-                  stroke="#522c21"
-                  fill="#ffc856"
+                  stroke="#fff3cd"
+                  fill={flights[i]}
                 />
               </g>
             </g>
@@ -130,7 +131,15 @@ export function Darts() {
           {total} {total === 1 ? 'point' : 'points'}
           <br />
           <span className="dart-hits">
-            {[0, 1, 2].map((i) => scores[i] ?? '–').join(' · ')}
+            {flights.map((color, i) => (
+              <span
+                key={color}
+                className={i < hits.length ? 'scored' : undefined}
+                style={{ backgroundColor: i < hits.length ? color : undefined }}
+              >
+                {scores[i] ?? '–'}
+              </span>
+            ))}
           </span>
         </div>
         <div className="dart-help">

@@ -13,11 +13,26 @@
   padding-block: 0.8em;
   border-block: 1px solid #99673955;
 }
+.project-tool:last-child,
+.gym-demo:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.demo-anki {
+  --ink: #24588a;
+}
+.demo-specter {
+  --ink: #902747;
+}
+.demo-sleep {
+  --ink: #454183;
+}
 .demo-lead {
   font:
     bold italic clamp(1.06rem, 5cqi, 1.32rem)/1.32 Georgia,
     serif;
-  color: #592219;
+  color: var(--ink, #592219);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -34,14 +49,14 @@
 .project-tool input {
   min-width: 0;
   padding: 0.35rem;
-  accent-color: #923914;
+  accent-color: var(--ink, #923914);
   background: transparent;
   border-bottom: 1px solid #a56e4d;
 }
 .ink,
 .study-card {
   min-height: 44px;
-  color: #793413;
+  color: var(--ink, #793413);
   position: relative;
 }
 .ink::after {
@@ -77,10 +92,10 @@
   align-content: center;
   min-height: 8em;
   gap: 0.45rem;
-  background: #fff9e88c;
+  background: repeating-linear-gradient(#fffdf6 0 1.45em, #dae7ef 1.45em calc(1.45em + 1px));
   border: 1px solid #aa734654;
   box-shadow:
-    0 3px #f7ebce,
+    0 3px #b9d6ea,
     0 4px #aa734654;
 }
 .study-answer input {
@@ -94,6 +109,10 @@
   max-width: 34em;
   text-wrap: balance;
   font-style: italic;
+  color: var(--ink);
+  border-left: 3px solid #d99351;
+  padding-inline: 1em;
+  background: linear-gradient(90deg, #efa64b21, transparent);
 }
 .evidence {
   display: flex;
@@ -116,8 +135,7 @@
   padding-block: 1em;
 }
 .sleep-result svg {
-  width: 3.75rem;
-  color: #8c4220;
+  width: 4.75rem;
 }
 .dart-round {
   gap: 0.6rem 2rem;
@@ -147,8 +165,24 @@
   margin: 0.45em auto 0;
 }
 .dart-hits {
-  font-style: normal;
-  font-weight: 400;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  font: bold 1rem/1 Georgia, serif;
+}
+.dart-hits span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #99673966;
+  color: #795638;
+}
+.dart-hits .scored {
+  color: white;
+  box-shadow: inset 0 0 0 3px #ffffff30;
 }
 .dart-dialog {
   width: min(92vw, 34rem);
@@ -208,7 +242,7 @@
   display: inline;
 }
 .sleep-result svg g path {
-  transform-origin: 50% 50%;
+  transform-origin: 32px 32px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .sleep-result svg g path {
