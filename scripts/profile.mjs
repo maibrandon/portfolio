@@ -44,6 +44,24 @@ try {
           rate: Number(process.env.CPU || 4),
         })
       }
+      if (mode === 'orbit') {
+        // Same browser context without the scene. OS scheduling may cap rAF.
+        const baseline = await page.evaluate(async () => {
+          const ticks = []
+          for (let i = 0; i <= 90; i++)
+            ticks.push(
+              await new Promise((resolve) => requestAnimationFrame(resolve)),
+            )
+          return ticks
+            .slice(1)
+            .map((v, i) => v - ticks[i])
+            .sort((a, b) => a - b)
+        })
+        console.log('Blank page rAF (ms)', {
+          median: baseline[45],
+          p95: baseline[85],
+        })
+      }
       await page.goto('http://localhost:5174/')
       await page.waitForSelector('.invitation')
       // The scene mounts behind the intro, which still owns pointer input.
@@ -164,6 +182,13 @@ async function orbit(page, cdp) {
     return {
       median: samples[79],
       p95: samples[151],
+      // Include a little tolerance for fractional timestamps and refresh drift.
+      aboveBudget: Object.fromEntries(
+        [60, 120, 144, 240].map((hz) => [
+          hz,
+          samples.filter((ms) => ms > 1000 / hz + 0.25).length,
+        ]),
+      ),
       over25: samples.filter((t) => t > 25).length,
       duration: ticks.at(-1) - ticks[0],
       poses: poses.size,

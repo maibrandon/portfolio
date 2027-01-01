@@ -7,3 +7,11 @@ Apply [Design with Intent](https://designwithintent.ai/) by checking each additi
 - A personal object should have a reason to be here. Use only confirmed stories. Decorative objects need no invented backstory.
 - Test those journeys with keyboard, touch and reduced motion. Observe where people hesitate before adding instructions. Keep analytics off by default.
 - Use warm windows against dark masonry and bottle green to guide attention. Reserve brass for actions and highlights. Keep navigation quiet.
+
+## Motion and reading
+
+- Give movement a purpose. A control responds on press, then settles. A page turn keeps the spine fixed. A speaker looks toward the listener before the listener responds. Leave a rest between exchanges.
+- Keep controls available during transitions. A second gesture should retarget or cancel the first. Never animate the reader away from a focused control. Prefer short opacity and transform transitions for HTML. Keep text and surrounding layout stable.
+- Respect reduced motion from first paint and when it changes. Preserve the outcome and keyboard path. Pause background activity while hidden. Check that returning resumes the same action without a jump.
+- Use the same ivory paper, brown ink, fine rules and type hierarchy for project interactions in both modes. Lead with the outcome, use concrete units and let visitors try the interaction without a network connection. Keep vertical scrolling and page turns independent of nested controls.
+- Check a narrow touch screen, a wide spread and keyboard-only use. A reviewer should be able to spot the current state, reverse a choice and reach the next section without waiting for an animation.
