@@ -101,11 +101,14 @@ function Regular({
         seated
         person={{ ...walkers[outfit], pose: 'cup' }}
         cup={
-          <group name="pint" scale={0.72}>
-            <group position-y={-0.26}>
-              <ServingGlass />
+          index !== 2 &&
+          index !== 3 && (
+            <group name="pint" scale={0.72}>
+              <group position-y={-0.26}>
+                <ServingGlass />
+              </group>
             </group>
-          </group>
+          )
         }
       />
     </group>
@@ -200,10 +203,10 @@ export function PubLife() {
       </group>
       {[0, 3].map((id, i) => (
         <group key={id} position={[booths[id][0], 0, booths[id][1]]}>
-          <group position={[-1.76, 0.72, 0.37]} rotation-y={1.48}>
+          <group position={[-1.76, 0.72, i ? -1.31 : 0.37]} rotation-y={1.48}>
             <Regular index={i * 2} />
           </group>
-          <group position={[1.76, 0.72, 0.58]} rotation-y={-1.71}>
+          <group position={[1.76, 0.72, i ? -1.31 : 0.58]} rotation-y={-1.71}>
             <Regular index={i * 2 + 1} />
           </group>
         </group>

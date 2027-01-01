@@ -4,7 +4,7 @@ import { ServingGlass, liquid } from './ServingGlass'
 import { StaticParts } from './StaticParts'
 import { ball, box, cyl, row } from './parts'
 import { coat } from './tailoring'
-import { servicePose } from './wendyPath'
+import { servicePose, station } from './wendyPath'
 
 const hair = '#301c19',
   skin = '#edb58b',
@@ -13,6 +13,29 @@ const hair = '#301c19',
 export function Wendy() {
   return (
     <>
+      <group position={[station.x, station.top, station.z]}>
+        <StaticParts>
+          {cyl(0, 0.42, -0.6, 0.105, 0.84, '#be8740')}
+          {box(0, 0.83, -0.6, 0.68, 0.14, 0.16, '#dba957')}
+          {row(2, (i) => (
+            <group position-x={i ? 0.22 : -0.22}>
+              {box(0, 0.83, -0.3, 0.1, 0.1, 0.66, '#bd843b')}
+              {cyl(0, 0.755, 0, 0.043, 0.16, '#dbac57')}
+            </group>
+          ))}
+        </StaticParts>
+        {row(2, (i) => (
+          <group position-x={i ? 0.22 : -0.22}>
+            <group name={'pull-' + i} position={[0, 0.84, -0.6]}>
+              {cyl(0, 0.13, 0, 0.03, 0.26, '#dda855')}
+              {ball(0, 0.31, 0, 0.08, 0.15, 0.08, '#6c2920')}
+            </group>
+            <group name={'flow-' + i} position-y={0.675} visible={false}>
+              {cyl(0, -0.5, 0, 0.024, 1, '!#ffbe46')}
+            </group>
+          </group>
+        ))}
+      </group>
       <group name="wendy" scale={1.55}>
         <FriendLegs barney={false} pants="#302839" />
         <StaticParts>
@@ -92,7 +115,24 @@ export function serverRig(root: Group) {
   const model = part('wendy'),
     tray = part('service-tray')
   const empty = part('abandoned')
-  const fill = [0, 1].map((i) => liquid(part('tray-glass-' + i)))
+  const glasses = [0, 1].map((i) => part('tray-glass-' + i))
+  const fill = glasses.map(liquid)
+  const tapHandles = [part('pull-0'), part('pull-1')]
+  const streams = [part('flow-0'), part('flow-1')]
+  const carl = part('carl-head').parent!
+  const home = carl.position.clone(),
+    rest = carl.rotation.y
+  const sleeves = [part('carl-rest'), part('carl-serve')]
+  const feet = ['leftLeg', 'rightLeg'].map((name) =>
+    carl.getObjectByName(name)!,
+  )
+  const customers = [part('regular-2'), part('regular-3')]
+  const dinersArms = [2, 3].map((i) =>
+    ['leftArm', 'rightArm'].map((name) =>
+      part('regular-' + i).getObjectByName(name)!,
+    ),
+  )
+  let atStation = false
   const head = part('wendy-head'),
     pad = part('notepad'),
     pencil = part('pencil')
@@ -112,6 +152,29 @@ export function serverRig(root: Group) {
       diner.rotation.y = 0.16 * Math.sin((beat * Math.PI * 2) / 7)
     })
     const p = servicePose(time)
+    // The other orders own Carl outside this gap, including during replay.
+    if (p.walk > 0 || atStation) {
+      atStation = p.walk > 0
+      const step = Math.sin(6 * Math.PI * p.walk)
+      carl.position.set(
+        home.x + (station.x - home.x) * p.walk,
+        0.075 * step * step,
+        home.z + (station.z - 1.55 - home.z) * p.walk,
+      )
+      carl.rotation.y = rest * (1 - Math.min(1, p.walk * 5)) - 0.32 * p.pass
+      for (let i = 0; i < 2; i++) {
+        const side = i ? 1 : -1
+        feet[i].rotation.x = side * step * 0.49
+        const arm = sleeves[i]
+        arm.rotation.set(
+          -0.48 - side * step * 0.3 - 1.84 * p.pull - 1.43 * p.pass,
+          -side * (0.35 * p.pull + 0.2 * p.pass),
+          side * 0.2 * (1 - p.pull - p.pass),
+          'YXZ',
+        )
+        arm.scale.y = 1 + 0.36 * p.pull + 0.52 * p.pass
+      }
+    }
     model.position.set(p.x, 0.015 + 0.06 * p.step * p.step, p.z)
     model.rotation.y = p.yaw
     head.rotation.x = p.writing * 0.33
@@ -136,7 +199,28 @@ export function serverRig(root: Group) {
       arms[i].scale.y = 1 + (reach / (1.55 * 0.51) - 1) * p.reach
       guests[i].rotation.y = side * p.nod * 0.6
       guests[i].rotation.x = 0.09 * p.nod * Math.sin(time * 7)
-      fill[i](p.level)
+      tapHandles[i].rotation.x = -0.86 * p.pull
+      streams[i].visible = p.pour > 0 && p.pour < 1
+      streams[i].scale.y = 0.675 - 0.075 - 0.85 * (0.042 + 0.46 * p.pour)
+      const { grasp, lift, tilt, level } = p.sips[i]
+      const lean = 0.38 * (grasp - lift)
+      customers[i].rotation.x = lean
+      customers[i].position.z = -0.54 * Math.sin(lean)
+      const glass = glasses[i]
+      glass.position.set(
+        side * (0.22 + 0.89 * lift),
+        0.075 + 0.38 * lift,
+        0.27 * lift,
+      )
+      glass.rotation.z = -side * 0.62 * tilt
+      for (let j = 0; j < 2; j++) {
+        const arm = dinersArms[i][j]
+        arm.rotation.x = -1.23 - 0.43 * grasp - 0.2 * lift - 0.08 * tilt
+        arm.scale.y = 1 + 0.68 * (grasp - lift)
+        arm.rotation.y =
+          (j ? -1 : 1) * (0.43 - 0.27 * (grasp - lift)) + side * 0.15 * grasp
+      }
+      fill[i](level)
     }
     tray.position.set(p.tray.x, p.tray.y, p.tray.z)
     tray.rotation.y = p.yaw * (p.carry - p.served) + Math.PI * (1 - p.carry)
