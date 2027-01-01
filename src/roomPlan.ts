@@ -48,25 +48,26 @@ export const barEnd = {
   z: bar.z + bar.length / 2 + 0.14 + 0.81,
 }
 
-// Preserve the opening composition, then frame the seating area even at
-// full zoom-out. Neither yaw nor tilt participates in the scale calculation.
+// Scaling an orthographic scene and compensating at the opening is
+// equivalent to keeping the original fit and shortening the pullback.
+// Keep all positions, lights and hit targets in the same world units.
 export function boothZoom(
   w: number,
   h: number,
   fit: number,
   progress: number,
 ) {
-  const start = 0.25
   const close = Math.max(fit, w / 20)
   const opening = Math.min(w / 48, h / 26)
+  const start = 0.21
   const initial = close * (opening / close) ** Math.min(start, progress)
   if (progress <= start) return initial
 
-  // Keep enough horizontal space for the guests on narrow phones, and
-  // crop the ends of the room even on wide monitors.
-  const wide = Math.max(w / 32, Math.min(h / 20, w / 16))
+  // At full pullback show only 24% more than the desktop arrival shot.
+  // Portrait has a little more pullback before reaching this point.
+  const span = w < h ? 1.15 : 1.24
   const t = (progress - start) / (1 - start)
-  return initial * (wide / initial) ** (t * (2 - t))
+  return initial / span ** (t * (2 - t))
 }
 
 export const jukebox = { x: room.left + 1.6, z: 3.6 }

@@ -33,6 +33,13 @@ test('zoom stays on the seating area and preserves the opening view', () => {
   }
 })
 
+test('keep the widest shot close to the reference booth composition', () => {
+  const fit = 1307 / 7.6
+  const zoom = (p) => boothZoom(2548, 1307, fit, p)
+  assert.equal(zoom(0), fit)
+  assert.ok(Math.abs(zoom(0.21) / zoom(1) - 1.24) < 1e-8)
+})
+
 test('ultrawide zoom never reverses as the view opens', () => {
   const zoom = (p) => boothZoom(3840, 1080, 1080 / 7.6, p)
   assert.ok(zoom(0) > zoom(0.25))

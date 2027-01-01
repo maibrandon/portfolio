@@ -100,12 +100,12 @@ function Camera({
     if (page === 'Booth') {
       const overhead = planBlend(progress)
       // Keep the booth in reach while revealing the tables behind it.
-      const framing = Math.min(progress, 0.25)
+      const framing = Math.min(progress, boothProgress)
       target.lerp(new T.Vector3(cx, 1.7, cz), framing)
       target.x += 1.95 * Math.sin(Math.PI * framing) ** 2
       target.lerp(
-        new T.Vector3(0, 1.7, -1.5),
-        T.MathUtils.smoothstep(progress, 0.25, 1),
+        new T.Vector3(0, 1.7, 0.9),
+        T.MathUtils.smoothstep(progress, boothProgress, 1),
       )
       orbit.theta = yaw + orbit.theta * (1 - overhead)
       // Wall clearance is handled by the room. Turning must never change
