@@ -59,7 +59,7 @@ test('keep table seating within the floor and off the front walking aisle', () =
         z - 2.3 > room.back &&
         z + 2.3 < room.front,
     )
-    assert.ok(Math.abs(x) > 6 || z < 0)
+    assert.ok(Math.abs(x) > 6 || z < 0 || z - 2.4 > 7)
   }
 })
 

@@ -9,6 +9,7 @@ import {
   depth,
   cx,
   cz,
+  middleRow,
   booths,
   tables,
   pendants,
@@ -20,8 +21,8 @@ import {
 } from './roomPlan'
 import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode } from 'react'
-import type { Group, Texture } from 'three'
-import { box, ball, cyl, glow, row, paint, glass, sign } from './parts'
+import { RepeatWrapping, type Group, type Texture } from 'three'
+import { box, ball, cyl, glow, row, paint, glass } from './parts'
 import { Cutaway } from './Cutaway'
 import { StaticParts } from './StaticParts'
 
@@ -81,7 +82,7 @@ export function Candle() {
     </>
   )
 }
-export function Chair() {
+export function Chair({ simple = false }: { simple?: boolean }) {
   return (
     <>
       {row(4, (j) =>
@@ -96,7 +97,7 @@ export function Chair() {
         ),
       )}
       {box(0, 0.94, 0, 1, 0.2, 1, oak)}
-      {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, 0.07)}
+      {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, simple ? 0 : 0.07)}
       {row(4, (j) =>
         box((j - 1.5) * 0.285, 1.51, 0.41, 0.095, 1.07, 0.11, oak),
       )}
@@ -117,7 +118,7 @@ function Table({ x, z }: { x: number; z: number }) {
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group position-z={chairRadius}>
-            <Chair />
+            <Chair simple={z > 7} />
           </group>
         </group>
       ))}
@@ -276,6 +277,19 @@ function Paneling({ w }: { w: number }) {
     </>
   )
 }
+// Only the inward face is visible. The upper wall cannot obscure the
+// room when seen from behind or straight down.
+const upperWall = paint(256, 512, (c) => {
+  const shade = c.createLinearGradient(0, 512, 0, 0)
+  shade.addColorStop(0, '#15382c')
+  shade.addColorStop(0.2, '#10251e')
+  shade.addColorStop(1, '#0d1613')
+  c.fillStyle = shade
+  c.fillRect(0, 0, 256, 512)
+  c.fillStyle = '#100d0b55'
+  for (let i = 0; i < 10; i++) c.fillRect(25.6 * i, 0, 0.8, 512)
+})
+
 function Wall({
   x,
   z,
@@ -294,6 +308,10 @@ function Wall({
       {z === room.back && <Entry />}
       <group position={[x, 0, z]} rotation-y={yaw}>
         <StaticParts>
+          <mesh position={[0, 18, 0]}>
+            <planeGeometry args={[w, 24]} />
+            <meshBasicMaterial map={upperWall} />
+          </mesh>
           {z === room.back ? (
             <>
               {[-1, 1].map((side) => {
@@ -466,74 +484,26 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
     }
   }
 })
-// Extend the boards under the cutaway. Bake the light into one plane so
-// orbiting never moves the pools of light relative to the windows.
-const margin = 24
-const surroundWidth = width + 2 * margin
-const surroundDepth = depth + 2 * margin
-const surround = paint(surroundWidth * 10, surroundDepth * 10, (c) => {
-  c.scale(10, 10)
-  c.translate(margin - room.left, margin - room.back)
+// A small repeating tile keeps the near cutaway filled at shallow angles.
+const surround = paint(550, 150, (c) => {
   c.fillStyle = '#150c09'
-  c.fillRect(
-    room.left - margin,
-    room.back - margin,
-    surroundWidth,
-    surroundDepth,
-  )
+  c.fillRect(0, 0, 550, 150)
   const boards = ['#392016', '#45271a', '#351c14', '#48281c', '#3b2117']
-  const overhang = Math.ceil(margin / 5.5)
-  for (let j = 0; j < surroundDepth * 2; j++) {
-    const z = room.back - margin + j * 0.5
-    for (let i = 0; i <= Math.ceil(surroundWidth / 5.5) + 1; i++) {
-      const x = room.left + (i - overhang) * 5.5 - (j % 3) * 1.26
+  for (let j = 0; j < 15; j++) {
+    for (let i = 0; i <= 5; i++) {
       c.fillStyle = boards[(i + j * 3) % boards.length]
-      c.fillRect(x, z, 5.45, 0.46)
+      c.fillRect(i * 110 - (j % 3) * 25, j * 10, 109, 9.6)
     }
   }
-
-  function spill(x: number, z: number, radius: number, color: string) {
-    const light = c.createRadialGradient(x, z, 0, x, z, radius)
-    light.addColorStop(0, color)
-    light.addColorStop(1, '#ffad5000')
-    c.fillStyle = light
-    c.fillRect(x - radius, z - radius, radius * 2, radius * 2)
-  }
-  function windowLight(x: number, z: number, angle: number) {
-    spill(x, z, 7, '#ffae5344')
-    c.save()
-    c.translate(x, z)
-    c.rotate(angle)
-    c.transform(1, 0, -0.28, 1, 0, 0)
-    const light = c.createLinearGradient(0, 0, 0, -6)
-    light.addColorStop(0, '#ffc67238')
-    light.addColorStop(1, '#ffc67200')
-    c.fillStyle = light
-    for (let i = 0; i < 6; i++) {
-      for (let j = 0; j < 4; j++)
-        c.fillRect(-2.1 + i * 0.71, -1.7 - j * 1.45, 0.6, 1.3)
-    }
-    c.restore()
-  }
-  for (const x of rearWindows) windowLight(x, room.back, 0)
-  for (const z of [cz - 8, cz + 8]) windowLight(room.left, z, -Math.PI / 2)
-  spill(0, room.back - 3, 6, '#fdaa5044')
-  // Match the scene background at the perimeter, even on tall phones.
-  c.translate(cx, cz)
-  c.scale(surroundWidth / 2, surroundDepth / 2)
-  const shade = c.createRadialGradient(0, 0, 0, 0, 0, 1)
-  shade.addColorStop(0.35, '#10090800')
-  shade.addColorStop(0.7, '#100908aa')
-  shade.addColorStop(0.98, '#100908')
-  c.fillStyle = shade
-  c.fillRect(-1, -1, 2, 2)
 })
+surround.wrapS = surround.wrapT = RepeatWrapping
+surround.repeat.set(12, 44)
 
 function Floor() {
   return (
     <>
       <mesh rotation-x={-Math.PI / 2} position={[cx, -0.015, cz]}>
-        <planeGeometry args={[surroundWidth, surroundDepth]} />
+        <planeGeometry args={[330, 330]} />
         <meshBasicMaterial map={surround} />
       </mesh>
       {row(depth * 2, (j) => (
@@ -640,7 +610,7 @@ export function PubRoom() {
         ))}
         <Jukebox />
         {row(2, (i) => (
-          <group position={[columnX, 0, cz + (i ? 4.5 : -4.5)]}>
+          <group position={[columnX, 0, middleRow + (i ? 4.5 : -4.5)]}>
             {box(0, 2.75, 0, 1.02, 5.5, 1.02, pine)}
             {box(0, 1.24, 0, 1.14, 2.48, 1.14, oak)}
             {row(2, (j) => box(0, j ? 5.42 : 2.49, 0, 1.28, 0.2, 1.28, trim))}
@@ -666,13 +636,6 @@ export function PubRoom() {
         <group position-x={signX - cx}>
           <Lamp />
         </group>
-        <group position={[signX - cx, 6.87, 0]}>
-          {box(0, 0, 0, 8.5, 1.64, 0.32, gold)}
-          <group position-z={0.17}>
-            <Panel map={sign} w={8.4} h={1.55} />
-          </group>
-        </group>
-
         <group position={[-3.9 - cx, 3.82, 0.17]} scale={0.72}>
           <BlueHorn />
         </group>
@@ -715,10 +678,10 @@ export function PubRoom() {
         ))}
       </Wall>
       <Wall x={room.right} z={cz + 0.2} w={depth - 0.4} yaw={-Math.PI / 2}>
-        <group position-x={-5}>
+        <group position-x={-13}>
           <DisplayCabinet />
         </group>
-        <group position-x={2}>
+        <group position-x={-6}>
           <Lamp />
         </group>
         <group

@@ -1,6 +1,6 @@
 import { SceneArrow } from './SceneArrow'
 import { ContextRecovery, type ContextStatus } from './ContextRecovery'
-import { cx, cz, boothZoom } from './roomPlan'
+import { cx, middleRow, boothZoom } from './roomPlan'
 import { PickupContext } from './usePickup'
 import { Invitation, InvitationAnchor } from './Invitation'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -101,7 +101,7 @@ function Camera({
       const overhead = planBlend(progress)
       // Keep the booth in reach while revealing the tables behind it.
       const framing = Math.min(progress, 0.25)
-      target.lerp(new T.Vector3(cx, 1.7, cz), framing)
+      target.lerp(new T.Vector3(cx, 1.7, middleRow), framing)
       target.x += 1.95 * Math.sin(Math.PI * framing) ** 2
       target.lerp(
         new T.Vector3(0, 1.7, -1.5),
