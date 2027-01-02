@@ -3,8 +3,8 @@ import { MaiSleep } from './MaiSleep'
 import { Specter } from './Specter'
 import { GymComparison } from './GymComparison'
 import type { Story } from './stories'
-// Demo chrome styles live here, not with the dartboard: Simplified Mode
-// renders demos without loading the pub's Darts component.
+// Demo chrome styles are owned here, not by the dartboard: Simplified
+// Mode renders demos without loading the pub scene. See DEVELOPMENT.md.
 import './projectTools.css'
 
 const deck = [
