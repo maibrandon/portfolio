@@ -50,6 +50,14 @@ export const tables = [
   dartTable,
   ...loungeTables,
 ]
+export const diningTables = [
+  loungeTables[1],
+  loungeTables[2],
+  loungeTables[4],
+  loungeTables[6],
+  tables[1],
+  tables[4],
+]
 export const pendants = [...booths, tables[4], tables[6]]
 export const signX = (leftBay + innerBay) / 2
 export const columnX = signX - 1.5

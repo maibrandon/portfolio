@@ -115,6 +115,11 @@ function Camera({
       const base = T.MathUtils.lerp(orbit.phi, 1.08, progress) * (1 - overhead)
       limits.current = tiltLimits(base, 0.16 * (1 - overhead))
       orbit.phi = tiltedPolar(base, tilt, limits.current)
+      // At shallow pitches trade some foreground for the lit upper walls.
+      target.y +=
+        1.1 *
+        T.MathUtils.smoothstep(orbit.phi, 1.22, 1.42) *
+        T.MathUtils.smoothstep(progress, 0.25, 0.7)
       logZoom = Math.log(boothZoom(size.width, size.height, zoom, progress))
     }
     if (guest) {

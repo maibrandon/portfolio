@@ -113,7 +113,7 @@ function Walker({ index }: { index: number }) {
     preference.addEventListener('change', refresh)
     animate.current = (seconds) => {
       const t = preference.matches ? 0 : seconds
-      const pose = stroll(t + outfit.phase, outfit.lane, dog)
+      const pose = stroll(t + outfit.phase, outfit.lane, dog, 'shop' in outfit)
       model.position.x = outfit.center + pose.x
       model.rotation.y = pose.yaw
       left.x = pose.step * 0.48
@@ -170,7 +170,9 @@ function Walker({ index }: { index: number }) {
           ? 21.5
           : park
             ? 31 + outfit.lane * 0.42
-            : promenade.z + outfit.lane * 0.52,
+            : 'z' in outfit
+              ? outfit.z
+              : promenade.z + outfit.lane * 0.52,
       ]}
     >
       <group position-y={-0.06}>

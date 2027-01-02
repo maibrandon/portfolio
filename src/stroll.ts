@@ -5,8 +5,13 @@ const ease = (x: number) => {
 
 // Walk a half lap, linger near the middle, then turn around at the end.
 // Both lanes share a clock so the neighbours always meet at the same spot.
-export function stroll(seconds: number, lane: number, dog = false) {
-  const distance = dog ? 32 : 16
+export function stroll(
+  seconds: number,
+  lane: number,
+  dog = false,
+  shop = false,
+) {
+  const distance = dog ? 32 : shop ? 8 : 16
   const duration = distance / 1.6
   const half = duration + 3
   const t = seconds % half
@@ -21,11 +26,13 @@ export function stroll(seconds: number, lane: number, dog = false) {
     ease((hold - 0.25 * (lane + 1)) * 3) * (1 - ease((hold - 1.65) * 3))
   return {
     x: direction * (travel - distance / 2),
-    yaw:
-      direction *
-      (Math.PI / 2 - Math.PI * turn + (dog ? 0 : lane * 0.62 * hello)),
+    // Window shoppers turn toward the storefront on both passes.
+    yaw: shop
+      ? direction * (Math.PI / 2 - Math.PI * turn + (Math.PI / 2) * hello)
+      : direction *
+        (Math.PI / 2 - Math.PI * turn + (dog ? 0 : lane * 0.62 * hello)),
     step: direction * Math.sin((travel * Math.PI) / 0.5) * (1 - hello),
-    wave: wave * (2.2 + 0.46 * Math.sin(hold * 10)),
+    wave: shop ? 0 : wave * (2.2 + 0.46 * Math.sin(hold * 10)),
     sniff: hello,
     travel,
   }

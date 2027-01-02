@@ -134,7 +134,7 @@ function Table({ x, z }: { x: number; z: number }) {
 function Lights({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 4.62, z]}>
-      {cyl(0, 0.73, 0, 0.028, 1.45, trim)}
+      {cyl(0, 1.26, 0, 0.028, 2.52, trim)}
       {cyl(0, 0.39, 0, 0.14, 0.21, gold)}
       {ball(0, 0.12, 0, 0.67, 0.35, 0.67, pine)}
       {cyl(0, 0.02, 0, 0.69, 0.085, gold)}
@@ -276,6 +276,16 @@ function Paneling({ w }: { w: number }) {
 // One continuous inward face keeps the near cutaway clear at high angles.
 const wallHeight = 30
 
+// This sill remains when the upper wall fades. Leave the door threshold open.
+function Sill({ w }: { w: number }) {
+  return (
+    <>
+      {box(0, 0.33, 0, w, 0.66, 0.32, trim)}
+      {box(0, 0.69, 0, w, 0.1, 0.39, oak)}
+      {box(0, 0.61, -0.17, w, 0.025, 0.025, gold)}
+    </>
+  )
+}
 function Wall({
   x,
   z,
@@ -289,21 +299,31 @@ function Wall({
   yaw: number
   children: ReactNode
 }) {
+  const entry = z === room.back
+  const sections = (Part: typeof Sill) =>
+    entry ? (
+      [-1, 1].map((side) => {
+        const edge = side < 0 ? room.left - 0.2 : room.right + 0.2
+        return (
+          <group key={side} position-x={(edge + side * 1.94) / 2 - cx}>
+            <Part w={Math.abs(edge) - 1.94} />
+          </group>
+        )
+      })
+    ) : (
+      <Part w={w} />
+    )
   return (
-    <Cutaway yaw={yaw}>
-      {z === room.back && <Entry />}
+    <>
       <group position={[x, 0, z]} rotation-y={yaw}>
-        <StaticParts>
-          {z === room.back ? (
-            <>
-              {[-1, 1].map((side) => {
-                const edge = side < 0 ? room.left - 0.2 : room.right + 0.2
-                return (
-                  <group key={side} position-x={(edge + side * 1.94) / 2 - cx}>
-                    <Paneling w={Math.abs(edge) - 1.94} />
-                  </group>
-                )
-              })}
+        <StaticParts>{sections(Sill)}</StaticParts>
+      </group>
+      <Cutaway yaw={yaw}>
+        {entry && <Entry />}
+        <group position={[x, 0, z]} rotation-y={yaw}>
+          <StaticParts>
+            {sections(Paneling)}
+            {entry && (
               <mesh
                 position={[-cx, (wallHeight + 4.9) / 2, 0.16]}
                 receiveShadow
@@ -311,16 +331,14 @@ function Wall({
                 <planeGeometry args={[3.88, wallHeight - 4.9]} />
                 <meshStandardMaterial color={pine} />
               </mesh>
-            </>
-          ) : (
-            <Paneling w={w} />
-          )}
-          {box(0, wallHeight - 0.05, 0.1, w, 0.32, 0.6, trim)}
-          {box(0, wallHeight - 0.26, 0.24, w, 0.07, 0.22, gold)}
-          {children}
-        </StaticParts>
-      </group>
-    </Cutaway>
+            )}
+            {box(0, wallHeight - 0.05, 0.1, w, 0.32, 0.6, trim)}
+            {box(0, wallHeight - 0.26, 0.24, w, 0.07, 0.22, gold)}
+            {children}
+          </StaticParts>
+        </group>
+      </Cutaway>
+    </>
   )
 }
 function Lamp() {
@@ -439,11 +457,18 @@ function Jukebox() {
 }
 
 // One painted layer for candle pools and diffused window reflections.
-const floorLight = paint(width * 28, depth * 28, (c) => {
-  c.scale(28, 28)
-  c.translate(-room.left, -room.back)
+// Leave a uniform border beyond every pool so clamping never smears light.
+const lightSpan = 54
+const floorLight = paint(lightSpan * 18, lightSpan * 18, (c) => {
+  c.scale(18, 18)
+  c.translate(lightSpan / 2 - cx, lightSpan / 2 - cz)
   c.fillStyle = '#10070b77'
-  c.fillRect(room.left, room.back, width, depth)
+  c.fillRect(cx - lightSpan / 2, cz - lightSpan / 2, lightSpan, lightSpan)
+  c.fillStyle = '#100708b5'
+  c.beginPath()
+  c.rect(cx - lightSpan / 2, cz - lightSpan / 2, lightSpan, lightSpan)
+  c.rect(room.left, room.back, width, depth)
+  c.fill('evenodd')
   for (const [x, z, r] of [
     ...tables.map(([x, z]) => [x, z, 3.35]),
     ...booths.map(([x, z]) => [x, z, 4.3]),
@@ -456,6 +481,14 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
     g.addColorStop(1, '#ff932000')
     c.fillStyle = g
     c.fillRect(x - r, z - r, 2 * r, 2 * r)
+  }
+  // Bake contact shade into the same light map as the candle pools.
+  for (const [x, z] of tables) {
+    const shadow = c.createRadialGradient(x, z, 0, x, z, 1.65)
+    shadow.addColorStop(0, '#1d0c08ab')
+    shadow.addColorStop(1, '#1d0c0800')
+    c.fillStyle = shadow
+    c.fillRect(x - 1.65, z - 1.65, 3.3, 3.3)
   }
   for (const x of rearWindows) {
     for (let i = 0; i < 160; i++) {
@@ -481,16 +514,16 @@ const plankColors = ['#693921', '#75442b', '#613524', '#80482d', '#703c26'].map(
 const columns = 56,
   rows = columns * 11
 const span = rows * 0.5
-// Clamp the painted pools to the room while carrying its base tint to the edges.
-floorLight.repeat.set(span / width, span / depth)
-floorLight.offset.set((1 - span / width) / 2, (1 - span / depth) / 2)
+// Centre the painted area on the cutaway and carry the base tint to the edges.
+floorLight.repeat.set(span / lightSpan, span / lightSpan)
+floorLight.offset.set((1 - span / lightSpan) / 2, (1 - span / lightSpan) / 2)
 function Floor() {
   const boards = useRef<InstancedMesh>(null!)
   useLayoutEffect(() => {
     const instance = boards.current
     const matrix = new Matrix4()
       .makeRotationX(-Math.PI / 2)
-      .multiply(new Matrix4().makeScale(5.5 - 0.017, 0.486, 1))
+      .multiply(new Matrix4().makeScale(5.5 - 0.031, 0.48, 1))
     for (let j = 0; j < rows; j++) {
       const course = j - rows / 2 + depth
       for (let i = 0; i < columns; i++) {
@@ -569,18 +602,58 @@ function Pendants() {
   })
   return (
     <group ref={group}>
-      <StaticParts>
-        {' '}
-        {row(4, (i) => (
-          <Lights
-            x={i === 3 ? barEnd.x : bar.x}
-            z={i === 3 ? barEnd.z : bar.z + [-5.25, -2.1, 0.8][i]}
-          />
-        ))}
-        {pendants.map(([x, z]) => (
-          <Lights key={x + ',' + z} x={x} z={z} />
-        ))}
-      </StaticParts>
+      {[-Math.PI / 2, 0, Math.PI / 2].map((yaw) => (
+        <Cutaway key={yaw} yaw={yaw}>
+          <StaticParts>
+            {yaw === -Math.PI / 2 && (
+              <>
+                {box(bar.x, 7.14, bar.z - 2.2, 0.14, 0.14, 6.5, trim)}
+                {[-5.25, 0.8].map((offset) => (
+                  <group key={offset} position-z={bar.z + offset}>
+                    {box(
+                      (bar.x + room.right) / 2,
+                      7.14,
+                      0,
+                      room.right - bar.x,
+                      0.14,
+                      0.14,
+                      trim,
+                    )}
+                  </group>
+                ))}
+                {box(
+                  (barEnd.x + room.right) / 2,
+                  7.14,
+                  barEnd.z,
+                  room.right - barEnd.x,
+                  0.14,
+                  0.14,
+                  trim,
+                )}
+                <Lights x={barEnd.x} z={barEnd.z} />
+                {[-5.25, -2.1, 0.8].map((offset) => (
+                  <Lights key={offset} x={bar.x} z={bar.z + offset} />
+                ))}
+              </>
+            )}
+            {pendants.map(([x, z]) => {
+              const dx = x < cx ? room.left - x : room.right - x
+              const dz = room.back - z
+              const wall =
+                Math.abs(dx) < Math.abs(dz) ? (-Math.sign(dx) * Math.PI) / 2 : 0
+              if (wall !== yaw) return null
+              return (
+                <group key={x + ',' + z} position={[x, 0, z]}>
+                  {yaw
+                    ? box(dx / 2, 7.14, 0, Math.abs(dx), 0.14, 0.14, trim)
+                    : box(0, 7.14, dz / 2, 0.14, 0.14, Math.abs(dz), trim)}
+                  <Lights x={0} z={0} />
+                </group>
+              )
+            })}
+          </StaticParts>
+        </Cutaway>
+      ))}
     </group>
   )
 }

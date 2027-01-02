@@ -13,10 +13,10 @@ test('greeting partners stop, face one another, exchange waves and pass', () => 
   assert.ok(stroll(8, 1).x > stroll(8, -1).x)
 })
 
-test('neighbours stay on the promenade and the dog stops to sniff before continuing', () => {
+test('neighbours stay within their routes and the dog stops to sniff before continuing', () => {
   for (let frame = 0; frame < 26 * 60; frame++) {
     for (const w of walkers) {
-      const pose = stroll(frame / 60 + w.phase, w.lane)
+      const pose = stroll(frame / 60 + w.phase, w.lane, false, w.shop)
       assert.ok(Math.abs(w.center + pose.x) <= 18)
     }
   }
@@ -25,4 +25,17 @@ test('neighbours stay on the promenade and the dog stops to sniff before continu
   assert.equal(dog(9).x, dog(9.5).x)
   assert.ok(dog(11).x > dog(9).x)
   assert.equal(dog(0).x, dog(46).x)
+})
+
+test('shoppers stop facing the windows on both passes and keep the pub entrance clear', () => {
+  for (const w of walkers.filter((w) => w.shop)) {
+    for (const t of [3, 11]) {
+      const pose = stroll(t, w.lane, false, true)
+      assert.equal(pose.wave, 0)
+      assert.equal(Math.cos(pose.yaw), -1)
+    }
+    for (let t = 0; t < 16; t += 0.1) {
+      assert.ok(Math.abs(w.center + stroll(t, w.lane, false, true).x) > 3)
+    }
+  }
 })

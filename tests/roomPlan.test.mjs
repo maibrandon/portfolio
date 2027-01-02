@@ -8,6 +8,7 @@ import {
   wallOpacity,
   booths,
   tables,
+  diningTables,
   pendants,
   bar,
   barEnd,
@@ -72,4 +73,16 @@ test('cutaway hides near walls and restores them in the overhead plan', () => {
   assert.equal(wallOpacity(view(0, 0, 1), 0), 1)
   assert.equal(wallOpacity(view(Math.sqrt(0.99), 0, -0.1), 0), 0.5)
   assert.equal(wallOpacity(view(0, 0.98, -0.199), 0), 1)
+})
+
+test('diners leave the service and dart tables free and all seating stays inside the walls', () => {
+  assert.equal(new Set(diningTables).size, diningTables.length)
+  for (const seat of diningTables) {
+    assert.ok(tables.includes(seat))
+    assert.ok(seat !== tables[3] && seat !== tables[6])
+  }
+  for (const [x, z] of tables) {
+    assert.ok(x > room.left + 2 && x < room.right - 2)
+    assert.ok(z > room.back + 2 && z < room.front - 2)
+  }
 })

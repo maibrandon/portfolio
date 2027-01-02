@@ -4,6 +4,7 @@ import { ServingGlass, liquid } from './ServingGlass'
 import { StaticParts } from './StaticParts'
 import { ball, box, cyl, row } from './parts'
 import { coat } from './tailoring'
+import { diningTables } from './roomPlan'
 import { servicePose, station } from './wendyPath'
 
 const hair = '#301c19',
@@ -143,10 +144,12 @@ export function serverRig(root: Group) {
   const guests = [2, 3].map((i) =>
     part('regular-' + i).getObjectByName('winter-head')!,
   )
-  const diners = [0, 1, 2, 3].map((i) => part('diner-' + i))
+  const diners = Array.from({ length: diningTables.length * 2 }, (_, i) =>
+    part('diner-' + i),
+  )
   return (time: number) => {
     diners.forEach((diner, i) => {
-      const beat = (time + i * 3.5 + (i > 1 ? 1.6 : 0)) % 7
+      const beat = (time + i * 3.5 + Math.floor(i / 2) * 1.6) % 7
       const nod = Math.max(0, Math.sin(Math.PI * Math.min(1, beat / 1.5)))
       diner.rotation.x = 0.12 * nod * Math.sin(beat * 7)
       diner.rotation.y = 0.16 * Math.sin((beat * Math.PI * 2) / 7)

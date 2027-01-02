@@ -184,6 +184,35 @@ export const walkers = [
     scarf: '#ffedc9',
     skin: '#ecb184',
   },
+  ...[1, -1].map((lane) => ({
+    center: 0,
+    lane,
+    z: 17.9 + lane * 0.52,
+    phase: 3.9,
+    coat: lane === 1 ? '#307678' : '#b44535',
+    scarf: lane === 1 ? '#ffc551' : '#ffe2c7',
+    skin: lane === 1 ? '#e8a678' : '#995738',
+  })),
+  {
+    center: -7.6,
+    lane: 1,
+    z: 6.24,
+    phase: 1.2,
+    shop: true,
+    coat: '#325d85',
+    scarf: '#ffe9b8',
+    skin: '#ac663e',
+  },
+  {
+    center: 12,
+    lane: -1,
+    z: 6.65,
+    phase: 4.9,
+    shop: true,
+    coat: '#6b4769',
+    scarf: '#ef9255',
+    skin: '#efbe98',
+  },
 ] as const
 
 // Seats face along the Z axis toward the adjacent path.
