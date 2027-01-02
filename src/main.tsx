@@ -25,7 +25,7 @@ import { Playbook } from './Playbook'
 import { lazy, Suspense, Component, type ReactNode } from 'react'
 import { startIntro } from './intro'
 
-// Legacy Contact links land on About, which now carries the connect copy.
+// Legacy Contact links land on About, which now carries the social links.
 function quickId(id: string) {
   return id.toLowerCase() === 'contact' ? 'about' : id
 }

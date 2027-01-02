@@ -19,7 +19,7 @@ export function readWorld(
 ): WorldRoute {
   const base = scene(path === '/pub' ? 'Booth' : 'Home')
   if (!hash) return base
-  // Legacy Contact links land on About, which now carries the connect copy.
+  // Legacy Contact links land on About, which now carries the social links.
   const id = hash.slice(1).toLowerCase()
   const book = books.find(
     (b) => b.section.toLowerCase() === (id === 'contact' ? 'about' : id),

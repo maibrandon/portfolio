@@ -35,14 +35,6 @@ export const about: Story[][] = [
       ],
     },
   ],
-  [
-    {
-      title: 'Let’s connect!',
-      paragraphs: [
-        'Want to chat about a project, an opportunity, or where to play badminton in Toronto? I’d love to hear from you!',
-      ],
-    },
-  ],
 ]
 
 export const projects: Story[][] = [
