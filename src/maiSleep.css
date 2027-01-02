@@ -1,0 +1,159 @@
+.mai-sleep {
+  margin: auto;
+  max-width: 30rem;
+  padding: 1.1rem clamp(0.6rem, 4cqi, 1.3rem);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 70% 105%, #363177, transparent 65%),
+    linear-gradient(#090416, #18163e);
+  color: #fbfaff;
+  font:
+    500 clamp(0.8rem, 3.5cqi, 0.9rem)/1.35 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  isolation: isolate;
+}
+.mai-sleep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 9% 6%, #fff 0.7px, transparent 1.3px),
+    radial-gradient(circle at 75% 4%, #fff9 0.8px, transparent 1.6px),
+    radial-gradient(circle at 90% 8%, #fff 0.8px, transparent 1.7px),
+    radial-gradient(circle at 90% 8%, #ddd9ff45, transparent 8px),
+    radial-gradient(circle, #ede4ff80 0.7px, transparent 1px) 0 0 / 97px 81px,
+    radial-gradient(circle, #fff6 0.5px, transparent 1px) 17px 9px / 67px 49px;
+}
+.mai-title,
+.mai-now,
+.mai-sleep .time-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.mai-title {
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.85rem;
+}
+.mai-title svg {
+  color: #dbd4ff;
+}
+.mai-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.mai-now,
+.mai-modes button {
+  width: 100%;
+  min-height: 44px;
+  background: #232337;
+  padding: 0.5rem 0.1rem;
+  border-radius: 0.75rem;
+  box-shadow: inset 0 0 0 1px #ffffff20;
+  font-weight: 600;
+}
+.mai-now {
+  background: linear-gradient(110deg, #293156, #1d314d, #412648);
+}
+.mai-modes button {
+  color: #c7c7d9;
+  font-size: 0.78rem;
+}
+.mai-modes span {
+  display: block;
+  color: #fff;
+  font-size: 1rem;
+  margin-top: 0.1rem;
+}
+.mai-sleep button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px #bab3f1;
+  color: white;
+}
+.mai-modes button[aria-pressed='true'] {
+  background: #383457;
+}
+.mai-now:hover,
+.mai-modes button:hover {
+  filter: brightness(1.2);
+}
+.mai-caption {
+  margin: 1rem 0 0.6rem;
+  text-wrap: balance;
+  font-weight: 600;
+}
+.mai-sleep .time-control + [role='status'] .mai-caption {
+  margin-top: 0;
+}
+.mai-results {
+  display: grid;
+  gap: 0.3rem;
+}
+.mai-option {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.55rem clamp(0.45rem, 2.5cqi, 0.85rem);
+  color: #c0bed3;
+  font-size: 0.78rem;
+  background: #191925;
+  border-radius: 0.65rem;
+  box-shadow: inset 0 0 0 1px #ffffff15;
+}
+.mai-option span:first-child {
+  justify-self: start;
+  color: white;
+  font-size: clamp(0.84rem, 4cqi, 1rem);
+  font-weight: 650;
+}
+.mai-option span:last-child {
+  justify-self: end;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.45rem;
+  border-radius: 1rem;
+  color: #eeeefa;
+  background: #3b3b48;
+}
+.mai-option[data-best='true'] {
+  background: #292837;
+}
+.mai-option[data-best='true'] span:last-child {
+  background: #f4f3ff;
+  color: #201d36;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mai-now,
+  .mai-modes button {
+    transition:
+      filter 0.15s,
+      box-shadow 0.15s,
+      background-color 0.15s;
+  }
+  .mai-results {
+    animation: show-times 0.19s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes show-times {
+    from {
+      opacity: 0.5;
+      transform: translateY(4px);
+    }
+  }
+}
+.mai-sleep .time-control {
+  margin-block: 0.5rem;
+}
+.mai-sleep :is(button, input):focus-visible {
+  outline: 2px solid #e8e4ff;
+  outline-offset: 1px;
+}

@@ -1,3 +1,5 @@
+import { Darts } from './Darts'
+import { darts, wallOpacity } from './roomPlan'
 import { SceneArrow } from './SceneArrow'
 import { ContextRecovery, type ContextStatus } from './ContextRecovery'
 import { cx, middleRow, boothZoom } from './roomPlan'
@@ -218,7 +220,15 @@ export function Stage({
     return controls
   })
   const home = page === 'Home'
-  const exploring = !paused && context === 'ready' && (home || page === 'Booth')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [playing, play] = useState(false)
+  const inGame = playing && !paused && page === 'Booth' && context === 'ready'
+  useLayoutEffect(() => {
+    if (inGame) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [inGame])
+  const exploring =
+    !playing && !paused && context === 'ready' && (home || page === 'Booth')
   const hinted = useRef(new Set<string>())
   const [showHint, setShowHint] = useState(false)
   const visitedBooth = useRef(false)
@@ -422,7 +432,33 @@ export function Stage({
             </PickupContext.Provider>
           ) : (
             <group ref={room}>
-              <Room go={go} paused={page !== 'Booth'} />
+              <Room go={go} paused={paused || playing || page !== 'Booth'} />
+              {exploring && (
+                <mesh
+                  position={[darts.boardX - 0.02, darts.y, darts.z]}
+                  rotation-y={-Math.PI / 2}
+                  onClick={(e) => {
+                    if (
+                      e.delta > 5 ||
+                      wallOpacity(e.camera.matrixWorld.elements, -Math.PI / 2) <
+                        0.5
+                    )
+                      return
+                    e.stopPropagation()
+                    document.body.style.cursor = ''
+                    play(true)
+                  }}
+                  onPointerOver={() => {
+                    document.body.style.cursor = 'pointer'
+                  }}
+                  onPointerOut={() => {
+                    document.body.style.cursor = ''
+                  }}
+                >
+                  <circleGeometry args={[1.38, 32]} />
+                  <meshBasicMaterial visible={false} />
+                </mesh>
+              )}
             </group>
           )}
           {page === 'Booth' && <LabelPositions room={room} labels={labels} />}
@@ -433,6 +469,18 @@ export function Stage({
         {home && !entering && <Invitation bubble={bubble} />}
         {home && <DoorGlints aura={aura} />}
       </div>
+      <dialog
+        ref={dialog}
+        aria-label="Pub darts"
+        className="dart-dialog"
+        onClose={() => play(false)}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        {inGame && <Darts />}
+        <button className="ink" onClick={() => dialog.current?.close()}>
+          Back to booth
+        </button>
+      </dialog>
       {showHint && exploring && (
         <div
           key={page}
@@ -464,8 +512,9 @@ export function Stage({
           )}
         </div>
       )}
-      {exploring && (
+      {(exploring || inGame) && (
         <div className="camera-keys">
+          {!home && <button onClick={() => play(true)}>Play darts</button>}
           {!home && (
             <button
               onKeyDown={(event) => {

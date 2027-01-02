@@ -9,7 +9,7 @@ export type Story = {
   repository?: string
   website?: string
   interview?: string
-  demo?: 'gyms'
+  demo?: 'gyms' | 'anki' | 'specter' | 'pub' | 'sleep'
 }
 
 const github = 'https://github.com/maibrandon'
@@ -44,8 +44,7 @@ export const projects: Story[][] = [
       demo: 'gyms',
       subtitle: 'React · TypeScript · Tailwind CSS · Cloudflare Workers',
       paragraphs: [
-        'I kept running into the same problem before heading to the gym at TMU. Is the RAC packed? Should I go to the MAC instead? Or should I just wait an hour?',
-        'I built MAC or RAC so I could check all six campus gym spaces in one place before leaving home.',
+        'I built MAC or RAC to check all six TMU gym spaces before leaving home. Should I head to the MAC, try the RAC, or wait an hour?',
       ],
       bullets: [
         'Collected occupancy readings over time so students can compare the current crowd with typical traffic.',
@@ -58,14 +57,13 @@ export const projects: Story[][] = [
   [
     {
       title: 'Anki Agent',
+      demo: 'anki',
       subtitle: 'Python · pytest',
       paragraphs: [
-        'I wanted to go from a set of class notes to a deck I could actually study without copying every question and answer into Anki.',
-        'I built a local MCP server that lets Codex and Claude Code work with Anki while it’s running on my computer.',
+        'I built a local MCP server so Codex and Claude Code can turn my class notes into flashcards in Anki. Here’s a two-card deck you can edit and review.',
       ],
       bullets: [
-        'Create, edit, and organize flashcards directly from study notes.',
-        'Add diagrams to existing cards without losing their review history.',
+        'I can add diagrams to existing cards without losing their review history.',
       ],
       repository: repo('anki-agent'),
     },
@@ -73,10 +71,10 @@ export const projects: Story[][] = [
   [
     {
       title: 'Specter',
+      demo: 'specter',
       subtitle: 'Python · FastAPI · OpenClaw',
       paragraphs: [
-        'What if you could text a case description to Harvey Specter?',
-        'For the hackathon, we built a WhatsApp agent for paralegals working on personal injury cases. Send it a fact pattern and it pulls up relevant statutes and court decisions for review.',
+        'At a hackathon, we built a messaging agent that helps paralegals turn a client’s message into a case workspace. Send the prepared replies to see how Specter asks follow-up questions and finds relevant statutes.',
       ],
       bullets: [
         'Searches 384 tagged statutes across six U.S. states.',
@@ -88,19 +86,22 @@ export const projects: Story[][] = [
   [
     {
       title: 'Brandon’s Pub',
+      demo: 'pub',
       subtitle: 'React · Three.js · GSAP',
       paragraphs: [
-        'You’re in it right now! I wanted to build a portfolio you could explore like a little Toronto neighbourhood. Try tapping the guy playing darts, or head outside and see who’s sitting on the stairs.',
+        'I built a little Toronto neighbourhood you can explore. Try a round of darts here or tap the dartboard inside the pub.',
       ],
       repository: repo('portfolio'),
     },
   ],
   [
     {
-      title: 'mai-sleep',
+      title: 'Mai Sleep',
+      website: 'https://maibrandon.github.io/mai-sleep/',
+      demo: 'sleep',
       subtitle: 'React · Vite',
       paragraphs: [
-        'If I go to bed right now, what time should I set my alarm for? I built a little calculator that works in both directions, using 90-minute cycles and a buffer for falling asleep.',
+        'I built a calculator that works backwards from my alarm or forwards from bedtime, using 90-minute cycles.',
       ],
       repository: repo('mai-sleep'),
     },
