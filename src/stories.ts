@@ -9,7 +9,7 @@ export type Story = {
   repository?: string
   website?: string
   interview?: string
-  demo?: 'gyms' | 'anki' | 'specter' | 'sleep'
+  demo?: 'gyms' | 'anki' | 'specter' | 'pub' | 'sleep'
 }
 
 const github = 'https://github.com/maibrandon'
@@ -86,6 +86,7 @@ export const projects: Story[][] = [
   [
     {
       title: 'Brandon’s Pub',
+      demo: 'pub',
       subtitle: 'React · Three.js · GSAP',
       paragraphs: [
         'In the website you’re on now, I built a world that you can explore! Can you find all the easter eggs? Here’s a few to start:',

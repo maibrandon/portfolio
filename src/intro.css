@@ -43,7 +43,7 @@
     ),
     linear-gradient(90deg, transparent 40%, #0703019c 74%);
 }
-#intro svg {
+#intro .intro-title {
   position: absolute;
   z-index: 2;
   left: 56%;
@@ -74,7 +74,7 @@
       #050302 90%
     );
   }
-  #intro svg {
+  #intro .intro-title {
     left: 50%;
     top: calc(76% - 16px);
     width: min(68%, 47vh);
@@ -85,7 +85,7 @@
   #intro {
     transition: none;
   }
-  #intro svg {
+  #intro .intro-title {
     animation: none;
   }
 }
