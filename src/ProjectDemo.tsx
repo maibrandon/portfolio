@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
 import { MaiSleep } from './MaiSleep'
 import { Specter } from './Specter'
-import { Darts } from './Darts'
 import { GymComparison } from './GymComparison'
 import type { Story } from './stories'
+// Demo chrome styles live here, not with the dartboard: Simplified Mode
+// renders demos without loading the pub's Darts component.
+import './projectTools.css'
 
 const deck = [
   ['What does a stack remove first?', 'The last item added.'],
@@ -137,7 +139,7 @@ function Study() {
   )
 }
 
-const demos = { anki: Study, specter: Specter, pub: Darts, sleep: MaiSleep }
+const demos = { anki: Study, specter: Specter, sleep: MaiSleep }
 export function ProjectDemo({ demo }: { demo: NonNullable<Story['demo']> }) {
   if (demo === 'gyms') return <GymComparison />
   const Demo = demos[demo]
