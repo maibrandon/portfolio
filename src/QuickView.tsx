@@ -179,7 +179,6 @@ export function QuickView({
               {section === 'About' && (
                 <>
                   <SocialLinks className="profiles" />
-                  <img className="horn" src="/blue-horn.svg" alt="" />
                 </>
               )}
             </section>

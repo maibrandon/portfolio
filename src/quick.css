@@ -193,11 +193,6 @@
   border-color: #dcb57166;
   text-decoration: none;
 }
-.horn {
-  width: 83px;
-  margin: 12vh auto;
-  filter: drop-shadow(0 0 17px #becfff42);
-}
 @media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
   .rail {
     right: 0;
