@@ -3,6 +3,7 @@ import streetcar from './assets/dundas.svg?inline'
 import { ProjectRow } from './ProjectRow'
 import { Fragment, useLayoutEffect, useRef, type RefObject } from 'react'
 import { readingPosition } from './readingPosition'
+import { activeSection } from './activeSection'
 import { people } from './world'
 
 import { ExperienceEntry, StoryEntry, Umbrella, SocialLinks } from './Playbook'
@@ -86,12 +87,20 @@ export function QuickView({
         width = root.clientWidth
       }
       position = root.scrollTop
-      // During a smooth jump, leave the requested anchor intact until arrival.
-      if (smooth && Math.abs(root.scrollTop - top) > 1 && jumping) return
+      const atBottom =
+        root.scrollTop > 0 &&
+        root.scrollTop + root.clientHeight >= root.scrollHeight - 1
+      // During a smooth jump, leave the requested anchor intact until
+      // arrival — which may be the clamped bottom, short of the heading.
+      if (smooth && Math.abs(root.scrollTop - top) > 1 && jumping && !atBottom)
+        return
       jumping = false
-      const edge =
-        root.scrollTop === 0 ? 0 : root.scrollTop + root.clientHeight * 0.23
-      const id = entries.filter((el) => el.offsetTop <= edge).at(-1)?.id ?? ''
+      const id = activeSection(
+        entries,
+        root.scrollTop,
+        root.clientHeight,
+        root.scrollHeight,
+      )
       if (current === id) return
       current = id
       onActive(id)
