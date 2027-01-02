@@ -286,8 +286,6 @@
 .paper-text:focus-visible {
   outline: none;
 }
-/* Keyboard focus uses the same blue as every other focus ring, not the
-   red folio colour, so focus state is unambiguous. */
 .paper-text:focus-visible + footer .folio {
   color: var(--blue, #214dc0);
   text-decoration: underline 2px;
