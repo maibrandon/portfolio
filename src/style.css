@@ -314,42 +314,6 @@ header:not(.rail) #portfolio button:is(:focus-visible, :hover, [aria-current]) {
   --tail: var(--Ted-tail);
   --x: var(--Ted-x);
 }
-.pause {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: 4px;
-}
-.pause b {
-  display: block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #9c5627;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pause b {
-    animation: hesitation 0.24s ease-in-out;
-  }
-  .pause b:nth-child(2) {
-    animation-delay: 0.06s;
-  }
-  .pause b:nth-child(3) {
-    animation-delay: 0.12s;
-  }
-  @keyframes hesitation {
-    0%,
-    75%,
-    100% {
-      opacity: 0.28;
-      transform: translateY(0);
-    }
-    36% {
-      opacity: 1;
-      transform: translateY(-5px);
-    }
-  }
-}
-
 .scene:is([data-away-barney], [data-away-ted]) .invitation {
   visibility: hidden;
 }
