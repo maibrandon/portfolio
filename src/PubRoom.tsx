@@ -12,6 +12,7 @@ import {
   middleRow,
   booths,
   tables,
+  foregroundTables,
   pendants,
   rearWindows,
   signX,
@@ -124,7 +125,9 @@ function Table({ x, z }: { x: number; z: number }) {
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group position-z={chairRadius}>
-            <Chair simple={z > 7} />
+            <Chair
+              simple={z > 7 || x < room.left || x > room.right || z < room.back}
+            />
           </group>
         </group>
       ))}
@@ -439,12 +442,15 @@ function Jukebox() {
 }
 
 // One painted layer for candle pools and diffused window reflections.
-const floorLight = paint(width * 28, depth * 28, (c) => {
-  c.scale(28, 28)
-  c.translate(-room.left, -room.back)
+// Leave a uniform border beyond every pool so clamping never smears light.
+const lightSpan = 88
+const floorLight = paint(lightSpan * 18, lightSpan * 18, (c) => {
+  c.scale(18, 18)
+  c.translate(lightSpan / 2 - cx, lightSpan / 2 - cz)
   c.fillStyle = '#10070b77'
-  c.fillRect(room.left, room.back, width, depth)
+  c.fillRect(cx - lightSpan / 2, cz - lightSpan / 2, lightSpan, lightSpan)
   for (const [x, z, r] of [
+    ...foregroundTables.map(([x, z]) => [x, z, 5]),
     ...tables.map(([x, z]) => [x, z, 3.35]),
     ...booths.map(([x, z]) => [x, z, 4.3]),
     [13, -8, 7],
@@ -481,16 +487,16 @@ const plankColors = ['#693921', '#75442b', '#613524', '#80482d', '#703c26'].map(
 const columns = 56,
   rows = columns * 11
 const span = rows * 0.5
-// Clamp the painted pools to the room while carrying its base tint to the edges.
-floorLight.repeat.set(span / width, span / depth)
-floorLight.offset.set((1 - span / width) / 2, (1 - span / depth) / 2)
+// Centre the painted area on the cutaway and carry the base tint to the edges.
+floorLight.repeat.set(span / lightSpan, span / lightSpan)
+floorLight.offset.set((1 - span / lightSpan) / 2, (1 - span / lightSpan) / 2)
 function Floor() {
   const boards = useRef<InstancedMesh>(null!)
   useLayoutEffect(() => {
     const instance = boards.current
     const matrix = new Matrix4()
       .makeRotationX(-Math.PI / 2)
-      .multiply(new Matrix4().makeScale(5.5 - 0.017, 0.486, 1))
+      .multiply(new Matrix4().makeScale(5.5 - 0.031, 0.48, 1))
     for (let j = 0; j < rows; j++) {
       const course = j - rows / 2 + depth
       for (let i = 0; i < columns; i++) {
@@ -606,7 +612,7 @@ export function PubRoom() {
           ))}
         </group>
         <Bar />
-        {tables.map(([x, z]) => (
+        {[...tables, ...foregroundTables].map(([x, z]) => (
           <Table key={x + ',' + z} x={x} z={z} />
         ))}
         {booths.map(([x, z, yaw]) => (

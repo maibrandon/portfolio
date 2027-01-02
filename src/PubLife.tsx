@@ -11,7 +11,7 @@ import { ServingGlass } from './ServingGlass'
 import { WinterFigure } from './Neighbours'
 import { walkers } from './districtPlan'
 import {
-  loungeTables,
+  diningTables,
   booths,
   jukebox,
   bar,
@@ -115,15 +115,21 @@ function Regular({
   )
 }
 // Batch the seated bodies together. Only the heads move in conversation.
-const diners = [
+const outfits = [
   ['#88483d', '#edbc91', '#5d3221'],
   ['#236059', '#ad704c', '#271c21'],
   ['#535378', '#e9ac81', '#291a19'],
   ['#b57734', '#cb8459', '#633623'],
+  ['#37568a', '#995434', '#211719'],
+  ['#9c3848', '#f4c396', '#ac632d'],
+  ['#40756d', '#da916a', '#4a2419'],
+  ['#ad703b', '#f3be91', '#342531'],
+  ['#804769', '#ae6945', '#271c21'],
+  ['#44638a', '#ecae81', '#804121'],
 ]
 function Lounge() {
-  const seats = diners.map((_, i) => {
-    const [x, z] = loungeTables[1 + Math.floor(i / 2)]
+  const seats = Array.from({ length: diningTables.length * 2 }, (_, i) => {
+    const [x, z] = diningTables[Math.floor(i / 2)]
     const side = i % 2 ? -1 : 1
     return {
       x: x + (side * chairRadius * Math.sqrt(3)) / 2,
@@ -135,7 +141,7 @@ function Lounge() {
     <>
       <StaticParts>
         {seats.map(({ x, z, yaw }, i) => {
-          const [shirt, skin] = diners[i]
+          const [shirt, skin] = outfits[i % outfits.length]
           return (
             <group key={i} position={[x, 1.15, z]} rotation-y={yaw}>
               {ball(0, 0.5, 0, 0.455, 0.76, 0.37, shirt)}
@@ -160,7 +166,7 @@ function Lounge() {
         })}
       </StaticParts>
       {seats.map(({ x, z, yaw }, i) => {
-        const [, skin, hair] = diners[i]
+        const [, skin, hair] = outfits[i % outfits.length]
         return (
           <group key={i} position={[x, 2.56, z]} rotation-y={yaw}>
             <group name={'diner-' + i} scale={1.33}>
