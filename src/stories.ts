@@ -88,12 +88,12 @@ export const projects: Story[][] = [
       title: 'Brandon’s Pub',
       subtitle: 'React · Three.js · GSAP',
       paragraphs: [
-        'I built a little Toronto neighbourhood you can explore — this site. A few easter eggs to try:',
+        'In the website you’re on now, I built a world that you can explore! Can you find all the easter eggs? Here’s a few to start:',
       ],
       bullets: [
-        'Outside: drag neighbours and strollers around the street, promenade, or park and drop them somewhere new. Tap someone and they’ll wave back.',
-        'In the pub: pick a guest to open their playbook, spin them around beside it, and throw a round of darts at the board.',
-        'Simplified Mode: every project demo above is playable right in the page, and switching modes keeps your place.',
+        'Simplified mode: located at the bottom left, here’s a no-frills way to learn more about me!',
+        'Outside: drag neighbours and strollers around the street, promenade, or park and drop them somewhere new. Tap someone and they’ll wave back!',
+        'In the pub: pick a guest to open their playbook, spin them around beside it, and throw a round of darts at the board!',
       ],
       repository: repo('portfolio'),
     },
