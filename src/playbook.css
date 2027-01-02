@@ -793,3 +793,6 @@
 .paper-text .story:has(.sticker) > p {
   display: flow-root;
 }
+.role img[hidden] {
+  display: none;
+}

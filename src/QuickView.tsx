@@ -1,10 +1,11 @@
 import { editionUrl, poster } from './edition'
-import { CopyEmail } from './CopyEmail'
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import streetcar from './assets/dundas.svg?inline'
+import { ProjectRow } from './ProjectRow'
+import { Fragment, useLayoutEffect, useRef, type RefObject } from 'react'
 import { readingPosition } from './readingPosition'
 import { people, contact } from './world'
-import { profiles } from './stories'
-import { ExperienceEntry, StoryEntry, Umbrella } from './Playbook'
+
+import { ExperienceEntry, StoryEntry, Umbrella, SocialLinks } from './Playbook'
 
 export const sections = [
   'Experience',
@@ -14,17 +15,6 @@ export const sections = [
   'About',
   'Contact',
 ].map((name) => [...people, contact].find((p) => p.section === name)!)
-
-function Profiles() {
-  return (
-    <div className="profiles">
-      <a href={profiles.github}>GitHub</a>
-      <a href={profiles.linkedin}>LinkedIn</a>
-      <a href={profiles.x}>X</a>
-      <CopyEmail />
-    </div>
-  )
-}
 
 export function QuickView({
   destination,
@@ -156,42 +146,43 @@ export function QuickView({
       <div className="column">
         <div className="identity">
           <div className="signature" aria-hidden="true">
-            {!poster && <img src="/dundas.svg" alt="" />}
+            {!poster && <img src={streetcar} width="520" height="260" alt="" />}
             <Umbrella />
           </div>
           <h1>Brandon Mai</h1>
           <p>Software Engineer · Toronto, Canada</p>
-          <div className="employers">
-            <img src="/experience/shopify.png" alt="Shopify" />
-            <img src="/experience/thescore.png" alt="theScore" />
-          </div>
-          <Profiles />
+          <SocialLinks className="profiles" />
         </div>
-        {sections.map(({ section, pages }) => (
-          <section
-            key={section}
-            id={section.toLowerCase()}
-            tabIndex={-1}
-            aria-label={section}
-          >
-            <h2>{section}</h2>
-            {pages.flat().map((entry) => (
-              <article key={entry.title ?? section}>
-                {'company' in entry ? (
-                  <ExperienceEntry role={entry} />
-                ) : (
-                  <StoryEntry story={entry} />
-                )}
-              </article>
-            ))}
-            {section === 'Contact' && (
-              <>
-                <Profiles />
-                <img className="horn" src="/blue-horn.svg" alt="" />
-              </>
-            )}
-          </section>
-        ))}
+        {sections.map(({ section, pages }) => {
+          const Layout = section === 'Projects' ? ProjectRow : Fragment
+          return (
+            <section
+              key={section}
+              id={section.toLowerCase()}
+              tabIndex={-1}
+              aria-label={section}
+            >
+              <h2>{section}</h2>
+              <Layout>
+                {pages.flat().map((entry) => (
+                  <article key={entry.title ?? section}>
+                    {'company' in entry ? (
+                      <ExperienceEntry role={entry} />
+                    ) : (
+                      <StoryEntry story={entry} />
+                    )}
+                  </article>
+                ))}
+              </Layout>
+              {section === 'Contact' && (
+                <>
+                  <SocialLinks className="profiles" />
+                  <img className="horn" src="/blue-horn.svg" alt="" />
+                </>
+              )}
+            </section>
+          )
+        })}
       </div>
     </div>
   )

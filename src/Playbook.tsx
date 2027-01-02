@@ -1,3 +1,6 @@
+import github from './assets/social/github.svg?inline'
+import linkedin from './assets/social/linkedin.svg?inline'
+import x from './assets/social/x.svg?inline'
 import { ProjectDemo } from './ProjectDemo'
 import { CopyEmail } from './CopyEmail'
 import { SceneArrow } from './SceneArrow'
@@ -53,7 +56,7 @@ export function StoryEntry({ story }: { story: Story }) {
                   aria-label={story.title + ' on GitHub'}
                   title={story.title + ' on GitHub'}
                 >
-                  <img src="/social/github.svg" alt="" width="21" height="21" />
+                  <img src={github} alt="" width="21" height="21" />
                 </a>
               )}
             </h2>
@@ -120,24 +123,28 @@ export function StoryEntry({ story }: { story: Story }) {
   )
 }
 
-function SocialLinks() {
+export function SocialLinks({
+  className = 'social-links',
+}: {
+  className?: string
+}) {
   const links = [
-    ['github', 'GitHub', profiles.github],
-    ['linkedin', 'LinkedIn', profiles.linkedin],
-    ['x', 'X', profiles.x],
+    [github, 'GitHub', profiles.github],
+    [linkedin, 'LinkedIn', profiles.linkedin],
+    [x, 'X', profiles.x],
   ]
   return (
-    <div className="social-links">
+    <div className={className}>
       {links.map(([icon, label, url]) => (
         <a
-          key={icon}
+          key={label}
           href={url}
           aria-label={label}
           title={label}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img src={'/social/' + icon + '.svg'} width="19" height="19" alt="" />
+          <img src={icon} width="19" height="19" alt="" />
         </a>
       ))}
       <CopyEmail />
@@ -151,6 +158,9 @@ export function ExperienceEntry({ role }: { role: Role }) {
       <div className="role-heading">
         <img
           src={`/experience/${role.logo}.png`}
+          onError={(event) => {
+            event.currentTarget.hidden = true
+          }}
           alt=""
           width="44"
           height="44"
@@ -178,6 +188,9 @@ export function ExperienceEntry({ role }: { role: Role }) {
             >
               <img
                 src={`/experience/${season}.jpg`}
+                onError={(event) => {
+                  event.currentTarget.hidden = true
+                }}
                 alt={`Shopify Editions ${season} 2026`}
                 width="400"
                 height="210"
