@@ -13,7 +13,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { BookPage, Person, contact } from './world'
+import type { BookPage, Person } from './world'
 import { finishTurn, requestTurn, resting } from './pageTurn'
 import { experience, type Role } from './experience'
 import { rolePages } from './rolePages'
@@ -205,7 +205,7 @@ export function ExperienceEntry({ role }: { role: Role }) {
   )
 }
 
-type Book = Person | typeof contact
+type Book = Person
 const Viewer = lazy(() => import('./GuestViewer'))
 // Keep the book usable if a second WebGL context is unavailable.
 class Portrait extends Component<{ p: Person }> {
@@ -338,9 +338,6 @@ function Leaf({
         )}
       </div>
       <footer>
-        {entries && item.section === 'About' && (
-          <h3 className="text-center font-bold">Let’s connect!</h3>
-        )}
         {entries && <SocialLinks />}
         <div className="folio" aria-hidden="true">
           {entries || page === 0 ? page + 1 : '✦'}

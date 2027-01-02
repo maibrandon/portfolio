@@ -1,6 +1,6 @@
-import { contact, people } from './world.ts'
+import { people } from './world.ts'
 
-const books = [...people, contact]
+const books = people
 
 export type WorldRoute = {
   page: string
@@ -19,8 +19,10 @@ export function readWorld(
 ): WorldRoute {
   const base = scene(path === '/pub' ? 'Booth' : 'Home')
   if (!hash) return base
+  // Legacy Contact links land on About, which now carries the social links.
+  const id = hash.slice(1).toLowerCase()
   const book = books.find(
-    (b) => b.section.toLowerCase() === hash.slice(1).toLowerCase(),
+    (b) => b.section.toLowerCase() === (id === 'contact' ? 'about' : id),
   )
   if (!book) return base
   const saved = state?.page === book.section
