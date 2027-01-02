@@ -43,90 +43,97 @@ function Study() {
   }
   const [answers, edit] = useState(() => deck.map((card) => card[1]))
   return (
-    <div className="study-deck">
-      <button
-        ref={card}
-        className="study-card"
-        onClick={() => {
-          setEditing(false)
-          flip(!back)
-        }}
-      >
-        <span className="study-meta">
-          <span>{back ? '' : 'Data structures'}</span>
-          <span>
-            {index + 1} / {deck.length}
+    <>
+      <div className="study-source">
+        <strong>Data structures.md</strong>
+        <span aria-current={index === 0}>Stacks · push() and pop()</span>
+        <span aria-current={index === 1}>Queues · enqueue() and dequeue()</span>
+      </div>
+      <div className="study-deck">
+        <button
+          ref={card}
+          className="study-card"
+          onClick={() => {
+            setEditing(false)
+            flip(!back)
+          }}
+        >
+          <span className="study-meta">
+            <span>{back ? '' : 'Data structures'}</span>
+            <span>
+              {index + 1} / {deck.length}
+            </span>
           </span>
-        </span>
-        <span className="study-face demo-lead" aria-live="polite">
-          <span key={index + String(back)} className="reveal">
-            <DeckDiagram queue={index === 1} back={back} />
-            {back ? answers[index] || 'Add an answer' : deck[index][0]}
+          <span className="study-face demo-lead" aria-live="polite">
+            <span key={index + String(back)} className="reveal">
+              <DeckDiagram queue={index === 1} back={back} />
+              {back ? answers[index] || 'Add an answer' : deck[index][0]}
+            </span>
           </span>
-        </span>
-        <span className="study-flip">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 3l-2-3m0 6v-6h6" />
-          </svg>
-          {back ? 'Show question' : 'Reveal answer'}
-        </span>
-      </button>
-      {back && !editing && (
-        <button className="study-edit" onClick={() => setEditing(true)}>
-          Edit answer
+          <span className="study-flip">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 10a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 3l-2-3m0 6v-6h6" />
+            </svg>
+            {back ? 'Show question' : 'Reveal answer'}
+          </span>
         </button>
-      )}
-      {back && editing && (
-        <div className="study-answer">
-          <input
-            autoFocus
-            aria-label="Edit answer"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') finishEdit()
-            }}
-            value={answers[index]}
-            maxLength={56}
-            onChange={(e) =>
-              edit(answers.map((a, i) => (i === index ? e.target.value : a)))
-            }
-          />
-          <button type="button" onClick={finishEdit}>
-            Done
+        {back && !editing && (
+          <button className="study-edit" onClick={() => setEditing(true)}>
+            Edit answer
           </button>
-        </div>
-      )}
-      <button
-        className="study-reset"
-        aria-label="Reset deck"
-        title="Reset deck"
-        onClick={() => {
-          edit(deck.map((card) => card[1]))
-          setEditing(false)
-          select(0)
-          flip(false)
-        }}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" />
-        </svg>
-      </button>
-      <button
-        className="study-next"
-        aria-label={index ? 'Previous card' : 'Next card'}
-        onClick={() => {
-          setEditing(false)
-          select(1 - index)
-          flip(false)
-        }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            transform={index ? 'rotate(180 12 12)' : undefined}
-            d="M4 12h16m-7-7 7 7-7 7"
-          />
-        </svg>
-      </button>
-    </div>
+        )}
+        {back && editing && (
+          <div className="study-answer">
+            <input
+              autoFocus
+              aria-label="Edit answer"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') finishEdit()
+              }}
+              value={answers[index]}
+              maxLength={56}
+              onChange={(e) =>
+                edit(answers.map((a, i) => (i === index ? e.target.value : a)))
+              }
+            />
+            <button type="button" onClick={finishEdit}>
+              Done
+            </button>
+          </div>
+        )}
+        <button
+          className="study-reset"
+          aria-label="Reset deck"
+          title="Reset deck"
+          onClick={() => {
+            edit(deck.map((card) => card[1]))
+            setEditing(false)
+            select(0)
+            flip(false)
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" />
+          </svg>
+        </button>
+        <button
+          className="study-next"
+          aria-label={index ? 'Previous card' : 'Next card'}
+          onClick={() => {
+            setEditing(false)
+            select(1 - index)
+            flip(false)
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              transform={index ? 'rotate(180 12 12)' : undefined}
+              d="M4 12h16m-7-7 7 7-7 7"
+            />
+          </svg>
+        </button>
+      </div>
+    </>
   )
 }
 
