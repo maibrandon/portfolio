@@ -6,13 +6,15 @@ Run with Node 22.12+ and a recent SHA-256 capable Git (2.55 tested).
 
     npm ci
     npm run dev
+    npm run lint
+    npm test
     npm run build
 
 Vite writes a static site to dist. No API keys, backend, external assets or generation services are required. The first visit downloads the 3D renderer separately from the React navigation.
 
 ## Editing the world
 
-- Edit section assignments, prop placements and orthographic views in src/world.ts. Each section is shared by Navigation and Guest. Home shows Exterior, Booth shows Interior and a section adds an HTML panel. Escape steps back.
+- Section assignments live in src/world.ts and display order in src/QuickView.tsx. The root plays the intro. /outside opens the street and /pub the booth. Home in navigation goes to the booth. The internal Home scene key means the street. Contact opens /quick#contact. The other sections have /pub#section and /quick#section links. Check Back, Forward, reload and the original camera after closing a book.
 - For a decorative object, export a GLB from Blender with the pivot at its base. Place it in public/models and add an entry to props, for example `{scene:'booth',url:'/models/cup.glb',position:[0.5,1.88,2],scale:1}`. Y points up. Add `section:'Interests'` to make it open that existing section. Use a matching HTML action for new destinations.
 - The interactive pub stays at the origin. Edit the two neighboring storefronts in `src/block.ts`. To replace the bookshop, change its entry to `{ x: -13, z: 0, url: '/models/shop.glb', scale: 1 }`. Use a ground-level pivot centered on the footprint, face +Z, and aim for a footprint of 12 × 7 world units. The sidewalk starts at Z = 3. Use the existing street props list in `src/world.ts` for additional interactive objects. The shop windows and neighboring doors are decorative.
 - Replace Figure inside Guest in src/Interior.tsx with a Suspense-wrapped Model using your GLB. Keep Guest for positioning, pointer events and hover feedback. Import Model from src/SceneProps.tsx. Model uses Drei useGLTF and Clone. Keep textures small, reuse materials and test on mobile. No GLB is bundled yet.
@@ -21,7 +23,7 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 
 ## Interior layout and guests
 
-- `src/roomPlan.ts` defines the rectangular bounds, secondary booths, tables, bar and pendant positions for `src/PubRoom.tsx`. The widest zoom shows a rotating overhead plan. Its framing comes from the same dimensions. Preserve the aisle in front of the main booth. All three walls remain visible during orbit. Keep animated doors outside the static wall batch. The camera rises behind the walls to maintain sightlines.
+- `src/roomPlan.ts` defines the rectangular bounds, secondary booths, tables, bar and pendant positions for `src/PubRoom.tsx`. Preserve the aisle and keep animated doors outside static batches. Inspect the near-wall cutaway at both low and overhead angles. Check the widest interior framing on phone and desktop before changing room bounds.
 - `src/FriendModel.tsx` supplies the same Ted and Barney models and legs to both scenes. `src/BoothFriends.tsx` defines the other seated guests. Preserve the named hip, leg, neck and sleeve pivots when swapping a walker model, or adapt `src/useBoothWalk.ts` at the same time.
 - The five chairs at the main table move independently. Keep Ted and Barney on the ends. `src/barTrip.ts` specifies each route, the friends who make room and the order of visits. Ted starts at ten seconds, then each friend gets one turn with a 32-second break between trips. Changing the table or stool placement requires rerunning `tests/barTrip.test.mjs` and checking clearance in the overhead camera.
 - `src/useBoothWalk.ts` coordinates the door, Tracy’s walk from `src/arrival.ts`, Ted’s glance and Carl’s handoff on one timeline. It pauses on guest hover or section selection. Returning from a section resumes the same visit. Returning from the street starts a new visit. Reduced motion leaves Tracy on the mat, doors closed and guests seated.
@@ -33,9 +35,9 @@ Use focused branches and commits. For stacked PRs review foundation, exterior, t
 
 ## Camera controls
 
-Hold the left mouse button and drag horizontally to turn around the pub. Release to stay at that angle. Touch users can drag sideways. The left and right arrow keys turn in 15° steps. Escape restores the street view. After rotating, scroll inward to follow the shorter arc around the building to the front. The camera pulls back slightly for clearance from close rear views. Stop or reverse anywhere along the arc.
+Drag or twist to orbit. Wheel or pinch to zoom. Reverse the gesture without lifting your fingers. Check both zoom limits and camera tilt. Tap the door or choose Go inside to enter. Inside, try zooming out, pausing and continuing toward the street. Outside also exits the booth.
 
-Start at an angle showing the entrance and the right side of the pub. Click or tap it to enter. Scroll up to pull back from the entrance, or down to approach. On touch screens, drag or twist two fingers to orbit the exterior. Moving one finger up and the other down rotates the model. Bring fingertips together to zoom out, spread them to zoom in and tap the door to enter. Twist while pinching or at either zoom limit without lifting your fingers. Pinching preserves your viewing direction. Inside, drag or twist to orbit the booth. Zoom out with the wheel or pinch to see the full room, then start a second outward gesture to exit. Up and down arrows adjust indoor zoom. Controls follow the input source even on hybrid devices. The scene ignores mouse drags and wheel input while fingers are on the screen. Browser pinch zoom remains available on the HTML navigation and section panels. Tab reveals keyboard alternatives for entering, skipping the transition and changing the view. Escape backs out.
+Left and right arrows orbit in 15° steps. Shift with up or down changes elevation. Inside, up and down adjust zoom. Tab exposes camera actions and Throw dart. Escape closes a book to its origin. Keep browser zoom available on HTML panels and check that focused inputs own their arrow keys.
 
 Run the gesture tests with `node --experimental-strip-types --test tests/orbit.test.mjs`.
 
@@ -69,7 +71,7 @@ Pass multiple build directories after the mode to compare revisions. Run several
 - `npm run benchmark -- baseline/dist dist` compares production directories in alternating order. Each gets one warmup and ten measured fresh desktop contexts (override with `RUNS`). Reduced motion isolates time to the first instanced scene draw submission. This excludes real network latency and does not measure GPU completion or time to interaction. The report includes total gzipped JS asset bytes, post-GC JS heap and backing storage, excluding GPU memory. A missing scene or page error fails the run.
 - `recovery.mjs` runs a temporary Vite preview of the production build. It checks a suspended intro and simulates a failed scene download, retired scene chunk, module evaluation error, unavailable texture canvas and unavailable WebGL in separate Chrome contexts. Each fault lasts one page load. The check visits Experience in Simplified Mode and verifies manual reload recovery. These controlled faults do not estimate real failure rates.
 - `draws` samples reduced-motion views. Add main and other (offscreen) for total WebGL calls. Triangle counts include instance multiplicity. Compare identical camera poses.
-- `orbit` measures 160 synthetic pointer updates with motion enabled. It reports animation frame intervals, intervals above 25 ms and Chrome main-thread task and script time per update. CPU throttling defaults to 4×. Use CPU=1 for native speed. The phone viewport shares the desktop GPU. Verify touch latency, thermals and frame pacing separately on devices.
+- `orbit` measures 160 synthetic pointer updates with motion enabled. It reports a blank page callback baseline, then counts intervals exceeding 60, 120, 144 and 240 Hz budgets by more than 0.25 ms. These comparisons cannot establish the physical refresh rate. It also reports animation frame intervals, intervals above 25 ms and Chrome main-thread task and script time per update. CPU throttling defaults to 4×. Use CPU=1 for native speed. The phone viewport shares the desktop GPU. Verify touch latency, thermals and frame pacing separately on devices.
 - Wrap only rigid, noninteractive parts in `StaticParts`. A parent can move, but animated joints and hit targets belong outside. Only the shared solid procedural shapes are eligible. Keep static comparisons separate from design changes.
 
 ### What we learned in issue #21
@@ -108,7 +110,7 @@ Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera 
 
 ## Character Playbooks
 
-Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. Contact is a separate menu entry. Each section opens with a generated title page. Content starts on the facing page in a spread or after one turn in single-page mode.
+Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. Contact links to the bottom of Simplified Mode. Each book opens with a generated title page. Content starts on the facing page in a spread or after one turn in single-page mode.
 
 Each inner array is one page. Add a new array for another page or place two short stories in one array. Keep titles unique within a page. The renderer in `src/Playbook.tsx` uses the company field to distinguish a role from a story.
 
