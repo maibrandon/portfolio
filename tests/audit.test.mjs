@@ -1,26 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { introDuration, introTiming } from '../src/introTiming.ts'
 import { readingPosition } from '../src/readingPosition.ts'
-
-test('the scene warms back up before the intro dissolves', () => {
-  const { delay, holdFor } = introTiming(650, false)
-  assert.equal(delay + 650, introDuration)
-  assert.ok(holdFor > 0)
-  assert.equal(delay - holdFor, 180)
-})
-
-test('late and reduced motion arrivals never pause the renderer', () => {
-  assert.deepEqual(introTiming(introDuration - 200, false), {
-    delay: 200,
-    holdFor: 0,
-  })
-  assert.deepEqual(introTiming(introDuration + 50, false), {
-    delay: 0,
-    holdFor: 0,
-  })
-  assert.deepEqual(introTiming(10, true), { delay: 0, holdFor: 0 })
-})
 
 const portrait = [0, 500, 1800, 2200, 3300]
 const landscape = [0, 300, 940, 1100, 1700]

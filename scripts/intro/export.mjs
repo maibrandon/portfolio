@@ -3,7 +3,7 @@ import { createServer } from 'vite'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { introDuration } from '../../src/introTiming.ts'
+import { introDuration } from './introTiming.ts'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const server = await createServer({
   server: { host: '127.0.0.1', port: 0 },

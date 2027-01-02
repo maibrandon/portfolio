@@ -54,7 +54,7 @@ if (skipIntro) {
 }
 if (direct && location.hash.slice(1).toLowerCase() === 'contact')
   history.replaceState(null, '', editionUrl('/quick#about'))
-const reveal = skipIntro ? () => {} : startIntro()
+const intro = skipIntro ? null : startIntro()
 const Stage = lazy(async () => {
   try {
     const { Stage } = await import('./Stage')
@@ -65,9 +65,6 @@ const Stage = lazy(async () => {
 })
 const build = import.meta.url.split('/').pop()?.split('?')[0]
 class SceneBoundary extends Component<{ children: ReactNode }> {
-  componentDidCatch() {
-    reveal()
-  }
   state = { failure: '' }
   static getDerivedStateFromError(error: unknown) {
     return { failure: sceneFailure(error) }
@@ -321,6 +318,7 @@ function App() {
   }
   useEffect(() => {
     function restore() {
+      intro?.dismiss()
       if (location.pathname === '/quick') {
         if (location.hash.slice(1).toLowerCase() === 'contact')
           history.replaceState(null, '', editionUrl('/quick#about'))
@@ -328,19 +326,27 @@ function App() {
         setQuick(true)
       } else explore(currentWorld())
     }
-    const link = document.querySelector<HTMLAnchorElement>('#intro-quick')
-    function skip(e: MouseEvent) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const choices = document.querySelector('#intro nav')
+    function choose(e: Event) {
+      if (!(e instanceof MouseEvent) || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const link = e.target instanceof Element && e.target.closest('a')
+      if (!link) return
       e.preventDefault()
-      history.pushState(null, '', editionUrl('/quick'))
-      navigate('')
-      setQuick(true)
+      const simple = link.id === 'intro-quick'
+      history.replaceState(null, '', editionUrl(simple ? '/quick' : '/outside'))
+      intro?.dismiss()
+      if (simple) {
+        navigate('')
+        setQuick(true)
+      } else if (e.detail === 0) {
+        document.querySelector<HTMLElement>('main .mode-switch')?.focus()
+      }
     }
-    link?.addEventListener('click', skip)
+    choices?.addEventListener('click', choose)
     window.addEventListener('popstate', restore)
     return () => {
       window.removeEventListener('popstate', restore)
-      link?.removeEventListener('click', skip)
+      choices?.removeEventListener('click', choose)
     }
   }, [])
   useEffect(() => {
@@ -383,7 +389,7 @@ function App() {
             >
               <Stage
                 paused={quick || holding}
-                onReady={() => reveal(setHolding)}
+                onReady={() => intro?.ready(setHolding)}
                 {...{ page, go }}
               />
             </Suspense>

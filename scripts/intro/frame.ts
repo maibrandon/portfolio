@@ -1,4 +1,4 @@
-import { introDuration } from '../../src/introTiming.ts'
+import { introDuration } from './introTiming.ts'
 // Orthographic projection in a 1600 × 900 frame. Keep the intro independent
 // of the lazy WebGL bundle so the same shot works without a GPU.
 type Point = [number, number]

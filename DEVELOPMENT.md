@@ -127,10 +127,10 @@ Run `npm run build` and preview with `npm run dev`. Open the edited book from th
 
 The intro plays src/assets/umbrella.mp4 (silent H.264, 1080p, 60 fps) with
 src/assets/umbrella.jpg embedded in CSS as the first frame. The title is inline SVG.
-Reduced motion and blocked autoplay use the poster. The first scene frame
-and the timer control dismissal independently of playback.
+Reduced motion and blocked autoplay use the poster. The scene pauses after its first frame.
+The intro holds until a visitor chooses Simplified Mode or Explore the World.
 
-Edit scripts/intro/frame.ts and src/introTiming.ts to change the animation.
+Edit scripts/intro/frame.ts and scripts/intro/introTiming.ts to change the animation.
 The street is a softened orthographic render of Exterior at [0, 4.42, 6.6],
 zoom 96, 2560 × 850. With Chrome, FFmpeg with libx264 and playwright-core
 available as for profiling, run from the project root
