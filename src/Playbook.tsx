@@ -576,7 +576,7 @@ export function Playbook({
               aria-label="Previous page"
               onClick={() => flip(-1)}
             >
-              ←
+              <span className="corner-arrow" aria-hidden="true">←</span>
             </button>
           )}
           {first + step < total && (
@@ -585,7 +585,8 @@ export function Playbook({
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              {portrait && first === 0 && <span>Read </span>}→
+              {portrait && first === 0 && <span className="read-label">Read </span>}
+              <span className="corner-arrow" aria-hidden="true">→</span>
             </button>
           )}
         </div>
