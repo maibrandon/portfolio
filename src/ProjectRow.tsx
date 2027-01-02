@@ -1,14 +1,23 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Children, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export function ProjectRow({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null)
-  const [start, setStart] = useState(true)
-  const [end, setEnd] = useState(false)
+  const total = Children.count(children)
+  const [range, setRange] = useState([1, 1])
+  const [first, last] = range
+  const start = first === 1
+  const end = last === total
   useLayoutEffect(() => {
     const el = track.current!
     function update() {
-      setStart(el.scrollLeft < 2)
-      setEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 2)
+      const card = el.firstElementChild
+      if (!card) return
+      const gap = parseFloat(getComputedStyle(el).columnGap)
+      const stride = card.getBoundingClientRect().width + gap
+      const count = Math.round((el.clientWidth + gap) / stride)
+      const index = Math.max(0, Math.min(total - count, Math.round(el.scrollLeft / stride)))
+      const last = Math.min(total, index + count)
+      setRange(prev => prev[0] === index + 1 && prev[1] === last ? prev : [index + 1, last])
     }
     const observer = new ResizeObserver(update)
     observer.observe(el)
@@ -18,23 +27,22 @@ export function ProjectRow({ children }: { children: ReactNode }) {
       observer.disconnect()
       el.removeEventListener('scroll', update)
     }
-  }, [])
+  }, [total])
   function step(direction: number) {
     const el = track.current!
-    const positions = Array.from(
-      el.children,
-      (card) =>
-        card.getBoundingClientRect().left - el.getBoundingClientRect().left,
-    )
-    const distance =
-      direction > 0
-        ? positions.find((x) => x > 2)
-        : positions.reverse().find((x) => x < -2)
-    if (distance !== undefined) el.scrollBy({ left: distance })
+    const index = first - 1 + direction
+    if (direction > 0 ? end : start) return
+    const card = el.children[index]
+    if (card) el.scrollBy({
+      left: card.getBoundingClientRect().left - el.getBoundingClientRect().left,
+    })
   }
   return (
     <>
       <div className="project-controls">
+        <span role="status" aria-atomic="true">
+          {first === last ? first : `${first}–${last}`} / {total}
+        </span>
         {[-1, 1].map((dir) => (
           <button
             key={dir}
@@ -66,6 +74,13 @@ export function ProjectRow({ children }: { children: ReactNode }) {
         id="project-track"
         ref={track}
         role="group"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget || event.altKey || event.metaKey) return
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          step(event.key === 'ArrowRight' ? 1 : -1)
+        }}
         aria-label="Project gallery"
         onFocus={(e) => {
           const card = e.target.closest('article')

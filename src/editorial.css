@@ -11,6 +11,9 @@
   font-display: swap;
 }
 .is-quick {
+  --feedback: 140ms;
+  --settle: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --paper: #f7f6f2;
   --ink: #202020;
   --red: #d52d32;
@@ -24,7 +27,7 @@
   color: var(--ink);
   scrollbar-color: #777 transparent;
   padding-inline: max(5vw, env(safe-area-inset-left)) max(5vw, env(safe-area-inset-right));
-  font: 440 clamp(1rem, 1.17vw, 1.2rem)/1.52 var(--family);
+  font: 430 clamp(1rem, 1.17vw, 1.2rem)/1.58 var(--family);
 }
 .is-quick .poster {
   --family: 'Space Grotesk', Arial, sans-serif;
@@ -94,7 +97,7 @@
 }
 .quick section > h2 {
   font: 680 clamp(2.65rem, 4.6vw, 5.6rem)/1.05 var(--family);
-  letter-spacing: -0.032em;
+  letter-spacing: -0.024em;
   color: var(--red);
   margin: 0 0 0.7em;
 }
@@ -125,7 +128,7 @@
   font-size: 0.92em;
 }
 .quick .role h2 {
-  font: 690 1.65em/1.15 var(--family);
+  font: 690 1.65em/1.18 var(--family);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -135,7 +138,7 @@
 /* Story entries (Leadership, Interests, About) use the editorial voice,
    not the playbook's Georgia. Scoped to Simplified Mode only. */
 .quick .story h2 {
-  font: 680 1.65em/1.15 var(--family);
+  font: 680 1.65em/1.18 var(--family);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -162,7 +165,7 @@
   border-color: #20202044;
 }
 .quick .role li + li {
-  margin-top: 0.68em;
+  margin-top: 0.9em;
 }
 .quick .role .editions {
   margin-top: 0.6rem;
@@ -323,7 +326,7 @@
     grid-column: 2;
   }
   .quick section > h2 {
-    font-size: 2.45rem;
+    font-size: clamp(2rem, 10vw, 2.45rem);
   }
 }
 .quick .profiles img {
@@ -359,7 +362,7 @@
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .quick .editions img {
-    transition: transform 0.24s ease-out;
+    transition: transform var(--settle) var(--ease-out);
   }
   .quick .editions a:hover img {
     transform: translateY(-4px);
@@ -387,6 +390,7 @@
 }
 .project-controls {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 .project-controls button {
@@ -428,9 +432,10 @@
   }
   .project-controls button {
     transition:
-      background 0.16s,
-      color 0.16s,
-      opacity 0.16s;
+      transform var(--feedback) var(--ease-out),
+      background-color var(--feedback),
+      color var(--feedback),
+      opacity var(--feedback);
   }
 }
 @media (max-width: 1250px) {
@@ -485,7 +490,7 @@
   filter: brightness(0.3);
 }
 #projects .story .byline {
-  font: 510 0.855em/1.4 var(--family);
+  font: 460 0.875em/1.4 var(--family);
   color: #555550;
   margin: 0;
 }
@@ -499,8 +504,8 @@
   margin: 0;
 }
 #projects :is(.gym-demo, .project-tool) {
-  margin: 1.4rem 0;
-  align-self: center;
+  margin: 1.1rem 0;
+  align-self: start;
   min-width: 0;
 }
 #projects .project-tool:last-child {
@@ -522,5 +527,65 @@
   }
   #projects article {
     align-self: start;
+  }
+}
+
+.quick :is(.role li, .role > p, .story > p) {
+  letter-spacing: 0.006em;
+  text-wrap: pretty;
+}
+.quick section:not(#projects) .story > p {
+  line-height: 1.62;
+  margin-block: 0.85em;
+}
+.quick .role li strong {
+  font-weight: 690;
+  white-space: nowrap;
+}
+.quick .role-heading span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+}
+.quick .role .editions img {
+  border: 1px solid #20202022;
+  border-radius: 4px;
+}
+.project-controls span {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: #52524f;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+#project-track:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (hover: none) {
+  .project-controls button[aria-disabled='false']:hover:not(:active, :focus-visible) {
+    background: transparent;
+    color: var(--ink);
+  }
+}
+.project-controls button[aria-disabled='false']:active {
+  background: var(--ink);
+  color: var(--paper);
+  transform: scale(0.95);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-quick :is(.profiles a, .profiles button, #portfolio button, .mode-switch) {
+    transition: color var(--feedback), background-color var(--feedback), opacity var(--feedback);
+  }
+  .is-quick .quick {
+    animation-duration: var(--settle);
+    animation-timing-function: var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-quick :is(button, .rail, #portfolio, .mode-switch, #portfolio button svg) {
+    transition: none;
+  }
+  .project-controls button[aria-disabled='false']:active {
+    transform: none;
   }
 }

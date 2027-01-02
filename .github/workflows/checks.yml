@@ -28,3 +28,17 @@ jobs:
       - run: npm run check:architecture
       - run: npm test
       - run: npm run build
+      - name: Check Simplified Mode in Chrome and WebKit
+        env:
+          NODE_PATH: ${{ runner.temp }}/quick-review/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/quick-review" --no-save --ignore-scripts playwright-core@1.66.1
+          "$NODE_PATH/.bin/playwright-core" install --with-deps webkit
+          node scripts/quick-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simplified-browser-review
+          path: quick-review/
+          if-no-files-found: ignore
+          retention-days: 7

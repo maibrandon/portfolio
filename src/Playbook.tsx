@@ -153,15 +153,14 @@ export function SocialLinks({
   )
 }
 
-export function ExperienceEntry({ role }: { role: Role }) {
+type RoleProps = { role: Role; formatPoint?: (text: string) => React.ReactNode }
+export function ExperienceEntry({ role, formatPoint }: RoleProps) {
   return (
     <div className="role">
       <div className="role-heading">
         <img
           src={`/experience/${role.logo}.png`}
-          onError={(event) => {
-            event.currentTarget.hidden = true
-          }}
+          onError={(event) => { event.currentTarget.hidden = true }}
           alt=""
           width="44"
           height="44"
@@ -175,7 +174,7 @@ export function ExperienceEntry({ role }: { role: Role }) {
       <p>{role.body}</p>
       <ul>
         {role.bullets.map((point) => (
-          <li key={point}>{point}</li>
+          <li key={point}>{formatPoint ? formatPoint(point) : point}</li>
         ))}
       </ul>
       {role.editions && (

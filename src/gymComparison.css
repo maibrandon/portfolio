@@ -41,7 +41,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .gym-meter > div {
-    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--settle, 240ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   }
 }
 .gym-demo input {
