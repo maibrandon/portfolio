@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" fill="#202020">
+ <defs>
+  <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7"/></pattern>
+  <g id="door">
+   <path d="M0 0h39v85H0z"/>
+   <path fill="#f7f6f2" d="M3 3h15v56H3zm18 0h15v56H21z"/>
+   <path fill="#214dc0" d="M3 20h15v37H3zm18 0h15v37H21z"/>
+   <path fill="#d52d32" d="M3 61h15v21H3zm18 0h15v21H21z"/>
+  </g>
+  <g id="car">
+   <rect width="146" height="106" rx="6" fill="#d52d32"/>
+   <path fill="#f7f6f2" d="M0 14h146v59H0z"/>
+   <path d="M0 18h146v49H0z"/>
+   <path fill="#214dc0" d="M4 22h31v41H4zm81 0h27v41H85zm31 0h26v41h-26z"/>
+   <path fill="#f7f6f2" d="m4 54 22-32h9L6 63H4zm82 4 24-36h2v11L92 63h-6z"/>
+   <use href="#door" x="40" y="18"/>
+   <path fill="url(#dots)" d="M84 74h62v32H84z"/>
+  </g>
+ </defs>
+ <circle cx="334" cy="116" r="103" fill="#f4d32d"/>
+ <path stroke="#202020" stroke-width="2" fill="none" d="M4 33 520 86M60 87 492 20M214 115l65-31-41-26m-19-3 40 4"/>
+ <path d="M5 233h500v3H5zm62 8h230v2H67zm45-117h336v109H112zm40-14h263l17 13H138z"/>
+ <use href="#car" x="86" y="120"/>
+ <use href="#car" x="240" y="120"/>
+ <path d="M394 120h51q19 0 25 21l18 65q4 20-17 20h-77z" fill="#d52d32"/>
+ <path fill="#f7f6f2" d="M394 134h71l18 59h-89z"/>
+ <path d="M394 138h69l13 49h-82z"/>
+ <path fill="#214dc0" d="M398 154h30v29h-30zm34 0h31l8 29h-39z"/>
+ <path fill="#f7f6f2" d="m440 183 19-29h4l1 4-16 25z"/>
+ <text x="400" y="150" font-family="Arial,sans-serif" font-weight="bold" font-size="9" fill="#f4d32d">505 DUNDAS</text>
+ <circle cx="479" cy="204" r="5" fill="#f4d32d"/>
+ <path d="M85 119h9v107h-9zm147 1h8v106h-8zm154 0h8v106h-8z"/>
+</svg>

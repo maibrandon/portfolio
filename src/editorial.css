@@ -1,0 +1,366 @@
+@font-face {
+  font-family: Inter Tight;
+  src: url(/fonts/inter-tight.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Space Grotesk;
+  src: url(/fonts/space-grotesk.woff2);
+  font-weight: 300 700;
+  font-display: swap;
+}
+.is-quick {
+  --paper: #f7f6f2;
+  --ink: #202020;
+  --red: #d52d32;
+  --yellow: #f4d32d;
+  --blue: #214dc0;
+  --family: 'Inter Tight', Arial, sans-serif;
+  background: var(--paper);
+}
+.is-quick .quick {
+  background: var(--paper);
+  color: var(--ink);
+  scrollbar-color: #777 transparent;
+  padding-inline: 5vw;
+  font: 440 clamp(1rem, 1.17vw, 1.2rem)/1.52 var(--family);
+}
+.is-quick .poster {
+  --family: 'Space Grotesk', Arial, sans-serif;
+}
+.quick .column {
+  width: 100%;
+  max-width: 90rem;
+}
+.quick .identity {
+  display: grid;
+  grid-template-columns: 60% 40%;
+  align-content: center;
+  align-items: center;
+  padding: clamp(48px, 5vw, 88px) 0;
+  row-gap: 1rem;
+}
+.quick .identity h1 {
+  font: 740 clamp(3rem, 7.7vw, 9rem)/1 var(--family);
+  letter-spacing: -0.035em;
+  word-spacing: 0.055em;
+  color: inherit;
+  margin: 0;
+}
+.quick .identity p {
+  font-size: clamp(1rem, 1.72vw, 2rem);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.quick .signature {
+  position: relative;
+  grid-area: 1/2/5;
+  align-self: center;
+}
+.signature img {
+  display: block;
+  width: 100%;
+}
+.quick .signature .umbrella {
+  position: absolute;
+  width: 29%;
+  left: -1%;
+  bottom: 20%;
+  color: var(--ink);
+  transform: rotate(-15deg);
+}
+.signature .umbrella [fill='#ffdc61'] {
+  fill: var(--yellow);
+}
+.quick .employers,
+.identity .profiles {
+  margin: 0;
+}
+.quick .employers img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.quick .profiles {
+  font-weight: 600;
+  gap: 1.5rem;
+}
+.quick .profiles a,
+.quick .profiles .copy-email {
+  color: inherit;
+  text-decoration: none;
+}
+.quick .profiles a::after {
+  content: ' ↗';
+  font-size: 0.85em;
+}
+.quick .profiles a:hover {
+  color: var(--blue);
+}
+.quick section {
+  border-top: 1px solid var(--ink);
+  padding: clamp(2rem, 3vw, 4rem) 0 4rem;
+}
+.quick section > h2 {
+  font: 680 clamp(2.65rem, 4.6vw, 5.6rem)/1.05 var(--family);
+  letter-spacing: -0.032em;
+  color: var(--red);
+  margin: 0 0 0.7em;
+}
+.quick section:not(#experience) article {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.quick #experience article + article {
+  border-color: #20202044;
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+}
+.quick .role-heading {
+  font: 500 1em/1.4 var(--family);
+  align-content: start;
+}
+.quick .role-heading span {
+  font-style: normal;
+  color: #535353;
+  font-size: 0.92em;
+}
+.quick .role h2 {
+  font: 690 1.65em/1.15 var(--family);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.quick .role li::marker {
+  color: var(--blue);
+}
+.quick .role li + li {
+  margin-top: 0.68em;
+}
+.quick .role .editions {
+  margin-top: 0.6rem;
+  gap: 1.25rem;
+}
+.quick .role .editions a {
+  width: calc(50% - 0.625rem);
+  font: 560 0.91em/1.35 var(--family);
+  color: var(--ink);
+  text-decoration: none;
+}
+.quick .editions a:hover {
+  color: var(--blue);
+}
+.quick .editions img {
+  box-shadow: none;
+  border-radius: 2px;
+}
+.poster .identity {
+  background: var(--red);
+  color: var(--paper);
+  padding: 3vw 4vw;
+  margin: 2.5vw 0 0;
+  row-gap: 0.75rem;
+}
+.poster .identity h1 {
+  font-weight: 700;
+  line-height: 0.91;
+  max-width: 4.75em;
+}
+.poster .identity .umbrella {
+  position: static;
+  max-width: none;
+  float: none;
+  width: 100%;
+  display: block;
+  transform: rotate(-10deg);
+}
+.poster .identity .profiles a:hover {
+  color: white;
+  text-decoration: underline;
+}
+.poster .identity .employers img {
+  background: var(--paper);
+  padding: 3px;
+}
+.poster #experience {
+  border: 0;
+}
+.poster section > h2 {
+  color: var(--ink);
+}
+.is-quick .mode-switch {
+  font:
+    560 15px/1.2 'Inter Tight',
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 24px;
+}
+.is-quick .mode-switch::before {
+  background: currentColor;
+}
+.is-quick .rail #portfolio button {
+  color: var(--ink);
+}
+.is-quick .rail #portfolio i {
+  border-color: var(--ink);
+}
+.is-quick .rail #portfolio [aria-current] i {
+  background: var(--red);
+  border-color: var(--red);
+}
+.is-quick .rail #portfolio button[aria-current],
+.is-quick .mode-switch:hover {
+  color: var(--red);
+}
+@media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
+  .is-quick .quick {
+    padding-inline: 5vw max(178px, 12vw);
+  }
+}
+@media (min-width: 920px) {
+  .dundas .role {
+    display: grid;
+    grid-template-columns: 31% minmax(0, 43em);
+    column-gap: 5%;
+  }
+  .dundas .role-heading {
+    grid-row: 1/4;
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .dundas .role-heading span {
+    grid-column: 2;
+    margin: 0;
+  }
+  .poster .role {
+    align-content: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25%;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 6%;
+  }
+  .poster .role > * {
+    grid-column: 1;
+  }
+  .poster .role .editions {
+    grid-area: 1/2/4;
+    flex-direction: column;
+    margin: 0;
+  }
+  .poster .role .editions a {
+    width: 100%;
+  }
+}
+@media (max-width: 919px) {
+  .quick .identity {
+    padding-top: 80px;
+  }
+  .poster .identity {
+    margin-top: 72px;
+    padding: 6vw;
+  }
+  .quick .role-heading span {
+    margin-left: 0;
+  }
+}
+@media (max-width: 660px) {
+  .quick .identity {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.75rem;
+    padding-bottom: 1.5rem;
+  }
+  .quick .identity h1 {
+    font-size: 14vw;
+  }
+  .dundas .signature {
+    order: 5;
+    width: 86%;
+    align-self: center;
+  }
+  .poster .identity {
+    display: grid;
+    grid-template-columns: 64% 36%;
+    column-gap: 0;
+    padding: 6vw;
+  }
+  .poster .identity h1 {
+    font-size: 12vw;
+  }
+  .poster .signature {
+    grid-area: 1/2;
+  }
+  .poster .identity > :not(.signature, h1) {
+    grid-column: 1/-1;
+  }
+  .quick .profiles {
+    gap: 1.1rem;
+  }
+  .quick .role-heading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .quick .role-heading span {
+    grid-column: 2;
+  }
+  .quick section > h2 {
+    font-size: 2.45rem;
+  }
+}
+.quick .profiles img {
+  filter: brightness(0);
+}
+.poster .identity .profiles img {
+  filter: brightness(0) invert(1);
+}
+.is-quick .toggle[aria-expanded='false'] {
+  background: #f7f6f2ee;
+}
+.is-quick .toggle,
+.is-quick header:not(.rail) #portfolio button {
+  color: var(--ink);
+}
+.is-quick .menu-backdrop {
+  background: #f7f6f2e6;
+}
+.is-quick header:not(.rail) #portfolio [aria-current] i {
+  background: var(--red);
+  border-color: var(--red);
+}
+@media (min-width: 1024px) and (min-height: 611px) and (orientation: landscape) {
+  .is-quick .quick {
+    mask-image: linear-gradient(
+      black calc(100% - 80px),
+      transparent calc(100% - 56px)
+    );
+  }
+  .quick .column {
+    padding-bottom: 80px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .quick .editions img {
+    transition: transform 0.24s ease-out;
+  }
+  .quick .editions a:hover img {
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 370px) {
+  .quick .profiles {
+    gap: 0.75rem;
+    font-size: 0.925rem;
+  }
+  .quick .profiles a::after {
+    content: none;
+  }
+}
+@media (max-width: 1023px), (orientation: portrait), (max-height: 610px) {
+  .quick section {
+    padding-top: 76px;
+  }
+  .poster .identity {
+    margin-top: 72px;
+  }
+}

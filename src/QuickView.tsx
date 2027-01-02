@@ -1,3 +1,4 @@
+import { editionUrl, poster } from './edition'
 import { CopyEmail } from './CopyEmail'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { readingPosition } from './readingPosition'
@@ -105,7 +106,11 @@ export function QuickView({
       if (current === id) return
       current = id
       onActive(id)
-      history.replaceState(null, '', '/quick' + (id ? '#' + id : ''))
+      history.replaceState(
+        null,
+        '',
+        editionUrl('/quick' + (id ? '#' + id : '')),
+      )
     }
     function settle() {
       jumping = false
@@ -143,14 +148,17 @@ export function QuickView({
   return (
     <div
       ref={scroll}
-      className="quick"
+      className={poster ? 'quick poster' : 'quick dundas'}
       tabIndex={-1}
       aria-label="Simplified Mode"
       role="region"
     >
       <div className="column">
         <div className="identity">
-          <Umbrella />
+          <div className="signature" aria-hidden="true">
+            {!poster && <img src="/dundas.svg" alt="" />}
+            <Umbrella />
+          </div>
           <h1>Brandon Mai</h1>
           <p>Software Engineer · Toronto, Canada</p>
           <div className="employers">
