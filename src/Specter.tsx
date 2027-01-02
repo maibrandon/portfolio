@@ -174,116 +174,127 @@ export function Specter() {
             Messaging agent for paralegals · Scripted demo
           </div>
         )}
-        <div
-          className="chat-log"
-          ref={history}
-          role="log"
-          aria-label="Messages"
-          tabIndex={0}
-        >
-          <div className="chat-date">
-            iMessage
-            <br />
-            Today {conversation[0].time}
+        <div className="chat-body">
+          <div
+            className="chat-log"
+            ref={history}
+            role="log"
+            aria-label="Messages"
+            tabIndex={0}
+          >
+            <div className="chat-date">
+              iMessage
+              <br />
+              Today {conversation[0].time}
+            </div>
+            {conversation.flatMap(({ time, message, reply }, i) =>
+              [message, reply].map((text, side) => {
+                const id = i * 2 + side
+                if (id >= visible) return null
+                return (
+                  <div
+                    key={id}
+                    className={side ? 'bubble received' : 'bubble sent'}
+                  >
+                    <span className="sr-only">
+                      {side ? 'Specter' : 'You'}:{' '}
+                    </span>
+                    {text}
+                    <span className="sr-only">{time}</span>
+                  </div>
+                )
+              }),
+            )}
+            {typing && <span className="delivered">Delivered</span>}
+            {typing && (
+              <div
+                className="bubble received typing"
+                aria-label="Specter is typing"
+              >
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
           </div>
-          {conversation.flatMap(({ time, message, reply }, i) =>
-            [message, reply].map((text, side) => {
-              const id = i * 2 + side
-              if (id >= visible) return null
-              return (
-                <div
-                  key={id}
-                  className={side ? 'bubble received' : 'bubble sent'}
-                >
-                  <span className="sr-only">{side ? 'Specter' : 'You'}: </span>
-                  {text}
-                  <span className="sr-only">{time}</span>
-                </div>
-              )
-            }),
-          )}
-          {typing && <span className="delivered">Delivered</span>}
-          {typing && (
-            <div
-              className="bubble received typing"
-              aria-label="Specter is typing"
-            >
-              <i />
-              <i />
-              <i />
+          {panel === 'actions' && (
+            <div className="chat-actions">
+              <button autoFocus onClick={() => restart()}>
+                Restart conversation
+              </button>
+              <button onClick={() => restart(true)}>Play from the start</button>
             </div>
           )}
-        </div>
-        {panel === 'actions' && (
-          <div className="chat-actions">
-            <button autoFocus onClick={() => restart()}>
-              Restart conversation
+          <div className="chat-compose">
+            <button
+              className="chat-circle"
+              ref={options}
+              disabled={typing}
+              aria-label="Conversation options"
+              aria-expanded={panel === 'actions'}
+              onClick={() => {
+                setPlaying(false)
+                setPanel(panel === 'actions' ? null : 'actions')
+              }}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16M12 4v16" />
+              </svg>
             </button>
-            <button onClick={() => restart(true)}>Play from the start</button>
-          </div>
-        )}
-        <div className="chat-compose">
-          <button
-            className="chat-circle"
-            ref={options}
-            aria-label="Conversation options"
-            aria-expanded={panel === 'actions'}
-            onClick={() => {
-              setPlaying(false)
-              setPanel(panel === 'actions' ? null : 'actions')
-            }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h16M12 4v16" />
-            </svg>
-          </button>
-          <button
-            className="chat-send"
-            onClick={send}
-            aria-disabled={typing}
-            aria-label={
-              done
-                ? 'Replay conversation'
-                : typing
-                  ? 'Waiting for Specter'
-                  : 'Send: ' + next.message
-            }
-          >
-            <span className="chat-sizer" aria-hidden="true">
-              {conversation[2].message}
-            </span>
-            {done ? (
-              <span className="chat-replay">Replay conversation</span>
-            ) : (
-              <>
-                <span>{typing ? 'iMessage' : next.message}</span>
-                <svg
-                  width="32"
-                  height="32"
-                  viewBox="0 0 32 32"
-                  aria-hidden="true"
-                >
-                  {typing ? (
-                    <path
-                      stroke="#a2a2aa"
-                      d="M7 14v4m5-9v14m5-18v22m5-16v10m5-7v4"
-                    />
-                  ) : (
-                    <>
-                      <circle
-                        cx="16"
-                        cy="16"
-                        r="16"
-                        fill="#0a84ff"
-                        stroke="none"
+            <div className="chat-draft">
+              {!done && <span>{typing ? 'iMessage' : next.message}</span>}
+              <button
+                className={done ? 'chat-replay' : 'chat-send'}
+                onClick={send}
+                aria-disabled={typing}
+                tabIndex={typing ? -1 : 0}
+                aria-label={
+                  done
+                    ? 'Replay conversation'
+                    : typing
+                      ? 'Waiting for Specter'
+                      : 'Send: ' + next.message
+                }
+              >
+                {done ? (
+                  'Replay conversation'
+                ) : (
+                  <svg
+                    width="38"
+                    height="28"
+                    viewBox="0 0 38 28"
+                    aria-hidden="true"
+                  >
+                    {typing ? (
+                      <path
+                        stroke="#919196"
+                        d="M10 13v2m4.5-6v10m4.5-13v16m4.5-13v10m4.5-6v2"
                       />
-                      <path d="M16 24V8m-7 7 7-7 7 7" strokeWidth="2.5" />
-                    </>
-                  )}
-                </svg>
-              </>
-            )}
-          </button>
+                    ) : (
+                      <>
+                        <rect
+                          width="38"
+                          height="28"
+                          rx="14"
+                          fill="#0091ff"
+                          stroke="none"
+                        />
+                        <path
+                          d="M19 20.5V7.5m-5.5 5.5L19 7.5l5.5 5.5"
+                          strokeWidth="2.5"
+                        />
+                      </>
+                    )}
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       {panel === 'messages' && (

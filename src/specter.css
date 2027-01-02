@@ -39,7 +39,7 @@
 }
 .chat-circle,
 .chat-person span:last-child,
-.chat-send,
+.chat-draft,
 .chat-actions {
   background: linear-gradient(145deg, #232326, #1e1e20);
   box-shadow:
@@ -94,12 +94,17 @@
 .chat-details {
   padding: 0.6rem 0.7rem 0;
 }
+.chat-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: calc(clamp(16rem, 37svh, 20rem) + 6rem);
+}
 .chat-log {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
   padding: 0.75rem 1rem;
-  height: clamp(16rem, 37svh, 20rem);
+  min-height: 0;
   scrollbar-color: #666 transparent;
   scrollbar-width: thin;
   overflow-y: auto;
@@ -172,36 +177,48 @@
   align-items: end;
   padding-top: 0.25rem;
 }
-.chat-send {
+.chat-draft {
   flex: 1;
   display: grid;
   align-items: center;
-  grid-template-columns: 1fr 32px;
+  grid-template-columns: 1fr 44px;
   min-height: 44px;
-  padding: 0.42rem 0.42rem 0.42rem 0.92rem;
-  gap: 0.35rem;
+  padding-inline: 0.95rem 0.2rem;
+  gap: 0.4rem;
   border-radius: 1.4rem;
-  text-align: left;
+  background: #38383c;
 }
-.chat-send span {
+.chat-draft span {
   grid-area: 1/1;
+  padding-block: 0.55rem;
 }
-.chat-sizer {
-  visibility: hidden;
+.chat-compose .chat-circle {
+  background: #38383c;
 }
-.chat-send[aria-disabled='true'] {
+.chat-draft:has([aria-disabled='true']) {
   color: #aaaab1;
-  cursor: default;
 }
-.chat-send svg {
+.chat-send {
   grid-area: 1/2;
   align-self: end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 1.4rem;
 }
-.chat-send .chat-replay {
-  grid-column: 1/-1;
-  color: #71baff;
+.chat-compose button:disabled,
+.chat .chat-draft .chat-send[aria-disabled='true'] {
+  outline: none;
+  pointer-events: none;
+}
+.chat-draft button.chat-replay {
+  grid-area: 1/1/2/3;
+  min-height: 44px;
+  color: #83c8ff;
   font-weight: 600;
   text-align: center;
+  border-radius: 1.4rem;
 }
 .chat-actions {
   display: grid;
@@ -225,7 +242,7 @@
 .chat-inbox > strong {
   font-size: 1.7rem;
 }
-.chat-inbox button {
+.chat .chat-inbox button {
   text-align: left;
   color: #a3a3aa;
   padding-inline: 0;
@@ -236,10 +253,18 @@
   display: block;
   color: white;
 }
-.chat button:enabled:hover:not([aria-disabled='true']) {
-  filter: brightness(1.24);
+.chat button:hover {
+  color: inherit;
 }
-.chat :is(button, .chat-log, a):focus-visible {
+.chat-draft button.chat-send {
+  color: white;
+}
+@media (hover: hover) {
+  .chat-send[aria-disabled='false']:hover rect {
+    fill: #27a6ff;
+  }
+}
+.chat :is(button:not([aria-disabled='true']), .chat-log, a):focus-visible {
   outline: 2px solid #8acaff;
   outline-offset: -2px;
 }
@@ -259,14 +284,14 @@
     max-width: 92%;
     padding: 0.45rem 0.7rem;
   }
-  .chat-send {
-    padding-inline: 0.65rem 0.3rem;
+  .chat-draft {
+    padding-inline: 0.65rem 0.1rem;
     gap: 0.2rem;
   }
 }
 @media (max-height: 700px) {
-  .paper-text .chat-log {
-    height: clamp(9rem, 26svh, 13rem);
+  .paper-text .chat-body {
+    height: calc(clamp(9rem, 26svh, 13rem) + 6rem);
   }
   .paper-text .chat-date {
     display: none;
@@ -289,6 +314,9 @@
   }
   .typing i:nth-child(3) {
     animation-delay: 240ms;
+  }
+  .chat-send rect {
+    transition: fill 140ms ease-out;
   }
   .chat-send svg {
     transition: scale 120ms ease-out;
