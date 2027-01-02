@@ -20,9 +20,8 @@
 <meta name="twitter:image:alt" content="Brandon Mai, Software Engineer @ Shopify, with a yellow umbrella and logos for Shopify and theScore." />
 <link rel="icon" type="image/svg+xml" href="/blue-horn.svg" />
 <link rel="stylesheet" href="/src/intro.css" />
-<div id="intro" role="status">
+<div id="intro" role="region" aria-label="Welcome">
   <script>if (['/quick', '/pub', '/outside'].includes(location.pathname)) document.getElementById('intro').hidden = true</script>
-  <a id="intro-quick" class="mode-switch" href="/quick">Simplified Mode</a>
   <div class="intro-art" aria-hidden="true">
     <video muted playsinline preload="none" width="1920" height="1080" src="/src/assets/umbrella.mp4"></video>
   </div>
@@ -57,6 +56,10 @@
     <use href="#m"/><use href="#a" x="40"/><use href="#i" x="65"/>
   </g>
 </svg>
+  <nav aria-label="Choose a portfolio view">
+    <a id="intro-quick" href="/quick">Simplified Mode</a>
+    <a id="intro-world" href="/outside">Explore the World</a>
+  </nav>
 </div>
 <div id="root" inert></div>
 <section id="startup-help" aria-labelledby="profile-name">

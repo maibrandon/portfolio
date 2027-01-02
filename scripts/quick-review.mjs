@@ -10,6 +10,23 @@ try {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {})
     try {
+      // Even a stalled scene must leave both choices available past the old timeout.
+      const welcome = await browser.newPage({
+        viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+        reducedMotion: 'reduce',
+      })
+      await welcome.route('**/Stage-*.js', route => route.abort())
+      await welcome.goto(origin)
+      await welcome.waitForTimeout(6200)
+      await welcome.locator('#intro-quick').tap()
+      await welcome.locator('.quick').waitFor()
+      assert.equal(welcome.url(), origin + 'quick')
+      await welcome.goto(origin)
+      await welcome.locator('#intro-world').press('Enter')
+      await welcome.waitForSelector('#intro', { state: 'detached' })
+      assert.equal(welcome.url(), origin + 'outside')
+      await welcome.close()
+
       for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) {
         const touch = width < 1024
         console.log(engine.name(), width, height)
@@ -27,6 +44,7 @@ try {
         const track = page.locator('#project-track')
         await track.waitFor()
         await page.evaluate(() => document.fonts.ready)
+        await page.locator(".quick").evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
         const count = width < 761 ? 1 : width < 1251 ? 2 : 3
         const total = await track.locator('article').count()
         const status = page.locator('.project-controls [role=status]')

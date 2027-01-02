@@ -56,7 +56,7 @@ async function check(failure) {
         failure === 'canvas' ? '2d' : 'webgl',
       )
     }
-    if (failure !== 'download-404') await page.goto(url)
+    if (failure !== 'download-404') await page.goto(url + 'outside')
     await page.getByText(new RegExp('Reference ' + failure + ' ·')).waitFor()
     await page.locator('main .mode-switch').click()
     await page.locator('.quick').waitFor()
@@ -64,8 +64,11 @@ async function check(failure) {
     await page.getByRole('button', { name: 'Experience', exact: true }).click()
     await page.waitForURL('**/quick#experience')
     await page.locator('main .mode-switch').click()
+    // Switching from Experience opens its book over the recovery panel.
+    await page.locator('.reading').waitFor()
+    await page.keyboard.press('Escape')
     await page.getByText('Reload the pub').click()
-    await page.waitForSelector('.invitation')
+    await page.waitForSelector('.scene canvas')
     await page.waitForSelector('#intro', { state: 'detached' })
     assert.equal(await page.locator('.scene-recovery').count(), 0)
     assert.ok(
@@ -87,6 +90,7 @@ async function checkResume() {
     await session.send('Page.setWebLifecycleState', { state: 'frozen' })
     await new Promise((resolve) => setTimeout(resolve, 4200))
     await session.send('Page.setWebLifecycleState', { state: 'active' })
+    await page.locator('#intro-world').click()
     await page.waitForSelector('#intro', { state: 'detached' })
     await page.locator('.scene-link').click()
     await page.locator('.scene-link', { hasText: 'Outside' }).waitFor()

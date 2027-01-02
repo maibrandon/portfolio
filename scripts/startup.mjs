@@ -62,6 +62,8 @@ try {
         await page.addInitScript(observe)
         const cdp = await page.context().newCDPSession(page)
         await page.goto('http://localhost:5174/')
+        if (await page.locator('#intro-world').count())
+          await page.locator('#intro-world').click()
         await page.waitForFunction(
           () => window.firstInstance && !document.querySelector('#intro'),
           null,
