@@ -288,10 +288,11 @@
 }
 @media (max-height: 500px) {
   .reading {
-    padding-block: 60px 50px;
+    --footer-space: max(50px, calc(env(safe-area-inset-bottom) + 47px));
+    padding-block: 60px var(--footer-space);
   }
   .reading .playbook {
-    max-height: calc(100dvh - 110px);
+    max-height: calc(100dvh - 60px - var(--footer-space));
   }
   .is-quick {
     --switch-clearance: max(47px, calc(env(safe-area-inset-bottom) + 44px));

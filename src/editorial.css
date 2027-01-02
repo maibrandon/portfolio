@@ -23,7 +23,7 @@
   background: var(--paper);
   color: var(--ink);
   scrollbar-color: #777 transparent;
-  padding-inline: 5vw;
+  padding-inline: max(5vw, env(safe-area-inset-left)) max(5vw, env(safe-area-inset-right));
   font: 440 clamp(1rem, 1.17vw, 1.2rem)/1.52 var(--family);
 }
 .is-quick .poster {

@@ -300,6 +300,13 @@
   inset: 0;
   backface-visibility: hidden;
 }
+/* WebKit can paint a mirrored scrolling layer through the paper.
+   Only a moving sheet needs both faces. Keep hidden pages measurable. */
+.sheet:not(.turning, .turned) > .leaf + .leaf,
+.sheet.turned:not(.turning) > .leaf:first-child,
+.spread:not(:has(.turning)) .leaf[inert] {
+  visibility: hidden;
+}
 .sheet > .leaf:not([inert]) {
   pointer-events: auto;
 }
@@ -558,6 +565,7 @@
     --page-height: calc(100dvh - 86px);
     height: var(--page-height);
     width: min(94vw, calc(var(--page-height) * 1.88));
+    max-width: calc(100% - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
     padding: 7px;
     font:
       440 1rem/1.45 var(--family);
