@@ -265,3 +265,93 @@ export function buildingOpacity(
   const t = Math.max(0, Math.min(1, overlap / 2))
   return 1 - t * t * (3 - 2 * t)
 }
+
+// Background pedestrians keep every visible street busy: both side streets
+// (inner and outer sidewalks, north and south of Dundas), the north street,
+// and the far Dundas sidewalks beyond the pub block. Segments stop short of
+// intersections so nobody walks through traffic; they turn at the ends.
+// axis 'x' walks along X at fixed Z; axis 'z' walks along Z at fixed X.
+const backgroundSegments: ['x' | 'z', number, number, number, number][] = [
+  // Side streets, inner sidewalks between the north street and Dundas.
+  ['z', -21.3, -19, 6, 2],
+  ['z', 21.3, -19, 6, 2],
+  // Side streets, outer sidewalks on the same stretch.
+  ['z', -30.2, -18, 5, 1],
+  ['z', 30.2, -18, 5, 1],
+  // Side streets south of Dundas, beside the park.
+  ['z', -21.3, 19, 38, 1],
+  ['z', 21.3, 19, 38, 1],
+  ['z', -30.2, 19, 36, 1],
+  ['z', 30.2, 19, 36, 1],
+  // Side streets north of the north street.
+  ['z', -30.2, -41, -29.5, 1],
+  ['z', 30.2, -41, -29.5, 1],
+  // North street: south sidewalk beyond the gardens, north sidewalk across.
+  ['x', -19.3, -44, -32, 2],
+  ['x', -19.3, 32, 44, 2],
+  ['x', -28.7, -18, 18, 1],
+  ['x', -28.7, -44, -32, 1],
+  ['x', -28.7, 32, 44, 1],
+  // Far Dundas sidewalks, beyond the side streets.
+  ['x', 6.4, -48, -32, 1],
+  ['x', 6.4, 32, 48, 1],
+  ['x', 18.4, -48, -32, 1],
+  ['x', 18.4, 32, 48, 1],
+]
+const backgroundCoats = [
+  '#b22d36',
+  '#428699',
+  '#c47929',
+  '#884778',
+  '#307678',
+  '#325d85',
+  '#6b4769',
+  '#a84535',
+  '#426581',
+  '#80975a',
+]
+const backgroundScarves = [
+  '#fff2c8',
+  '#ffd367',
+  '#9f283b',
+  '#ffedc9',
+  '#ffc551',
+  '#ffe9b8',
+  '#ef9255',
+  '#d0ded1',
+  '#f4e3c9',
+  '#f8dbbf',
+]
+const backgroundSkins = [
+  '#d58a58',
+  '#f6bd91',
+  '#8f5036',
+  '#ecb184',
+  '#e8a678',
+  '#ac663e',
+  '#efbe98',
+  '#ca8766',
+  '#f6bc92',
+  '#f5c298',
+]
+export const backgroundWalkers = backgroundSegments.flatMap(
+  ([axis, fixed, from, to, count], segment) =>
+    Array.from({ length: count }, (_, i) => {
+      const index = segment * 2 + i
+      const length = to - from
+      return {
+        axis,
+        // Offset each walker slightly from the segment centre line so
+        // neighbours pass on their own side of the sidewalk.
+        fixed: fixed + (i % 2 ? 0.42 : -0.42),
+        from,
+        to,
+        phase: ((i + 0.5) / count) * 2 * length + segment * 3.7,
+        speed: 1.25 + ((index * 37) % 5) * 0.11,
+        size: 0.86 + ((index * 29) % 4) * 0.04,
+        coat: backgroundCoats[index % backgroundCoats.length],
+        scarf: backgroundScarves[index % backgroundScarves.length],
+        skin: backgroundSkins[index % backgroundSkins.length],
+      }
+    }),
+)
