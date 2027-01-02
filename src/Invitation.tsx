@@ -12,11 +12,28 @@ export function Invitation({ bubble }: Props) {
   const [index, setIndex] = useState(0)
   const line = dialogue[index]
   useEffect(() => {
-    const timer = setTimeout(
-      () => setIndex((i) => (i + 1) % dialogue.length),
-      line.duration,
-    )
-    return () => clearTimeout(timer)
+    const pref = matchMedia('(prefers-reduced-motion: reduce)')
+    let timer: number
+    function update() {
+      clearTimeout(timer)
+      if (pref.matches) {
+        setIndex(dialogue.length - 1)
+        return
+      }
+      if (document.hidden) return
+      timer = window.setTimeout(
+        () => setIndex((i) => (i + 1) % dialogue.length),
+        line.duration,
+      )
+    }
+    update()
+    pref.addEventListener('change', update)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      clearTimeout(timer)
+      pref.removeEventListener('change', update)
+      document.removeEventListener('visibilitychange', update)
+    }
   }, [line])
   return (
     <div

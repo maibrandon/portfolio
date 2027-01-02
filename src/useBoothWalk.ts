@@ -56,6 +56,18 @@ function rig(root: Group, p: Person) {
     drink,
     fill,
     handle,
+    respond(partner: Person, t: number, speaking: boolean) {
+      const look = smooth(t / 0.62) - smooth((t - 3.6) / 0.8)
+      const target = Math.atan2(partner.x - p.x, partner.z - p.z)
+      const glance = turn(yaw + headRest, target, 1) - yaw - headRest
+      neck.rotation.y =
+        headRest + look * Math.max(-0.65, Math.min(0.65, glance))
+      const beat = t - (speaking ? 0.75 : 2.2)
+      const emphasis = smooth(beat / 0.42) - smooth((beat - 0.96) / 0.56)
+      neck.rotation.x =
+        emphasis * (speaking ? -0.085 : 0.12 * Math.sin(beat * 8))
+      other.rotation.x = armRest - (speaking ? 0.44 : 0.16) * emphasis
+    },
     sip(time: number, remaining: number) {
       const { lift, tilt, level } = sipPose(time, remaining)
       const forward = 0.52 * scale + 0.12 * tilt
@@ -199,6 +211,37 @@ export function useBoothWalk(paused: boolean) {
         start + (index === 0 ? 0.6 : index === 4 ? 16 : 11),
       )
       const { sips, departure } = round(index)
+      // Leave the neck and hands free for sips, chair moves and walks.
+      for (let at = 0.25; at + 4.4 < departure; at += 8.5) {
+        const available = guests.filter(
+          (g) =>
+            !sips.some(
+              (s) =>
+                s.name === g.p.name &&
+                s.start < at + 4.4 &&
+                s.start + sipDuration > at,
+            ),
+        )
+        if (available.length < 2) continue
+        const i = (index + Math.floor(at / 8.5)) % available.length
+        const a = available[i],
+          b = available[(i + 1) % available.length]
+        const beat = { time: 0 }
+        timeline.to(
+          beat,
+          {
+            time: 4.4,
+            duration: 4.4,
+            ease: 'none',
+            onUpdate() {
+              a.respond(b.p, beat.time, true)
+              b.respond(a.p, beat.time, false)
+              invalidate()
+            },
+          },
+          start + at,
+        )
+      }
       for (const sip of sips) {
         const friend = guests.find((g) => g.p.name === sip.name)!
         const timer = { time: 0 }
