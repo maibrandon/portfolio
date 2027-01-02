@@ -164,9 +164,6 @@
   padding: 4.5rem 0;
   border-top: 1px solid #9c643b66;
 }
-.quick section:last-child {
-  min-height: 100dvh;
-}
 .quick section > h2 {
   font:
     italic clamp(2.2rem, 4vw, 3.4rem)/1.1 Georgia,

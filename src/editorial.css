@@ -102,6 +102,14 @@
   max-width: 44rem;
   margin-inline: auto;
 }
+/* About is the last section: end at its content, socials aligned to the text. */
+.quick section:last-child {
+  padding-bottom: 2.5rem;
+}
+.quick #about .profiles {
+  max-width: 44rem;
+  margin: 2rem auto 0;
+}
 .quick #experience article + article {
   border-color: #20202044;
   margin-top: 2.5rem;
