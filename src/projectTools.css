@@ -23,7 +23,7 @@
 .gym-demo {
   margin-block: 1.35rem;
 }
-.project-tool:not(.demo-specter, .demo-sleep),
+.project-tool:not(.demo-specter, .demo-sleep, .demo-pub),
 .gym-demo {
   isolation: isolate;
   position: relative;
@@ -40,7 +40,7 @@
     inset 0 0 0 1px #2020201f,
     0 6px 16px -10px #20202029;
 }
-.project-tool:not(.demo-specter, .demo-sleep)::before,
+.project-tool:not(.demo-specter, .demo-sleep, .demo-pub)::before,
 .gym-demo::before {
   content: '';
   position: absolute;
@@ -432,7 +432,40 @@
   color: #223b52;
 }
 .story .project-tool.demo-pub {
-  background: #f1dac2;
+  padding: 0;
+  overflow: hidden;
+  background: #090503;
+}
+.pub-intro {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.pub-intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 82% center;
+}
+.pub-intro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 30%, #090503bb 65%, #090503ed);
+}
+.pub-intro img {
+  position: absolute;
+  z-index: 1;
+  width: 40%;
+  top: 50%;
+  right: 5%;
+  transform: translateY(-50%) rotate(-6deg);
+}
+.story .pub-intro:focus-visible {
+  outline: 3px solid #ffda59;
+  outline-offset: -4px;
 }
 .story .gym-demo {
   background: #1c1d1b;

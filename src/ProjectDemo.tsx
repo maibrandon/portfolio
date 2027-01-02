@@ -1,3 +1,4 @@
+import { PubIntro } from './PubIntro'
 import { useRef, useState } from 'react'
 import { MaiSleep } from './MaiSleep'
 import { Specter } from './Specter'
@@ -139,7 +140,7 @@ function Study() {
   )
 }
 
-const demos = { anki: Study, specter: Specter, sleep: MaiSleep }
+const demos = { pub: PubIntro, anki: Study, specter: Specter, sleep: MaiSleep }
 export function ProjectDemo({ demo }: { demo: NonNullable<Story['demo']> }) {
   if (demo === 'gyms') return <GymComparison />
   const Demo = demos[demo]
