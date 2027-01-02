@@ -150,3 +150,12 @@ Enforced by `tests/architecture.test.mjs` in CI (`npm run check:architecture`, a
 - **Pure modules stay pure.** Data and logic modules (stories, experience, world, district/room plans, stroll, dialogue, projectTools, routing and paging helpers) import no React, Three.js, or GSAP and touch no DOM. They are shared by both modes and unit-tested directly.
 - **Simplified Mode stays scene-free.** Nothing on the Simplified import path (QuickView, ProjectDemo, ProjectRow, CopyEmail, and the demo components) imports Three.js, GSAP, or scene components, so `/quick` never pays for the 3D world.
 - **File-size budget.** New files stay under 600 lines. Existing larger files are capped at their current size in the test — they may shrink, never grow; lower the cap when you split one.
+
+### Simplified browser review
+
+After building, run `node scripts/quick-review.mjs` with Chrome installed
+and playwright-core on NODE_PATH as for profiling. Install the matching
+WebKit browser with `playwright-core install webkit`. The checks workflow
+pins the browser tooling outside the application dependencies. It saves
+Projects screenshots for seven days. These are browser emulations. Review
+safe areas, swipe conflicts, text scaling and browser chrome on hardware.
