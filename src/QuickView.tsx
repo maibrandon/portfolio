@@ -4,6 +4,7 @@ import { ProjectRow } from './ProjectRow'
 import { Fragment, useLayoutEffect, useRef, type RefObject } from 'react'
 import { readingPosition } from './readingPosition'
 import { activeSection } from './activeSection'
+import type { Story } from './stories'
 import { people } from './world'
 
 import { ExperienceEntry, StoryEntry, Umbrella, SocialLinks } from './Playbook'
@@ -15,6 +16,23 @@ export const sections = [
   'Interests',
   'About',
 ].map((name) => people.find((p) => p.section === name)!)
+
+// Keep the source text intact, including when a metric is edited or removed.
+function highlightOutcomes(text: string) {
+  return text.split(/(60s → 3s|19 retail teams|3x|500K\+ users|27%\+|32%)/).map(
+    (part, i) => i % 2 ? <strong key={i}>{part}</strong> : part,
+  )
+}
+
+function editorialAbout(story: Story): Story {
+  return {
+    ...story,
+    title: story.title?.replace(' 👋', ''),
+    paragraphs: story.paragraphs.map(part =>
+      typeof part === 'string' ? part.replace(' 🛍️', '') : part,
+    ),
+  }
+}
 
 export function QuickView({
   destination,
@@ -178,9 +196,11 @@ export function QuickView({
                 {pages.flat().map((entry) => (
                   <article key={entry.title ?? section}>
                     {'company' in entry ? (
-                      <ExperienceEntry role={entry} />
+                      <ExperienceEntry role={entry} formatPoint={highlightOutcomes} />
                     ) : (
-                      <StoryEntry story={entry} />
+                      <StoryEntry
+                        story={section === 'About' ? editorialAbout(entry) : entry}
+                      />
                     )}
                   </article>
                 ))}
