@@ -42,16 +42,7 @@ export function Invitation({ bubble }: Props) {
       data-speaker={line.speaker}
       aria-hidden="true"
     >
-      <span key={index}>
-        {line.text}
-        {'pause' in line && (
-          <i className="pause">
-            <b />
-            <b />
-            <b />
-          </i>
-        )}
-      </span>
+      <span key={index}>{line.text}</span>
     </div>
   )
 }
