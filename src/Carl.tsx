@@ -42,8 +42,8 @@ export function Carl() {
         rotation-y={-1.42}
         scale={1.8}
       >
+        <FriendLegs barney />
         <StaticParts>
-          <FriendLegs barney />
           <mesh geometry={coat} castShadow receiveShadow>
             <meshStandardMaterial map={shirt} />
           </mesh>

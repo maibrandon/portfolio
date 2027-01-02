@@ -1,3 +1,7 @@
+import { Wendy } from './Wendy'
+import { Features } from './FriendModel'
+import { ball, cyl, row } from './parts'
+import { StaticParts } from './StaticParts'
 import { DartGame } from './DartGame'
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -6,7 +10,15 @@ import { gsap } from 'gsap'
 import { ServingGlass } from './ServingGlass'
 import { WinterFigure } from './Neighbours'
 import { walkers } from './districtPlan'
-import { booths, jukebox, bar, dartTable, darts, chairRadius } from './roomPlan'
+import {
+  loungeTables,
+  booths,
+  jukebox,
+  bar,
+  dartTable,
+  darts,
+  chairRadius,
+} from './roomPlan'
 import { notes } from './noteTextures'
 
 function MusicNotes() {
@@ -89,21 +101,98 @@ function Regular({
         seated
         person={{ ...walkers[outfit], pose: 'cup' }}
         cup={
-          <group name="pint" scale={0.72}>
-            <group position-y={-0.26}>
-              <ServingGlass />
+          index !== 2 &&
+          index !== 3 && (
+            <group name="pint" scale={0.72}>
+              <group position-y={-0.26}>
+                <ServingGlass />
+              </group>
             </group>
-          </group>
+          )
         }
       />
     </group>
   )
 }
+// Batch the seated bodies together. Only the heads move in conversation.
+const diners = [
+  ['#88483d', '#edbc91', '#5d3221'],
+  ['#236059', '#ad704c', '#271c21'],
+  ['#535378', '#e9ac81', '#291a19'],
+  ['#b57734', '#cb8459', '#633623'],
+]
+function Lounge() {
+  const seats = diners.map((_, i) => {
+    const [x, z] = loungeTables[1 + Math.floor(i / 2)]
+    const side = i % 2 ? -1 : 1
+    return {
+      x: x + (side * chairRadius * Math.sqrt(3)) / 2,
+      z: z - chairRadius / 2,
+      yaw: -side * 1.28,
+    }
+  })
+  return (
+    <>
+      <StaticParts>
+        {seats.map(({ x, z, yaw }, i) => {
+          const [shirt, skin] = diners[i]
+          return (
+            <group key={i} position={[x, 1.15, z]} rotation-y={yaw}>
+              {ball(0, 0.5, 0, 0.455, 0.76, 0.37, shirt)}
+              {row(2, (j) => (
+                <group position-x={j ? 0.21 : -0.21}>
+                  {ball(0, 0.12, 0.35, 0.18, 0.17, 0.52, '#242336')}
+                  {cyl(0, -0.4, 0.71, 0.16, 1, '#242336')}
+                  {ball(0, -0.94, 0.79, 0.19, 0.13, 0.27, '#231814')}
+                  <group
+                    rotation-x={-0.65}
+                    position={[j ? 0.18 : -0.18, 0.64, 0.24]}
+                  >
+                    {ball(0, 0, 0, 0.16, 0.43, 0.16, shirt)}
+                    {ball(0, -0.36, 0, 0.14, 0.15, 0.14, skin)}
+                  </group>
+                </group>
+              ))}
+              {cyl(0, 0.66, 0.94, 0.15, 0.42, '#bf702d')}
+              {cyl(0, 0.88, 0.94, 0.15, 0.04, '#ffe6ba')}
+            </group>
+          )
+        })}
+      </StaticParts>
+      {seats.map(({ x, z, yaw }, i) => {
+        const [, skin, hair] = diners[i]
+        return (
+          <group key={i} position={[x, 2.56, z]} rotation-y={yaw}>
+            <group name={'diner-' + i} scale={1.33}>
+              <StaticParts>
+                <Features skin={skin} hair={hair} />
+                {ball(0, 0.21, -0.07, 0.418, 0.29, 0.39, hair)}
+                {ball(-0.09, 0.24, 0.18, 0.29, 0.11, 0.19, hair)}
+                {ball(
+                  0,
+                  i % 2 ? 0.1 : -0.08,
+                  -0.22,
+                  0.38,
+                  i % 2 ? 0.29 : 0.48,
+                  0.24,
+                  hair,
+                )}
+              </StaticParts>
+            </group>
+          </group>
+        )
+      })}
+    </>
+  )
+}
+
 export function PubLife() {
   return (
     <>
       <MusicNotes />
       <DartGame />
+      <Wendy />
+      <Lounge />
       <group
         position={[dartTable[0], 0, dartTable[1]]}
         rotation-y={darts.chairAngle}
@@ -114,10 +203,10 @@ export function PubLife() {
       </group>
       {[0, 3].map((id, i) => (
         <group key={id} position={[booths[id][0], 0, booths[id][1]]}>
-          <group position={[-1.76, 0.72, 0.37]} rotation-y={1.48}>
+          <group position={[-1.76, 0.72, i ? -1.31 : 0.37]} rotation-y={1.48}>
             <Regular index={i * 2} />
           </group>
-          <group position={[1.76, 0.72, 0.58]} rotation-y={-1.71}>
+          <group position={[1.76, 0.72, i ? -1.31 : 0.58]} rotation-y={-1.71}>
             <Regular index={i * 2 + 1} />
           </group>
         </group>

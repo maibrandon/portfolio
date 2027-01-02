@@ -28,17 +28,19 @@ export function WinterCoat({
   person,
   children,
   walker,
+  inPark = false,
   pause,
 }: {
   children?: ReactNode
   person: Outfit
   walker?: RefObject<Group>
+  inPark?: boolean
   pause?: (value: boolean) => void
 }) {
   const { x, z, turn, size, pose } = person
   const walking = pose === 'walk' || pose === 'leash'
   const { root, body, marker, down } = usePickup(
-    pose === 'leash' ? 'park' : walking ? 'promenade' : 'shops',
+    inPark ? 'park' : walking ? 'promenade' : 'shops',
     walker,
     pause,
   )

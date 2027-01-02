@@ -335,6 +335,7 @@ function Lamp() {
 }
 
 function Banquette({ x, z, yaw = 0 }: { x: number; z: number; yaw?: number }) {
+  const menuZ = x === booths[3][0] && z === booths[3][1] ? 1.7 : -1.7
   return (
     <group position={[x, 0, z]} rotation-y={yaw}>
       {row(2, (i) => (
@@ -354,8 +355,8 @@ function Banquette({ x, z, yaw = 0 }: { x: number; z: number; yaw?: number }) {
       <group position-y={1.95}>
         <Candle />
       </group>
-      {box(0, 2, -1.7, 0.75, 0.12, 0.44, trim)}
-      {box(0, 2.43, -1.7, 0.63, 0.86, 0.14, '#f9ddb1')}
+      {box(0, 2, menuZ, 0.75, 0.12, 0.44, trim)}
+      {box(0, 2.43, menuZ, 0.63, 0.86, 0.14, '#f9ddb1')}
     </group>
   )
 }

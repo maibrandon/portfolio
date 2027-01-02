@@ -1,3 +1,5 @@
+import { serverRig } from './Wendy'
+import { servicePeriod } from './wendyPath'
 import { entranceDuration } from './tracyPath'
 import { animateDarts } from './DartGame'
 import { barService, counterPosition } from './barService'
@@ -133,7 +135,7 @@ function rig(root: Group, p: Person) {
 }
 
 // A single clock owns the aisle, the movable chairs and Carl's handoff.
-// Timeline gaps schedule no renders. No trip repeats while the room is mounted.
+// The guests order once per visit. Wendy continues her rounds.
 export function useBoothWalk(paused: boolean) {
   const root = useRef<Group>(null!)
   const game = useRef<ReturnType<typeof animateDarts> | null>(null)
@@ -161,6 +163,23 @@ export function useBoothWalk(paused: boolean) {
       0,
     )
     animateRegulars(group, timeline, invalidate)
+    const serve = serverRig(group)
+    const shift = { time: 0 }
+    serve(0)
+    timeline.to(
+      shift,
+      {
+        time: servicePeriod,
+        duration: servicePeriod,
+        repeat: -1,
+        ease: 'none',
+        onUpdate() {
+          serve(this.totalTime())
+          invalidate()
+        },
+      },
+      0,
+    )
     game.current = animateDarts(group, invalidate)
     motion.current = timeline
     let start = 0
@@ -177,7 +196,7 @@ export function useBoothWalk(paused: boolean) {
             invalidate()
           },
         },
-        start + (index === 0 ? 0.6 : 11),
+        start + (index === 0 ? 0.6 : index === 4 ? 16 : 11),
       )
       const { sips, departure } = round(index)
       for (const sip of sips) {
@@ -238,7 +257,7 @@ export function useBoothWalk(paused: boolean) {
               grip +
               0.32 * grip * (1 - smooth((t - 2.78) / 0.56))
             for (const g of guests) g.pose(guest.p, frame, carry, reach)
-            if (t >= -2.6) carl.pour(t)
+            if (t >= -2.6 && t <= 2.35) carl.pour(t)
             if (name === 'Ted')
               counter.z -= 0.49 * (1 - smooth((t + 3.45) / 0.72))
             // Hold the glass above the lip until the guest has turned away.
@@ -292,12 +311,16 @@ export function useBoothWalk(paused: boolean) {
         invalidate()
       } else {
         if (timeline.time() === 0) arrival(root.current).place(0)
-        timeline.paused(paused)
+        timeline.paused(paused || document.hidden)
       }
     }
     update()
     pref.addEventListener('change', update)
-    return () => pref.removeEventListener('change', update)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      pref.removeEventListener('change', update)
+      document.removeEventListener('visibilitychange', update)
+    }
   }, [paused, invalidate])
   return root
 }
@@ -309,6 +332,7 @@ function animateRegulars(
   invalidate: () => void,
 ) {
   regularDrinks.forEach(({ tenths, first, interval }, index) => {
+    if (index === 2 || index === 3) return // Wendy supplies these glasses.
     const patron = group.getObjectByName('regular-' + index)!
     const left = patron.getObjectByName('leftArm')!,
       right = patron.getObjectByName('rightArm')!
