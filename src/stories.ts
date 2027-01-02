@@ -35,6 +35,14 @@ export const about: Story[][] = [
       ],
     },
   ],
+  [
+    {
+      title: 'Let’s connect!',
+      paragraphs: [
+        'Want to chat about a project, an opportunity, or where to play badminton in Toronto? I’d love to hear from you!',
+      ],
+    },
+  ],
 ]
 
 export const projects: Story[][] = [
@@ -135,17 +143,6 @@ export const leadership: Story[][] = [
         'I had the privilege of serving as TMUCSA’s President during the 2024–2025 school year, leading over 50 executives across six different departments. My vision was to build a close-knit team where genuine friendships and lifelong memories could be made, and I’m incredibly grateful to have been able to do just that!',
         'I passed the torch the following year to focus more on my career, before returning in my final year to advise the club and serve as the Vice President of Corporate Relations.',
         'TMUCSA has played a huge role in making my university experience as memorable as it has been, and has undoubtedly shaped who I am today :)',
-      ],
-    },
-  ],
-]
-
-export const connect: Story[][] = [
-  [
-    {
-      title: 'Let’s connect!',
-      paragraphs: [
-        'Want to chat about a project, an opportunity, or where to play badminton in Toronto? I’d love to hear from you!',
       ],
     },
   ],

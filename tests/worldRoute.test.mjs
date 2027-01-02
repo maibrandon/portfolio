@@ -9,7 +9,6 @@ test('shared books open directly with a local exit to the booth', () => {
     'projects',
     'leadership',
     'interests',
-    'contact',
   ]) {
     const book = readWorld('/', '#' + id, null)
     assert.equal(worldUrl(book), '/pub#' + id)
@@ -35,6 +34,12 @@ test('one history entry keeps the origin across section changes and reloads', ()
     )
   }
 })
+test('legacy Contact links land on About', () => {
+  assert.equal(worldUrl(readWorld('/pub', '#contact', null)), '/pub#about')
+  assert.equal(worldUrl(readWorld('/', '#Contact', null)), '/pub#about')
+  assert.equal(transition(scene('Booth'), 'Contact'), null)
+})
+
 test('unknown links fall back safely and a copied hash wins over stale history', () => {
   assert.deepEqual(readWorld('/', '#removed', scene('Booth')), scene('Home'))
   assert.deepEqual(

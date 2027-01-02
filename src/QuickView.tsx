@@ -3,7 +3,7 @@ import streetcar from './assets/dundas.svg?inline'
 import { ProjectRow } from './ProjectRow'
 import { Fragment, useLayoutEffect, useRef, type RefObject } from 'react'
 import { readingPosition } from './readingPosition'
-import { people, contact } from './world'
+import { people } from './world'
 
 import { ExperienceEntry, StoryEntry, Umbrella, SocialLinks } from './Playbook'
 
@@ -13,8 +13,7 @@ export const sections = [
   'Leadership',
   'Interests',
   'About',
-  'Contact',
-].map((name) => [...people, contact].find((p) => p.section === name)!)
+].map((name) => people.find((p) => p.section === name)!)
 
 export function QuickView({
   destination,
@@ -35,12 +34,12 @@ export function QuickView({
     const top = (target?.offsetTop ?? 0) + (restore ? saved.current.offset : 0)
     const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches
     const preview =
-      motion && destination.fromWorld && destination.id === 'contact'
+      motion && destination.fromWorld && destination.id === 'about'
     const smooth = motion && !initial.current
     initial.current = false
     let frame = 0
     if (preview && target) {
-      // Let the header appear during the fade, then sweep to Contact at a
+      // Let the header appear during the fade, then sweep to About at a
       // fixed duration regardless of document length or screen size.
       const start = performance.now() + 180
       const step = (now: number) => {
@@ -177,7 +176,7 @@ export function QuickView({
                   </article>
                 ))}
               </Layout>
-              {section === 'Contact' && (
+              {section === 'About' && (
                 <>
                   <SocialLinks className="profiles" />
                   <img className="horn" src="/blue-horn.svg" alt="" />

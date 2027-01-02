@@ -14,7 +14,7 @@ Vite writes a static site to dist. No API keys, backend, external assets or gene
 
 ## Editing the world
 
-- Section assignments live in src/world.ts and display order in src/QuickView.tsx. The root plays the intro. /outside opens the street and /pub the booth. Home in navigation goes to the booth. The internal Home scene key means the street. Contact opens /quick#contact. The other sections have /pub#section and /quick#section links. Check Back, Forward, reload and the original camera after closing a book.
+- Section assignments live in src/world.ts and display order in src/QuickView.tsx. The root plays the intro. /outside opens the street and /pub the booth. Home in navigation goes to the booth. The internal Home scene key means the street. About in navigation opens /quick#about at the bottom of Simplified Mode, where the connect copy and social links live; legacy #contact links land on About. The other sections have /pub#section and /quick#section links. Check Back, Forward, reload and the original camera after closing a book.
 - For a decorative object, export a GLB from Blender with the pivot at its base. Place it in public/models and add an entry to props, for example `{scene:'booth',url:'/models/cup.glb',position:[0.5,1.88,2],scale:1}`. Y points up. Add `section:'Interests'` to make it open that existing section. Use a matching HTML action for new destinations.
 - The interactive pub stays at the origin. Edit the two neighboring storefronts in `src/block.ts`. To replace the bookshop, change its entry to `{ x: -13, z: 0, url: '/models/shop.glb', scale: 1 }`. Use a ground-level pivot centered on the footprint, face +Z, and aim for a footprint of 12 × 7 world units. The sidewalk starts at Z = 3. Use the existing street props list in `src/world.ts` for additional interactive objects. The shop windows and neighboring doors are decorative.
 - Replace Figure inside Guest in src/Interior.tsx with a Suspense-wrapped Model using your GLB. Keep Guest for positioning, pointer events and hover feedback. Import Model from src/SceneProps.tsx. Model uses Drei useGLTF and Clone. Keep textures small, reuse materials and test on mobile. No GLB is bundled yet.
@@ -110,7 +110,7 @@ Tap a person to wave. Drag at least five CSS pixels to pick them up. The camera 
 
 ## Character Playbooks
 
-Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. Contact links to the bottom of Simplified Mode. Each book opens with a generated title page. Content starts on the facing page in a spread or after one turn in single-page mode.
+Start in `src/world.ts` to find the section and its data source. Ted opens About, Marshall opens Experience, Barney opens Projects, Robin opens Interests and Lily opens Leadership. About navigation links to the bottom of Simplified Mode; Ted’s book also carries the connect page. Each book opens with a generated title page. Content starts on the facing page in a spread or after one turn in single-page mode.
 
 Each inner array is one page. Add a new array for another page or place two short stories in one array. Keep titles unique within a page. The renderer in `src/Playbook.tsx` uses the company field to distinguish a role from a story.
 

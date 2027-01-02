@@ -25,10 +25,18 @@ import { Playbook } from './Playbook'
 import { lazy, Suspense, Component, type ReactNode } from 'react'
 import { startIntro } from './intro'
 
+// Legacy Contact links land on About, which now carries the connect copy.
+function quickId(id: string) {
+  return id.toLowerCase() === 'contact' ? 'about' : id
+}
 function currentWorld() {
   const route = readWorld(location.pathname, location.hash, history.state)
   // Keep legacy links working without adding a redirect to browser history.
-  if (route.page !== route.origin && location.pathname !== '/pub') {
+  if (
+    route.page !== route.origin &&
+    (location.pathname !== '/pub' ||
+      location.hash.slice(1).toLowerCase() !== route.page.toLowerCase())
+  ) {
     const url = new URL(worldUrl(route), location.origin)
     url.search = location.search
     history.replaceState(route, '', url)
@@ -44,6 +52,8 @@ if (skipIntro) {
   document.getElementById('startup-help')?.remove()
   document.getElementById('root')!.inert = false
 }
+if (direct && location.hash.slice(1).toLowerCase() === 'contact')
+  history.replaceState(null, '', editionUrl('/quick#about'))
 const reveal = skipIntro ? () => {} : startIntro()
 const Stage = lazy(async () => {
   try {
@@ -271,11 +281,12 @@ function App() {
   const [holding, setHolding] = useState(false)
   const [quick, setQuick] = useState(direct)
   const [loaded, setLoaded] = useState(!direct)
-  const [active, setActive] = useState(location.hash.slice(1))
+  const [active, setActive] = useState(quickId(location.hash.slice(1)))
   const [destination, jump] = useState({ id: active, fromWorld: false })
   const saved = useRef({ id: '', offset: 0 })
   const item = sections.find((p) => p.section === page)
-  function navigate(id: string, fromWorld = false) {
+  function navigate(rawId: string, fromWorld = false) {
+    const id = quickId(rawId)
     setActive(id)
     jump({ id, fromWorld })
   }
@@ -299,7 +310,7 @@ function App() {
   function switchMode() {
     if (quick) {
       const book = sections.find(
-        (p) => p.section !== 'Contact' && p.section.toLowerCase() === active,
+        (p) => p.section.toLowerCase() === active,
       )
       leaveQuick(
         book ? { ...scene('Booth'), page: book.section } : scene('Booth'),
@@ -311,6 +322,8 @@ function App() {
   useEffect(() => {
     function restore() {
       if (location.pathname === '/quick') {
+        if (location.hash.slice(1).toLowerCase() === 'contact')
+          history.replaceState(null, '', editionUrl('/quick#about'))
         navigate(location.hash.slice(1))
         setQuick(true)
       } else explore(currentWorld())
@@ -350,7 +363,7 @@ function App() {
         }
         go={(section) => {
           if (!quick && section === 'Home') return go('Booth')
-          if (!quick && page !== 'Home' && section !== 'Contact')
+          if (!quick && page !== 'Home' && section !== 'About')
             return go(section)
           // Explicit menu jumps always start at the section heading.
           saved.current = { id: '', offset: 0 }

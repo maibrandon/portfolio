@@ -3,7 +3,6 @@ import {
   projects,
   interests,
   leadership,
-  connect,
   type Story,
 } from './stories.ts'
 import { experience, type Role } from './experience.ts'
@@ -49,10 +48,6 @@ export const people: Person[] = [
     pages: leadership,
   },
 ]
-export const contact: Section = {
-  section: 'Contact',
-  pages: connect,
-}
 // The opening composition sits between the entrance and the full overview.
 export const openingProgress = 0.56
 export const boothProgress = 0.21
