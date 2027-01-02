@@ -52,3 +52,19 @@ test('shop roof drops approach the edge facing home', () => {
       -4,
   )
 })
+
+test('outer streets return to the pickup point without a central-block detour', () => {
+  for (const home of [
+    { x: 44, z: 6 },
+    { x: -30, z: -39 },
+    { x: 21, z: 35 },
+  ]) {
+    const drop = { ...home, x: home.x + 1 }
+    const near = returnRoute('district', home, drop)
+    assert.deepEqual(near.points, [home])
+    assert.equal(near.speed, 1.6)
+    const far = returnRoute('district', home, { x: 0, z: 0 })
+    assert.equal(far.points.at(-1), home)
+    assert.ok(far.far)
+  }
+})

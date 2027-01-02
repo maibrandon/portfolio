@@ -1,5 +1,5 @@
 export type Place = { x: number; z: number }
-export type Zone = 'shops' | 'promenade' | 'park'
+export type Zone = 'district' | 'shops' | 'promenade' | 'park'
 
 // X follows Dundas. Z increases from the holiday lights toward the south park.
 const zones = {
@@ -15,6 +15,17 @@ export function returnRoute(
   home: Place,
   drop: Place & { y?: number },
 ) {
+  // Outer sidewalks extend beyond the central block. Let groundRoute
+  // find obstacle detours without first pulling the walker into town.
+  if (zone === 'district') {
+    const distance = Math.hypot(home.x - drop.x, home.z - drop.z)
+    const far = distance > 6
+    return {
+      points: [home],
+      far,
+      speed: far ? Math.max(6, distance / 4) : 1.6,
+    }
+  }
   const { min, max, radius } = zones[zone]
   const far =
     drop.z < min ||
