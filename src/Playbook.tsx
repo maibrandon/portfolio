@@ -462,7 +462,7 @@ export function Playbook({
     )
     // On the opening spread, keyboard scrolling should reach the first entry.
     const target = first === 0 && step === 2 ? pages[1] : pages[0]
-    target?.focus({ preventScroll: true })
+    target?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
   }, [first, step, turn.hinge, paused])
   useLayoutEffect(() => {
     if (turn.hinge === null) return

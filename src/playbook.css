@@ -286,16 +286,9 @@
 .paper-text:focus-visible {
   outline: none;
 }
-.paper-text:focus-visible + footer .folio {
-  color: var(--blue, #214dc0);
-  text-decoration: underline 2px;
-  text-underline-offset: 0.2em;
-}
-.paper-text:focus-visible + footer .folio::before,
-.paper-text:focus-visible + footer .folio::after {
-  height: 2px;
-  background: currentColor;
-  forced-color-adjust: none;
+.paper-text:focus-visible {
+  outline: 2px solid var(--blue, #214dc0);
+  outline-offset: -6px;
 }
 /* A sheet keeps the same front and back for its entire lifetime.
    The transform has one timing curve across the spine. */
