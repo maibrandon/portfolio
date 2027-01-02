@@ -306,6 +306,17 @@
   .bubble:nth-child(n + 4) {
     animation: bubble-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .chat .bubble.sent:nth-child(n + 4) {
+    animation-delay: 90ms;
+    animation-fill-mode: backwards;
+  }
+  .chat .delivered {
+    animation: bubble-in 150ms ease-out 210ms backwards;
+  }
+  .chat .bubble.typing {
+    animation-delay: 320ms;
+    animation-fill-mode: backwards;
+  }
   .typing i {
     animation: typing 660ms ease-in-out alternate infinite;
   }

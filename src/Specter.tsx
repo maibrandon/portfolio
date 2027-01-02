@@ -57,7 +57,11 @@ export function Specter() {
 
   useEffect(() => {
     if (!typing) return
-    const timer = window.setTimeout(() => setVisible(visible + 1), 1350)
+    const isLastReply = visible === conversation.length * 2 - 1
+    const timer = window.setTimeout(
+      () => setVisible(visible + 1),
+      isLastReply ? 2250 : 1950,
+    )
     return () => window.clearTimeout(timer)
   }, [typing, visible])
 
