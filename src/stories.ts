@@ -9,7 +9,7 @@ export type Story = {
   repository?: string
   website?: string
   interview?: string
-  demo?: 'gyms' | 'anki' | 'specter' | 'sleep'
+  demo?: 'gyms' | 'anki' | 'specter' | 'pub' | 'sleep'
 }
 
 const github = 'https://github.com/maibrandon'
@@ -86,14 +86,15 @@ export const projects: Story[][] = [
   [
     {
       title: 'Brandon’s Pub',
+      demo: 'pub',
       subtitle: 'React · Three.js · GSAP',
       paragraphs: [
-        'In the website you’re on now, I built a world that you can explore! Can you find all the easter eggs? Here’s a few to start:',
+        'This website is a world you can explore! Can you find all the easter eggs? Here are a few to start:',
       ],
       bullets: [
-        'Simplified mode: located at the bottom left, here’s a no-frills way to learn more about me!',
-        'Outside: drag neighbours and strollers around the street, promenade, or park and drop them somewhere new. Tap someone and they’ll wave back!',
+        'Outside: drag neighbours around the street, promenade, or park and drop them somewhere new — tap one and they’ll wave back!',
         'In the pub: pick a guest to open their playbook, spin them around beside it, and throw a round of darts at the board!',
+        'Keep an eye out for the yellow umbrella — and wait for Barney to finish his sentence.',
       ],
       repository: repo('portfolio'),
     },

@@ -80,6 +80,7 @@ const cssOwners = {
   'gymComparison.css': ['GymComparison.tsx'],
   'maiSleep.css': ['MaiSleep.tsx'],
   'specter.css': ['Specter.tsx'],
+  'pubPreview.css': ['PubPreview.tsx'],
   'intro.css': [], // linked from index.html for the pre-bundle intro
 }
 
@@ -147,6 +148,7 @@ const quickPath = [
   'MaiSleep.tsx',
   'Specter.tsx',
   'GymComparison.tsx',
+  'PubPreview.tsx',
 ]
 
 test('Simplified Mode path stays scene-free', () => {

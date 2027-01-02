@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { MaiSleep } from './MaiSleep'
 import { Specter } from './Specter'
 import { GymComparison } from './GymComparison'
+import { PubPreview } from './PubPreview'
 import type { Story } from './stories'
 // Demo chrome styles are owned here, not by the dartboard: Simplified
 // Mode renders demos without loading the pub scene. See DEVELOPMENT.md.
@@ -139,7 +140,7 @@ function Study() {
   )
 }
 
-const demos = { anki: Study, specter: Specter, sleep: MaiSleep }
+const demos = { anki: Study, specter: Specter, pub: PubPreview, sleep: MaiSleep }
 export function ProjectDemo({ demo }: { demo: NonNullable<Story['demo']> }) {
   if (demo === 'gyms') return <GymComparison />
   const Demo = demos[demo]

@@ -1,0 +1,167 @@
+.pub-preview {
+  position: relative;
+  display: block;
+  margin-block: 1.35rem;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #17233b;
+  text-decoration: none;
+}
+.pub-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pub-sky {
+  fill: #17233b;
+}
+.pub-moon {
+  fill: #f4d32d;
+  opacity: 0.9;
+}
+.pub-block rect {
+  fill: #24334f;
+}
+.pub-windows rect {
+  fill: #f7c873;
+  opacity: 0.55;
+}
+.pub-house rect,
+.pub-house path {
+  fill: #6e3b2a;
+}
+.pub-house .pub-sign {
+  fill: #202020;
+}
+.pub-house text {
+  fill: #f4d32d;
+  font:
+    700 10px 'Inter Tight',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+.pub-house .pub-window {
+  fill: #f7c873;
+  opacity: 0.75;
+  transition: opacity 240ms ease;
+}
+.pub-house .pub-door-frame {
+  fill: #2b1a12;
+}
+.pub-house .pub-door {
+  fill: #8a4b32;
+  transform-origin: 168px 166px;
+  transition: transform 420ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.pub-knob {
+  fill: #f4d32d;
+}
+.pub-street {
+  fill: #20242e;
+}
+.pub-tracks rect {
+  fill: #4a5064;
+}
+.pub-streetcar rect {
+  fill: #b92430;
+}
+.pub-streetcar .pub-car-window {
+  fill: #ffe9b8;
+}
+.pub-streetcar text {
+  fill: #fff;
+  font:
+    700 9px 'Inter Tight',
+    Arial,
+    sans-serif;
+}
+.pub-streetcar circle {
+  fill: #14161c;
+}
+.pub-neighbour circle {
+  fill: #e6ac81;
+}
+.pub-neighbour-a path {
+  fill: #214dc0;
+}
+.pub-neighbour-b path {
+  fill: #d52d32;
+}
+.pub-umbrella path:first-child {
+  fill: #f4d32d;
+}
+.pub-umbrella path:last-child {
+  stroke: #202020;
+  stroke-width: 2;
+}
+.pub-preview-cta {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.6rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 2rem;
+  background: #f7f6f2;
+  color: #202020;
+  font:
+    600 0.78rem 'Inter Tight',
+    Arial,
+    sans-serif;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.pub-preview:hover .pub-door,
+.pub-preview:focus-visible .pub-door {
+  transform: skewY(-7deg) scaleX(0.32);
+}
+.pub-preview:hover .pub-window,
+.pub-preview:focus-visible .pub-window {
+  opacity: 1;
+}
+.pub-preview:hover .pub-preview-cta,
+.pub-preview:focus-visible .pub-preview-cta {
+  opacity: 1;
+  transform: none;
+}
+.pub-preview:focus-visible {
+  outline: 2px solid #214dc0;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pub-streetcar {
+    animation: pub-car 14s linear infinite;
+  }
+  .pub-neighbour {
+    animation: pub-bob 1.6s ease-in-out infinite alternate;
+  }
+  .pub-neighbour-b {
+    animation-delay: 0.7s;
+  }
+  @keyframes pub-car {
+    from {
+      transform: translateX(-110px);
+    }
+    to {
+      transform: translateX(380px);
+    }
+  }
+  @keyframes pub-bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-3px);
+    }
+  }
+}
+/* The diorama is the panel; no demo chrome padding around it. */
+.story .project-tool.demo-pub {
+  padding: 0;
+  background: none;
+}
+.story .project-tool.demo-pub .pub-preview {
+  margin-block: 0;
+}

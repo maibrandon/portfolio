@@ -2,10 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { scoreDart, segments, sleepOptions } from '../src/projectTools.ts'
 import { projects } from '../src/stories.ts'
-test('four projects offer a demo; Brandon’s Pub lists easter eggs instead', () => {
+test('all five projects offer a visual; Brandon’s Pub lists easter eggs', () => {
   assert.deepEqual(
     projects.flat().map((s) => s.demo),
-    ['gyms', 'anki', 'specter', undefined, 'sleep'],
+    ['gyms', 'anki', 'specter', 'pub', 'sleep'],
   )
   const pub = projects.flat().find((s) => s.title === 'Brandon’s Pub')
   assert.equal(pub.bullets.length, 3)
