@@ -1,3 +1,4 @@
+import { useBookInput } from './useBookInput'
 import github from './assets/social/github.svg?inline'
 import linkedin from './assets/social/linkedin.svg?inline'
 import x from './assets/social/x.svg?inline'
@@ -407,7 +408,7 @@ export function Playbook({
   )
   const portrait = useSyncExternalStore(subscribe, () => single.matches)
   const step = portrait ? 1 : 2
-  const book = useRef<HTMLElement>(null)
+  const book = useBookInput()
   const pages = useBookPages(book, item.pages, portrait)
   const layout = useRef({ pages, step })
   const bookmark = useRef<(typeof pages)[number][number] | undefined>(undefined)
@@ -462,7 +463,7 @@ export function Playbook({
     )
     // On the opening spread, keyboard scrolling should reach the first entry.
     const target = first === 0 && step === 2 ? pages[1] : pages[0]
-    target?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+    target?.focus({ preventScroll: true })
   }, [first, step, turn.hinge, paused])
   useLayoutEffect(() => {
     if (turn.hinge === null) return
@@ -585,7 +586,6 @@ export function Playbook({
               aria-label="Next page"
               onClick={() => flip(1)}
             >
-              {portrait && first === 0 && <span className="read-label">Read </span>}
               <span className="corner-arrow" aria-hidden="true">→</span>
             </button>
           )}
