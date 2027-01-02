@@ -38,28 +38,69 @@ export function stroll(
   }
 }
 
-// Background pedestrians walk a sidewalk segment end to end and turn around,
-// with no greeting pause. `blend` runs 0 (facing along +axis) to 1 (facing
-// back), easing through each turn; steps settle while turning.
+// Background pedestrians walk a sidewalk segment end to end. Motion is a
+// trapezoid velocity profile per pass: accelerate out, cruise, decelerate
+// into the end, then a planted turn during a short dwell — no translation
+// while rotating. `blend` runs 0 (facing along +axis) to 1 (facing back)
+// and only changes during the dwell. Stride phase is tied to distance
+// travelled, and step amplitude scales with instantaneous speed, so feet
+// do not slide through acceleration or the turn.
 export function backgroundStroll(
   length: number,
   phase: number,
   speed: number,
   seconds: number,
 ) {
-  const cycle = 2 * length
-  const travelled = phase + speed * seconds
-  const s = ((travelled % cycle) + cycle) % cycle
-  const offset = s < length ? s : cycle - s
-  const turn = 1.6
-  const blend =
-    s < length
-      ? ease((s - (length - turn)) / turn)
-      : 1 - ease((s - (cycle - turn)) / turn)
-  const turning = Math.sin(blend * Math.PI)
+  const ramp = 0.65 // seconds to accelerate / decelerate
+  const dwell = 0.85 // planted-turn pause at each end
+  // Distance covered while ramping (average speed is half of cruise).
+  const rampDistance = (speed * ramp) / 2
+  const cruiseDistance = Math.max(0, length - 2 * rampDistance)
+  const cruiseTime = cruiseDistance / speed
+  const passTime = 2 * ramp + cruiseTime
+  const halfCycle = passTime + dwell
+  const cycle = 2 * halfCycle
+  // Phase is a distance offset; convert to a time offset at cruise speed
+  // so walkers stay distributed along their segment at first paint.
+  const t = (((phase / speed + seconds) % cycle) + cycle) % cycle
+  const returning = t >= halfCycle
+  const local = returning ? t - halfCycle : t
+
+  let travelled: number
+  let velocity: number
+  let blend: number
+  if (local < passTime) {
+    blend = returning ? 1 : 0
+    if (local < ramp) {
+      const u = local / ramp
+      travelled = rampDistance * u * u
+      velocity = speed * u
+    } else if (local < ramp + cruiseTime) {
+      travelled = rampDistance + speed * (local - ramp)
+      velocity = speed
+    } else {
+      const u = (local - ramp - cruiseTime) / ramp
+      travelled =
+        rampDistance + cruiseDistance + rampDistance * (2 * u - u * u)
+      velocity = speed * (1 - u)
+    }
+  } else {
+    // Planted at the end: position fixed, facing eases around.
+    travelled = length
+    velocity = 0
+    const turn = ease((local - passTime) / dwell)
+    blend = returning ? 1 - turn : turn
+  }
+  const offset = returning ? length - travelled : travelled
+  // Cumulative distance drives stride phase across passes and dwells.
+  const distance =
+    (returning ? length : 0) + travelled + Math.floor(t / cycle) * 2 * length
   return {
     offset,
     blend,
-    step: Math.sin((travelled * Math.PI) / 0.5) * (1 - turning),
+    velocity: velocity / speed,
+    step:
+      Math.sin((distance * Math.PI) / 0.5) *
+      Math.min(1, velocity / speed + 0.15),
   }
 }

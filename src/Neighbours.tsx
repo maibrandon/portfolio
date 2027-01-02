@@ -96,6 +96,7 @@ export function WinterCoat({
 export function WinterFigure({
   person,
   seated = false,
+  simple = false,
   cup,
   throwingArm,
   torso,
@@ -105,6 +106,8 @@ export function WinterFigure({
 }: {
   person: Pick<Outfit, 'coat' | 'scarf' | 'skin' | 'pose'>
   seated?: boolean
+  // Decorative background pedestrians: fewer meshes, no facial detail.
+  simple?: boolean
   cup?: ReactNode
   throwingArm?: ReactNode
   torso?: RefObject<Group | null>
@@ -115,6 +118,39 @@ export function WinterFigure({
   const { coat, scarf, skin, pose } = person
   const walking = pose === 'walk' || pose === 'leash'
   const leftHand = pose === 'leash'
+  if (simple) {
+    // Background crowd figure: one static batch for body/head/hat (three
+    // materials), two leg pivots, two arm pivots. Seven draws total.
+    return (
+      <>
+        {row(2, (i) => (
+          <group
+            name={i ? 'rightLeg' : 'leftLeg'}
+            position={[i ? 0.145 : -0.145, 0.53, 0]}
+          >
+            {cyl(0, -0.26, 0, 0.095, 0.55, '#293041')}
+          </group>
+        ))}
+        <StaticParts>
+          {ball(0, 0.8, 0, 0.334, 0.485, 0.275, coat)}
+          {cyl(0, 0.597, 0, 0.316, 0.23, coat)}
+          {cyl(0, 1.164, 0, 0.347, 0.158, scarf)}
+          {ball(0, 1.47, 0, 0.383, 0.369, 0.365, skin)}
+          {ball(0, 1.72, -0.012, 0.4, 0.31, 0.398, coat)}
+          {cyl(0, 1.705, 0, 0.415, 0.122, scarf)}
+        </StaticParts>
+        {row(2, (i) => (
+          <group
+            position={[i ? 0.276 : -0.276, 1.026, 0]}
+            name={i ? 'rightArm' : 'leftArm'}
+            rotation={[0, 0, i ? 0.22 : -0.22]}
+          >
+            {ball(0, -0.27, 0, 0.119, 0.34, 0.118, coat)}
+          </group>
+        ))}
+      </>
+    )
+  }
   return (
     <>
       {' '}
@@ -124,11 +160,13 @@ export function WinterFigure({
           name={i ? 'rightLeg' : 'leftLeg'}
           position={[i ? 0.145 : -0.145, 0.53, 0]}
         >
-          {cyl(0, -0.22, 0, 0.095, 0.47, '#293041')}
-          <group position-y={-0.442} rotation-x={seated ? 1.46 : 0}>
-            {seated && cyl(0, -0.16, 0, 0.094, 0.38, '#293041')}
-            {ball(0, seated ? -0.34 : 0, 0.043, 0.124, 0.092, 0.183, '#312322')}
-          </group>
+          {cyl(0, simple ? -0.26 : -0.22, 0, 0.095, simple ? 0.55 : 0.47, '#293041')}
+          {!simple && (
+            <group position-y={-0.442} rotation-x={seated ? 1.46 : 0}>
+              {seated && cyl(0, -0.16, 0, 0.094, 0.38, '#293041')}
+              {ball(0, seated ? -0.34 : 0, 0.043, 0.124, 0.092, 0.183, '#312322')}
+            </group>
+          )}
         </group>
       ))}
       <group ref={torso}>
@@ -136,30 +174,33 @@ export function WinterFigure({
           {ball(0, 0.8, 0, 0.334, 0.485, 0.275, coat)}
           {cyl(0, 0.597, 0, 0.316, 0.23, coat)}
           {cyl(0, 1.164, 0, 0.347, 0.158, scarf)}
-          {box(-0.124, 0.979, 0.263, 0.141, 0.39, 0.09, scarf)}
+          {!simple && box(-0.124, 0.979, 0.263, 0.141, 0.39, 0.09, scarf)}
         </StaticParts>
         <group name="winter-head" ref={head} position-y={1.47}>
           <group position-y={-1.47}>
             <StaticParts>
               {ball(0, 1.47, 0, 0.383, 0.369, 0.365, skin)}
-              {row(2, (i) =>
-                ball(
+              {!simple &&
+                row(2, (i) =>
+                  ball(
                   i ? 0.135 : -0.135,
                   1.48,
                   0.337,
                   0.032,
                   0.046,
                   0.029,
-                  '#261820',
-                ),
+                    '#261820',
+                  ),
+                )}
+              {!simple && (
+                <mesh position={[0, 1.399, 0.357]} rotation-z={Math.PI + 0.26}>
+                  <torusGeometry args={[0.058, 0.012, 5, 10, Math.PI - 0.52]} />
+                  <meshBasicMaterial color="#6e342a" />
+                </mesh>
               )}
-              <mesh position={[0, 1.399, 0.357]} rotation-z={Math.PI + 0.26}>
-                <torusGeometry args={[0.058, 0.012, 5, 10, Math.PI - 0.52]} />
-                <meshBasicMaterial color="#6e342a" />
-              </mesh>
               {ball(0, 1.72, -0.012, 0.4, 0.31, 0.398, coat)}
               {cyl(0, 1.705, 0, 0.415, 0.122, scarf)}
-              {ball(0, 2.04, 0, 0.119, 0.121, 0.119, scarf)}
+              {!simple && ball(0, 2.04, 0, 0.119, 0.121, 0.119, scarf)}
             </StaticParts>
           </group>
         </group>
@@ -179,8 +220,8 @@ export function WinterFigure({
             >
               {!(i && pose === 'wave') && (
                 <group ref={i === (leftHand ? 0 : 1) ? mitten : undefined}>
-                  {ball(0, -0.201, 0, 0.119, 0.271, 0.118, coat)}
-                  {ball(0, -0.408, 0, 0.111, 0.126, 0.12, scarf)}
+                  {ball(0, simple ? -0.27 : -0.201, 0, 0.119, simple ? 0.34 : 0.271, 0.118, coat)}
+                  {!simple && ball(0, -0.408, 0, 0.111, 0.126, 0.12, scarf)}
                 </group>
               )}
             </group>

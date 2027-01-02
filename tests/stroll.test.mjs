@@ -81,6 +81,33 @@ test('background pedestrians stay on their segment and turn at the ends', () => 
   }
   const length = 20
   assert.equal(backgroundStroll(length, 0, 1.5, 0).blend, 0)
-  assert.equal(backgroundStroll(length, 0, 1.5, length / 1.5).blend, 1)
-  assert.equal(backgroundStroll(length, 0, 1.5, (2 * length) / 1.5).offset, 0)
+  // Pass (13.98s) plus planted dwell (0.85s) completes the turn.
+  assert.equal(backgroundStroll(length, 0, 1.5, 14.84).blend, 1)
+  assert.ok(backgroundStroll(length, 0, 1.5, 29.67).offset < 0.01)
+})
+
+test('background pedestrians decelerate, turn planted, and accelerate out', () => {
+  const length = 20
+  const speed = 1.5
+  const pose = (t) => backgroundStroll(length, 0, speed, t)
+  // Cruise speed is reached mid-segment and never exceeded.
+  let maxVelocity = 0
+  for (let t = 0; t < 40; t += 0.05)
+    maxVelocity = Math.max(maxVelocity, pose(t).velocity)
+  assert.ok(maxVelocity <= 1.001 && maxVelocity > 0.99)
+  // Facing only changes while planted at an end (velocity zero).
+  for (let t = 0; t < 40; t += 0.05) {
+    const a = pose(t)
+    const b = pose(t + 0.05)
+    if (Math.abs(b.blend - a.blend) > 0.001)
+      assert.ok(
+        a.velocity < 0.08,
+        `blend changed at speed ${a.velocity} (t=${t})`,
+      )
+  }
+  // The turn completes and the walker returns to the start.
+  assert.equal(pose(0).offset, 0)
+  assert.ok(Math.abs(pose(13.99).offset - length) < 0.01)
+  // Stride settles while planted.
+  assert.ok(Math.abs(pose(14).step) <= 0.16)
 })
