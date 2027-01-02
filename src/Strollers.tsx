@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3, CatmullRomCurve3 } from 'three'
-import { WinterCoat, WinterFigure } from './Neighbours'
+import { crowdBatch } from './crowdBatch'
+import { WinterCoat } from './Neighbours'
 import { ball, row } from './parts'
 import { backgroundWalkers, promenade, walkers } from './districtPlan'
 import { backgroundStroll, stroll } from './stroll'
@@ -194,15 +195,26 @@ function Walker({ index }: { index: number }) {
     </group>
   )
 }
-// Decorative background pedestrians on the side streets, north street and
-// far Dundas sidewalks. Unlike the named neighbours they have no pickup or
-// greeting handlers; they just keep every visible street busy. One shared
-// frame loop and reduced-motion subscription drives the whole crowd, and
-// off-screen walkers are culled before any joint updates.
+// All side streets share one clock and one visibility pass.
 function BackgroundCrowd() {
-  const roots = useRef<(Group | null)[]>([])
+  const root = useRef<Group>(null!)
+  const roots = useMemo(
+    () => backgroundWalkers.map(() => ({ current: null! as Group })),
+    [],
+  )
+  const batch = useRef<ReturnType<typeof crowdBatch> | null>(null)
+  const delays = useRef(new Float64Array(backgroundWalkers.length))
+  useLayoutEffect(() => {
+    const active = crowdBatch(
+      root.current,
+      roots.map((ref) => ref.current),
+    )
+    batch.current = active
+    return () => active.dispose()
+  }, [roots])
   const invalidate = useThree((state) => state.invalidate)
   const point = useMemo(() => new Vector3(), [])
+  const touch = useMemo(() => matchMedia('(any-pointer: coarse)'), [])
   const reduced = useRef(false)
   useLayoutEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)')
@@ -214,18 +226,22 @@ function BackgroundCrowd() {
     preference.addEventListener('change', refresh)
     return () => preference.removeEventListener('change', refresh)
   }, [invalidate])
-  useFrame(({ clock, camera, size }) => {
+  useFrame(({ clock, camera, size }, delta) => {
     const seconds = reduced.current ? 0 : clock.elapsedTime
     camera.updateMatrixWorld()
     let anyVisible = false
     backgroundWalkers.forEach((route, i) => {
-      const model = roots.current[i]
-      if (!model) return
+      const model = roots[i].current
+      if (model.userData.held) {
+        delays.current[i] += delta
+        model.visible = true
+        return
+      }
       const pose = backgroundStroll(
         route.to - route.from,
         route.phase,
         route.speed,
-        seconds,
+        reduced.current ? 0 : seconds - delays.current[i],
       )
       const along = route.from + pose.offset
       if (route.axis === 'x') {
@@ -244,6 +260,13 @@ function BackgroundCrowd() {
         Math.abs(point.y) < 1 + margin / size.height
       if (!model.visible) return
       anyVisible = true
+      // Give tiny distant figures a finger-sized target without swallowing
+      // neighbouring streets or the whole drag surface at overview zoom.
+      const hit = model.getObjectByName('winter-hit')!
+      const width = touch.matches
+        ? Math.max(1, Math.min(3, 34 / (camera.zoom * route.size)))
+        : 1
+      hit.scale.set(width, Math.max(1, width / 2), width)
       const joint = (name: string) => model.getObjectByName(name)!.rotation
       const left = joint('leftLeg')
       left.x = pose.step * 0.48
@@ -251,22 +274,23 @@ function BackgroundCrowd() {
       joint('leftArm').x = -left.x * 0.8
       joint('rightArm').x = left.x * 0.8
     })
+    batch.current?.update()
     if (!reduced.current && anyVisible) invalidate()
   })
   return (
-    <>
+    <group ref={root} userData={{ resident: true }}>
       {backgroundWalkers.map((route, i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            roots.current[i] = el
-          }}
-          scale={route.size}
-        >
-          <WinterFigure person={{ ...route, pose: 'walk' }} simple />
+        <group key={i} ref={roots[i]} name={'pedestrian-' + i}>
+          <group position-y={-0.06}>
+            <WinterCoat
+              crowd
+              walker={roots[i]}
+              person={{ ...route, x: 0, z: 0, turn: 0, pose: 'walk' }}
+            />
+          </group>
         </group>
       ))}
-    </>
+    </group>
   )
 }
 export function Strollers() {
