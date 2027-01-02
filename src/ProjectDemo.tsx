@@ -4,6 +4,9 @@ import { Specter } from './Specter'
 import { Darts } from './Darts'
 import { GymComparison } from './GymComparison'
 import type { Story } from './stories'
+// Demo chrome styles are owned here, not by the dartboard: Simplified
+// Mode renders demos without loading the pub scene. See DEVELOPMENT.md.
+import './projectTools.css'
 
 const deck = [
   ['What does a stack remove first?', 'The last item added.'],

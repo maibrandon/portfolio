@@ -140,3 +140,13 @@ available as for profiling, run from the project root
 The exporter samples fixed timestamps so recording speed cannot drop frames.
 Commit both generated files. Verify portrait and desktop playback and skip
 controls in the production build. The renderer stays outside the site bundle.
+
+## Architecture standards
+
+Enforced by `tests/architecture.test.mjs` in CI (`npm run check:architecture`, also part of `npm test`). Changing a standard means changing the test and this section together, with a reason.
+
+- **Stylesheet ownership.** Every stylesheet is imported by the component(s) that render its classes, declared in the test's owner map. Never rely on an unrelated component loading your styles as a side effect — that is how removing the dart demo unstyled the Anki demo in Simplified Mode. Shared demo chrome (`projectTools.css`) is owned by `ProjectDemo.tsx` and `Darts.tsx`, its two renderers. Global sheets (`style.css`, `quick.css`, `editorial.css`) belong to `main.tsx`; `intro.css` is linked from `index.html` for the pre-bundle intro.
+- **No import cycles, no orphan modules.** Every `src` module is reachable from `main.tsx`, a dynamic import, or a test.
+- **Pure modules stay pure.** Data and logic modules (stories, experience, world, district/room plans, stroll, dialogue, projectTools, routing and paging helpers) import no React, Three.js, or GSAP and touch no DOM. They are shared by both modes and unit-tested directly.
+- **Simplified Mode stays scene-free.** Nothing on the Simplified import path (QuickView, ProjectDemo, ProjectRow, CopyEmail, and the demo components) imports Three.js, GSAP, or scene components, so `/quick` never pays for the 3D world.
+- **File-size budget.** New files stay under 600 lines. Existing larger files are capped at their current size in the test — they may shrink, never grow; lower the cap when you split one.
