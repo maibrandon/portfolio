@@ -1,3 +1,4 @@
+import envelope from './assets/social/email.svg?inline'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -29,7 +30,7 @@ export function CopyEmail() {
         title="Copy email address"
         onClick={copy}
       >
-        <img src="/social/email.svg" width="19" height="19" alt="" />
+        <img src={envelope} width="19" height="19" alt="" />
       </button>
       {createPortal(
         <div role="status" className="email-notice" aria-atomic="true">

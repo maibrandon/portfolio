@@ -18,6 +18,8 @@ import './style.css'
 import { SectionLettering } from './SectionLettering'
 import { QuickView, sections } from './QuickView'
 import './quick.css'
+import './editorial.css'
+import { editionUrl } from './edition'
 import { Playbook } from './Playbook'
 
 import { lazy, Suspense, Component, type ReactNode } from 'react'
@@ -259,8 +261,9 @@ function App() {
       if (!next) return
       if (next.action === 'back') return history.back()
       if (next.action === 'push')
-        history.pushState(next.route, '', worldUrl(next.route))
-      else history.replaceState(next.route, '', worldUrl(next.route))
+        history.pushState(next.route, '', editionUrl(worldUrl(next.route)))
+      else
+        history.replaceState(next.route, '', editionUrl(worldUrl(next.route)))
       setWorld(next.route)
     },
     [world],
@@ -283,20 +286,24 @@ function App() {
   }
   function leaveQuick(target: WorldRoute) {
     const route = { ...target, fromScene: false }
-    history.pushState(route, '', worldUrl(route))
+    history.pushState(route, '', editionUrl(worldUrl(route)))
     explore(route)
   }
   function openQuick(id: string) {
-    const url = '/quick' + (id ? '#' + id : '')
-    if (location.pathname + location.hash !== url)
+    const url = editionUrl('/quick' + (id ? '#' + id : ''))
+    if (location.pathname + location.search + location.hash !== url)
       history.pushState(null, '', url)
     navigate(id, !quick)
     setQuick(true)
   }
   function switchMode() {
     if (quick) {
-      // The mounted world owns its location, independent of the scrolling view.
-      leaveQuick(world)
+      const book = sections.find(
+        (p) => p.section !== 'Contact' && p.section.toLowerCase() === active,
+      )
+      leaveQuick(
+        book ? { ...scene('Booth'), page: book.section } : scene('Booth'),
+      )
     } else {
       openQuick(item?.section.toLowerCase() ?? '')
     }
@@ -312,7 +319,7 @@ function App() {
     function skip(e: MouseEvent) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       e.preventDefault()
-      history.pushState(null, '', '/quick')
+      history.pushState(null, '', editionUrl('/quick'))
       navigate('')
       setQuick(true)
     }
@@ -338,17 +345,16 @@ function App() {
         page={
           quick
             ? (sections.find((p) => p.section.toLowerCase() === active)
-                ?.section ?? '')
+                ?.section ?? 'Booth')
             : page
         }
         go={(section) => {
-          // Home in the menu means the booth. The scene named Home is the street.
-          if (section === 'Home')
-            return quick ? leaveQuick(scene('Booth')) : go('Booth')
-          if (!quick && section !== 'Contact') return go(section)
+          if (!quick && section === 'Home') return go('Booth')
+          if (!quick && page !== 'Home' && section !== 'Contact')
+            return go(section)
           // Explicit menu jumps always start at the section heading.
           saved.current = { id: '', offset: 0 }
-          openQuick(section.toLowerCase())
+          openQuick(section === 'Home' ? '' : section.toLowerCase())
         }}
       />
       {loaded && (

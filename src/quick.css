@@ -135,21 +135,6 @@
   width: 22%;
   color: #734328;
 }
-.employers {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-top: 1rem;
-}
-.employers img {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.35rem;
-  object-fit: contain;
-}
-.employers img:last-child {
-  width: 2.6rem;
-}
 .profiles {
   display: flex;
   gap: 0.3em clamp(12px, 5vw, 1.6em);
