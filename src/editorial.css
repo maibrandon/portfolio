@@ -63,14 +63,6 @@
   display: block;
   width: 100%;
 }
-.quick .signature .umbrella {
-  position: absolute;
-  width: 29%;
-  left: -1%;
-  bottom: 20%;
-  color: var(--ink);
-  transform: rotate(-15deg);
-}
 .signature .umbrella [fill='#ffdc61'] {
   fill: var(--yellow);
 }
@@ -165,6 +157,7 @@
   max-width: 4.75em;
 }
 .poster .identity .umbrella {
+  color: var(--ink);
   position: static;
   max-width: none;
   float: none;

@@ -146,8 +146,11 @@ export function QuickView({
       <div className="column">
         <div className="identity">
           <div className="signature" aria-hidden="true">
-            {!poster && <img src={streetcar} width="520" height="260" alt="" />}
-            <Umbrella />
+            {poster ? (
+              <Umbrella />
+            ) : (
+              <img src={streetcar} width="520" height="260" alt="" />
+            )}
           </div>
           <h1>Brandon Mai</h1>
           <p>Software Engineer · Toronto, Canada</p>
