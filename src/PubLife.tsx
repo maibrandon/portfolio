@@ -217,6 +217,20 @@ export function PubLife() {
           </group>
         </group>
       ))}
+      <group
+        position={[booths[2][0], 0, booths[2][1]]}
+        rotation-y={booths[2][2]}
+      >
+        <group position={[-1.76, 0.72, 0.15]} rotation-y={1.48}>
+          <Regular index={6} outfit={4} />
+        </group>
+        <group position={[1.76, 0.72, 0.42]} rotation-y={-1.71}>
+          <Regular index={7} outfit={5} />
+        </group>
+      </group>
+      <group position={[bar.x - 1.66, 1.02, bar.z - 2]} rotation-y={1.88}>
+        <Regular index={8} outfit={6} />
+      </group>
       <group position={[bar.x - 1.66, 1.02, bar.z - 4]} rotation-y={1.28}>
         <Regular index={4} outfit={2} />
       </group>

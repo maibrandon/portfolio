@@ -58,13 +58,6 @@ export const diningTables = [
   tables[1],
   tables[4],
 ]
-// At a grazing angle the cutaway exposes floor beyond the near wall.
-// These tables belong to the scenery only, outside the service routes.
-export const foregroundTables = Array.from({ length: 16 }, (_, i) => {
-  const angle = ((i + 0.35) * Math.PI) / 8
-  const radius = i % 2 ? 32 : 36
-  return [cx + radius * Math.sin(angle), cz + radius * Math.cos(angle)]
-})
 export const pendants = [...booths, tables[4], tables[6]]
 export const signX = (leftBay + innerBay) / 2
 export const columnX = signX - 1.5
