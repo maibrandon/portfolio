@@ -61,9 +61,8 @@ export function LabelPositions({
     // Orthographic zoom is CSS pixels per world unit. Fade the group before
     // the booth shrinks enough to force a fourth row above the guests.
     const phone = compact && touch.matches && size.height > size.width
-    const fadeStart = Math.min(28, size.width * 0.075)
     const opacity = phone
-      ? MathUtils.smoothstep(camera.zoom, fadeStart - 4, fadeStart)
+      ? MathUtils.smoothstep(camera.zoom, size.width / 16, size.width / 13.5)
       : 1
     const width = compact ? 92 : 110
     const height = touch.matches ? 44 : 38

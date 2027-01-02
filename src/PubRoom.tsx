@@ -9,6 +9,7 @@ import {
   depth,
   cx,
   cz,
+  middleRow,
   booths,
   tables,
   pendants,
@@ -19,9 +20,15 @@ import {
   barEnd,
 } from './roomPlan'
 import { useFrame } from '@react-three/fiber'
-import { useRef, type ReactNode } from 'react'
-import type { Group, Texture } from 'three'
-import { box, ball, cyl, glow, row, paint, glass, sign } from './parts'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import {
+  Color,
+  Matrix4,
+  type InstancedMesh,
+  type Group,
+  type Texture,
+} from 'three'
+import { box, ball, cyl, glow, row, paint, glass } from './parts'
 import { Cutaway } from './Cutaway'
 import { StaticParts } from './StaticParts'
 
@@ -81,7 +88,7 @@ export function Candle() {
     </>
   )
 }
-export function Chair() {
+export function Chair({ simple = false }: { simple?: boolean }) {
   return (
     <>
       {row(4, (j) =>
@@ -96,7 +103,7 @@ export function Chair() {
         ),
       )}
       {box(0, 0.94, 0, 1, 0.2, 1, oak)}
-      {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, 0.07)}
+      {box(0, 1.08, 0, 0.97, 0.15, 0.97, red, simple ? 0 : 0.07)}
       {row(4, (j) =>
         box((j - 1.5) * 0.285, 1.51, 0.41, 0.095, 1.07, 0.11, oak),
       )}
@@ -117,7 +124,7 @@ function Table({ x, z }: { x: number; z: number }) {
       {row(3, (i) => (
         <group rotation-y={(i * 2 * Math.PI) / 3}>
           <group position-z={chairRadius}>
-            <Chair />
+            <Chair simple={z > 7} />
           </group>
         </group>
       ))}
@@ -254,20 +261,10 @@ function Paneling({ w }: { w: number }) {
   return (
     <>
       {' '}
-      {box(0, 3, 0, w, 6, 0.32, pine)}
-      {box(0, 0.24, -0.19, w, 0.46, 0.08, trim)}
-      {box(0, 5.71, -0.18, w, 0.06, 0.04, gold)}
-      {row(Math.round(w / 4) + 1, (i) =>
-        box(
-          (w - 0.36) * (i / Math.round(w / 4) - 0.5),
-          3,
-          -0.18,
-          0.21,
-          5.84,
-          0.08,
-          trim,
-        ),
-      )}
+      <mesh position={[0, wallHeight / 2, 0.16]} receiveShadow>
+        <planeGeometry args={[w, wallHeight]} />
+        <meshStandardMaterial color={pine} />
+      </mesh>
       {box(0, 0.92, 0.16, w, 1.84, 0.22, oak)}
       {row(Math.floor(w), (i) =>
         box(i - (Math.floor(w) - 1) / 2, 0.96, 0.28, 0.85, 1.44, 0.06, trim),
@@ -276,6 +273,9 @@ function Paneling({ w }: { w: number }) {
     </>
   )
 }
+// One continuous inward face keeps the near cutaway clear at high angles.
+const wallHeight = 30
+
 function Wall({
   x,
   z,
@@ -304,13 +304,19 @@ function Wall({
                   </group>
                 )
               })}
-              {box(-cx, 5.45, 0, 3.88, 1.1, 0.32, pine)}
+              <mesh
+                position={[-cx, (wallHeight + 4.9) / 2, 0.16]}
+                receiveShadow
+              >
+                <planeGeometry args={[3.88, wallHeight - 4.9]} />
+                <meshStandardMaterial color={pine} />
+              </mesh>
             </>
           ) : (
             <Paneling w={w} />
           )}
-          {box(0, 5.95, 0.1, w, 0.32, 0.6, trim)}
-          {box(0, 5.74, 0.24, w, 0.07, 0.22, gold)}
+          {box(0, wallHeight - 0.05, 0.1, w, 0.32, 0.6, trim)}
+          {box(0, wallHeight - 0.26, 0.24, w, 0.07, 0.22, gold)}
           {children}
         </StaticParts>
       </group>
@@ -398,7 +404,7 @@ function Entry() {
         </group>
       ))}
       <group position={[0, 5.33, 0.33]}>
-        {box(0, 0, -0.30, 1.68, 0.52, 0.58, '#204932')}
+        {box(0, 0, -0.3, 1.68, 0.52, 0.58, '#204932')}
         <Panel map={wayOut} w={1.68} h={0.52} />
       </group>
       {box(0, 0.04, 1.23, 4.74, 0.062, 1.94, '#352e23')}
@@ -466,72 +472,64 @@ const floorLight = paint(width * 28, depth * 28, (c) => {
     }
   }
 })
+// Continue the same staggered plank courses past the cutaway. Only the
+// top faces are visible, so a single instanced plane replaces the boxes.
+const plankColors = ['#693921', '#75442b', '#613524', '#80482d', '#703c26'].map(
+  (c) => new Color(c),
+)
+const columns = 56,
+  rows = columns * 11
+const span = rows * 0.5
+// Clamp the painted pools to the room while carrying its base tint to the edges.
+floorLight.repeat.set(span / width, span / depth)
+floorLight.offset.set((1 - span / width) / 2, (1 - span / depth) / 2)
 function Floor() {
+  const boards = useRef<InstancedMesh>(null!)
+  useLayoutEffect(() => {
+    const instance = boards.current
+    const matrix = new Matrix4()
+      .makeRotationX(-Math.PI / 2)
+      .multiply(new Matrix4().makeScale(5.5 - 0.017, 0.486, 1))
+    for (let j = 0; j < rows; j++) {
+      const course = j - rows / 2 + depth
+      for (let i = 0; i < columns; i++) {
+        const plank = i - columns / 2
+        const index = j * columns + i
+        const shift = (((course % 3) + 3) % 3) * 1.26
+        instance.setMatrixAt(
+          index,
+          matrix.setPosition(
+            room.left + (plank + 0.5) * 5.5 - shift,
+            0.01,
+            room.back + (course + 0.5) * 0.5,
+          ),
+        )
+        instance.setColorAt(
+          index,
+          plankColors[(((plank + course * 3) % 5) + 5) % 5],
+        )
+      }
+    }
+    instance.instanceMatrix.needsUpdate = true
+    instance.instanceColor!.needsUpdate = true
+    instance.computeBoundingSphere()
+  }, [])
   return (
     <>
-      {box(cx, -0.36, cz, width + 0.4, 0.58, depth + 0.4, trim)}
-      {box(cx, -0.17, cz, width + 0.42, 0.065, depth + 0.42, gold)}
-      {row(2, (i) => (
-        <group>
-          {box(
-            cx,
-            0.01,
-            i ? room.front + 0.1 : room.back - 0.1,
-            width + 0.4,
-            0.065,
-            0.2,
-            oak,
-          )}
-          {box(
-            i ? room.right + 0.1 : room.left - 0.1,
-            0.01,
-            cz,
-            0.2,
-            0.065,
-            depth,
-            oak,
-          )}
-          {box(
-            cx,
-            0.045,
-            i ? room.front + 0.1 : room.back - 0.1,
-            width + 0.24,
-            0.012,
-            0.035,
-            gold,
-          )}
-          {box(
-            i ? room.right + 0.1 : room.left - 0.1,
-            0.045,
-            cz,
-            0.035,
-            0.012,
-            depth + 0.2,
-            gold,
-          )}
-        </group>
-      ))}
-      {row(depth * 2, (j) => (
-        <group position-z={room.back + 0.25 + j * 0.5}>
-          {row(8, (i) => {
-            const a = i === 0 ? 0 : i * 5.5 - (j % 3) * 1.26,
-              b = i === 7 ? width : (i + 1) * 5.5 - (j % 3) * 1.26
-            return box(
-              room.left + (a + b) / 2,
-              -0.04,
-              0,
-              b - a - 0.017,
-              0.1,
-              0.486,
-              ['#693921', '#75442b', '#613524', '#80482d', '#703c26'][
-                (i + j * 3) % 5
-              ],
-            )
-          })}
-        </group>
-      ))}
+      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.003, cz]}>
+        <planeGeometry args={[span, span]} />
+        <meshStandardMaterial color={trim} />
+      </mesh>
+      <instancedMesh
+        ref={boards}
+        args={[undefined, undefined, columns * rows]}
+        receiveShadow
+      >
+        <planeGeometry />
+        <meshStandardMaterial />
+      </instancedMesh>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0.018, cz]}>
-        <planeGeometry args={[width, depth]} />
+        <planeGeometry args={[span, span]} />
         <meshBasicMaterial map={floorLight} transparent depthWrite={false} />
       </mesh>
     </>
@@ -615,7 +613,7 @@ export function PubRoom() {
         ))}
         <Jukebox />
         {row(2, (i) => (
-          <group position={[columnX, 0, cz + (i ? 4.5 : -4.5)]}>
+          <group position={[columnX, 0, middleRow + (i ? 4.5 : -4.5)]}>
             {box(0, 2.75, 0, 1.02, 5.5, 1.02, pine)}
             {box(0, 1.24, 0, 1.14, 2.48, 1.14, oak)}
             {row(2, (j) => box(0, j ? 5.42 : 2.49, 0, 1.28, 0.2, 1.28, trim))}
@@ -641,13 +639,6 @@ export function PubRoom() {
         <group position-x={signX - cx}>
           <Lamp />
         </group>
-        <group position={[signX - cx, 6.87, 0]}>
-          {box(0, 0, 0, 8.5, 1.64, 0.32, gold)}
-          <group position-z={0.17}>
-            <Panel map={sign} w={8.4} h={1.55} />
-          </group>
-        </group>
-
         <group position={[-3.9 - cx, 3.82, 0.17]} scale={0.72}>
           <BlueHorn />
         </group>
@@ -664,6 +655,18 @@ export function PubRoom() {
           <Bottles />
         </group>
       </Wall>
+      <Wall x={cx} z={room.front} w={width + 0.4} yaw={Math.PI}>
+        {[-16, -8, 0, 8, 16].map((x) => (
+          <group key={x} position-x={x}>
+            <WindowBay />
+          </group>
+        ))}
+        {[-12, -4, 4, 12].map((x) => (
+          <group key={x} position-x={x}>
+            <Lamp />
+          </group>
+        ))}
+      </Wall>
       <Wall x={room.left} z={cz + 0.2} w={depth - 0.4} yaw={Math.PI / 2}>
         {row(2, (i) => (
           <group position-x={i ? 8 : -8}>
@@ -678,10 +681,10 @@ export function PubRoom() {
         ))}
       </Wall>
       <Wall x={room.right} z={cz + 0.2} w={depth - 0.4} yaw={-Math.PI / 2}>
-        <group position-x={-5}>
+        <group position-x={-13}>
           <DisplayCabinet />
         </group>
-        <group position-x={2}>
+        <group position-x={-6}>
           <Lamp />
         </group>
         <group
@@ -693,7 +696,7 @@ export function PubRoom() {
           </group>
           <Panel map={dart} w={2.64} h={2.64} />
         </group>
-        <group position-x={6.15}>
+        <group position-x={darts.z - (cz + 0.2) + 5.5}>
           <Gallery />
         </group>
       </Wall>
