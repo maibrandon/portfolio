@@ -37,3 +37,29 @@ export function stroll(
     travel,
   }
 }
+
+// Background pedestrians walk a sidewalk segment end to end and turn around,
+// with no greeting pause. `blend` runs 0 (facing along +axis) to 1 (facing
+// back), easing through each turn; steps settle while turning.
+export function backgroundStroll(
+  length: number,
+  phase: number,
+  speed: number,
+  seconds: number,
+) {
+  const cycle = 2 * length
+  const travelled = phase + speed * seconds
+  const s = ((travelled % cycle) + cycle) % cycle
+  const offset = s < length ? s : cycle - s
+  const turn = 1.6
+  const blend =
+    s < length
+      ? ease((s - (length - turn)) / turn)
+      : 1 - ease((s - (cycle - turn)) / turn)
+  const turning = Math.sin(blend * Math.PI)
+  return {
+    offset,
+    blend,
+    step: Math.sin((travelled * Math.PI) / 0.5) * (1 - turning),
+  }
+}

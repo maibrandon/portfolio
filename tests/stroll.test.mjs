@@ -39,3 +39,48 @@ test('shoppers stop facing the windows on both passes and keep the pub entrance 
     }
   }
 })
+
+import { backgroundStroll } from '../src/stroll.ts'
+import { backgroundWalkers } from '../src/districtPlan.ts'
+
+test('background pedestrians cover every visible street', () => {
+  assert.ok(backgroundWalkers.length >= 20)
+  // Both side streets, inner and outer sidewalks.
+  for (const x of [-30.2, -21.3, 21.3, 30.2])
+    assert.ok(
+      backgroundWalkers.some(
+        (w) => w.axis === 'z' && Math.abs(w.fixed - x) < 1,
+      ),
+      `side street x=${x}`,
+    )
+  // North street, both sidewalks.
+  for (const z of [-28.7, -19.3])
+    assert.ok(
+      backgroundWalkers.some(
+        (w) => w.axis === 'x' && Math.abs(w.fixed - z) < 1,
+      ),
+      `north street z=${z}`,
+    )
+  // Far Dundas sidewalks beyond the side streets.
+  assert.ok(
+    backgroundWalkers.some((w) => w.axis === 'x' && w.to <= -32),
+  )
+  assert.ok(
+    backgroundWalkers.some((w) => w.axis === 'x' && w.from >= 32),
+  )
+})
+
+test('background pedestrians stay on their segment and turn at the ends', () => {
+  for (const w of backgroundWalkers) {
+    const length = w.to - w.from
+    for (let t = 0; t < 90; t += 0.37) {
+      const pose = backgroundStroll(length, w.phase, w.speed, t)
+      assert.ok(pose.offset >= 0 && pose.offset <= length)
+      assert.ok(pose.blend >= 0 && pose.blend <= 1)
+    }
+  }
+  const length = 20
+  assert.equal(backgroundStroll(length, 0, 1.5, 0).blend, 0)
+  assert.equal(backgroundStroll(length, 0, 1.5, length / 1.5).blend, 1)
+  assert.equal(backgroundStroll(length, 0, 1.5, (2 * length) / 1.5).offset, 0)
+})

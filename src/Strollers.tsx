@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3, CatmullRomCurve3 } from 'three'
-import { WinterCoat } from './Neighbours'
+import { WinterCoat, WinterFigure } from './Neighbours'
 import { ball, row } from './parts'
-import { promenade, walkers } from './districtPlan'
-import { stroll } from './stroll'
+import { backgroundWalkers, promenade, walkers } from './districtPlan'
+import { backgroundStroll, stroll } from './stroll'
 
 const lead = new CatmullRomCurve3([
   new Vector3(0.33, 0.8, 0.38),
@@ -194,11 +194,80 @@ function Walker({ index }: { index: number }) {
     </group>
   )
 }
+// Decorative background pedestrians on the side streets, north street and
+// far Dundas sidewalks. Unlike the named neighbours they have no pickup or
+// greeting handlers; they just keep every visible street busy.
+function BackgroundWalker({
+  route,
+}: {
+  route: (typeof backgroundWalkers)[number]
+}) {
+  const root = useRef<Group>(null!)
+  const invalidate = useThree((state) => state.invalidate)
+  const animate = useRef<((time: number) => boolean) | null>(null)
+  useLayoutEffect(() => {
+    const model = root.current
+    const joint = (name: string) => model.getObjectByName(name)!.rotation
+    const left = joint('leftLeg'),
+      right = joint('rightLeg')
+    const arm = joint('rightArm'),
+      free = joint('leftArm')
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const refresh = () => invalidate()
+    preference.addEventListener('change', refresh)
+    animate.current = (seconds) => {
+      const t = preference.matches ? 0 : seconds
+      const pose = backgroundStroll(
+        route.to - route.from,
+        route.phase,
+        route.speed,
+        t,
+      )
+      const along = route.from + pose.offset
+      if (route.axis === 'x') {
+        model.position.set(along, 0.06, route.fixed)
+        model.rotation.y = Math.PI / 2 - pose.blend * Math.PI
+      } else {
+        model.position.set(route.fixed, 0.06, along)
+        model.rotation.y = pose.blend * Math.PI
+      }
+      left.x = pose.step * 0.48
+      right.x = -left.x
+      free.x = -left.x * 0.8
+      arm.x = left.x * 0.8
+      return !preference.matches
+    }
+    return () => preference.removeEventListener('change', refresh)
+  }, [route, invalidate])
+  const point = useMemo(() => new Vector3(), [])
+  useFrame(({ clock, camera, size }) => {
+    const moving = animate.current?.(clock.elapsedTime)
+    camera.updateMatrixWorld()
+    point.copy(root.current.position)
+    point.y += 1
+    point.project(camera)
+    const margin = 3 * camera.zoom
+    root.current.visible =
+      Math.abs(point.x) < 1 + margin / size.width &&
+      Math.abs(point.y) < 1 + margin / size.height
+    if (moving && root.current.visible) invalidate()
+  })
+  return (
+    <group ref={root} scale={route.size}>
+      <WinterFigure
+        person={{ ...route, pose: 'walk' }}
+      />
+    </group>
+  )
+}
 export function Strollers() {
   return (
     <>
       {row(walkers.length + 1 + parkPair.length, (i) => (
         <Walker index={i} />
+      ))}
+      {backgroundWalkers.map((route, i) => (
+        <BackgroundWalker key={i} route={route} />
       ))}
     </>
   )
