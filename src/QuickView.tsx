@@ -176,11 +176,7 @@ export function QuickView({
                   </article>
                 ))}
               </Layout>
-              {section === 'About' && (
-                <>
-                  <SocialLinks className="profiles" />
-                </>
-              )}
+              {section === 'About' && <SocialLinks className="profiles" />}
             </section>
           )
         })}
