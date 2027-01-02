@@ -449,7 +449,6 @@
 .rotate-controls button:hover {
   transform: scale(1.12);
 }
-
 .paper-text:has(> .role) {
   padding: 0.5rem 8%;
   gap: 1.25em;
