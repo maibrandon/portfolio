@@ -1,12 +1,13 @@
 .project-tool,
 .gym-demo,
 .dart-dialog {
-  --ink: #813519;
-  --wash: #dc913f;
-  color: #533529;
+  --ink: #d52d32;
+  --wash: #f4d32d;
+  color: #202020;
   text-align: center;
   font:
-    500 0.875rem/1.45 system-ui,
+    500 0.875rem/1.45 'Inter Tight',
+    Arial,
     sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   container-type: inline-size;
@@ -31,13 +32,13 @@
   background:
     radial-gradient(
       ellipse at 50% 0%,
-      color-mix(in srgb, var(--wash) 19%, #fffdf5),
+      color-mix(in srgb, var(--wash) 19%, #ffffff),
       transparent 80%
     ),
-    #fffdf5b3;
+    #ffffffb3;
   box-shadow:
-    inset 0 0 0 1px #84552e29,
-    0 6px 16px -10px #60320b29;
+    inset 0 0 0 1px #2020201f,
+    0 6px 16px -10px #20202029;
 }
 .project-tool:not(.demo-specter, .demo-sleep)::before,
 .gym-demo::before {
@@ -58,9 +59,11 @@
 }
 .demo-lead {
   font:
-    bold italic clamp(1.1rem, 5cqi, 1.45rem)/1.25 Georgia,
-    serif;
-  color: #512719;
+    680 clamp(1.1rem, 5cqi, 1.45rem)/1.2 'Inter Tight',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: #202020;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -296,7 +299,7 @@
   border-radius: 50%;
 }
 .dart-round .ink:disabled {
-  background: #725b4b;
+  background: #8a8a86;
   cursor: default;
 }
 .dart-board:focus-visible .dart-aim {
@@ -313,8 +316,9 @@
   gap: 0.5rem;
   margin-top: 0.55rem;
   font:
-    bold 1rem/1 Georgia,
-    serif;
+    680 1rem/1 'Inter Tight',
+    Arial,
+    sans-serif;
 }
 .dart-hits span {
   display: grid;
@@ -322,8 +326,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #99673966;
-  color: #795638;
+  box-shadow: inset 0 0 0 1px #20202040;
+  color: #535353;
 }
 .dart-hits .scored {
   color: white;
@@ -334,8 +338,8 @@
   max-height: 92dvh;
   margin: auto;
   padding: 1.5rem;
-  background: #fbf1d7;
-  border: 4px double #936342;
+  background: #f7f6f2;
+  border: 4px double #202020;
   border-radius: 0.4rem;
 }
 .dart-dialog::backdrop {

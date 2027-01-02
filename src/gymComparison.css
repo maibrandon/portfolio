@@ -5,10 +5,10 @@
   margin: 1em auto 0.4em;
 }
 .gym {
-  --gym-color: #ab4724;
+  --gym-color: #d52d32;
 }
 .gym + .gym {
-  --gym-color: #27648a;
+  --gym-color: #214dc0;
 }
 .gym svg {
   width: min(112px, 90%);
@@ -30,7 +30,7 @@
 .gym-meter {
   margin-top: 6px;
   height: 6px;
-  background: #99673930;
+  background: #2020201f;
   border-radius: 4px;
 }
 .gym-meter > div {
@@ -51,11 +51,11 @@
   height: 44px;
   cursor: pointer;
   touch-action: pan-y;
-  accent-color: #822d16;
+  accent-color: #d52d32;
 }
 .gym-ticks {
   margin-top: -5px;
-  color: #714027;
+  color: #535353;
   font-size: clamp(0.75rem, 3.8cqi, 0.9rem);
 }
 .gym-ticks button {
@@ -69,12 +69,12 @@
   border-radius: 0.7rem;
 }
 .gym-ticks button:hover {
-  background: #8135190e;
+  background: #2020200d;
 }
 .gym-ticks button[aria-pressed='true'] {
   font-weight: bold;
-  color: #802811;
-  background: #a5562619;
+  color: #d52d32;
+  background: #d52d3214;
 }
 .gym-ticks button:focus-visible {
   outline: 2px solid var(--ink);
@@ -101,38 +101,38 @@
 @media (forced-colors: none) {
   .gym-demo input {
     appearance: none;
-    background: linear-gradient(#ae8057, #ae8057) center / calc(100% - 16px) 1px
+    background: linear-gradient(#20202059, #20202059) center / calc(100% - 16px) 1px
       no-repeat;
   }
   .gym-demo input::-webkit-slider-thumb {
     appearance: none;
     width: 16px;
     height: 16px;
-    background: #913d1c;
-    border: 2px solid #fff5db;
+    background: #d52d32;
+    border: 2px solid #f7f6f2;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px #913d1c;
+    box-shadow: 0 0 0 1px #d52d32;
   }
   .gym-demo input::-moz-range-thumb {
     width: 12px;
     height: 12px;
-    background: #913d1c;
-    border: 2px solid #fff5db;
+    background: #d52d32;
+    border: 2px solid #f7f6f2;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px #913d1c;
+    box-shadow: 0 0 0 1px #d52d32;
   }
   .gym-demo input:focus-visible {
-    outline: 2px solid #913d1c;
+    outline: 2px solid #d52d32;
     outline-offset: -6px;
   }
 }
 .gym-forecast {
   margin-top: 1em;
   text-align: center;
-  color: #714027;
+  color: #535353;
   font-size: 0.9rem;
 }
 .gym-forecast strong {
-  color: #592219;
+  color: #202020;
   white-space: nowrap;
 }
