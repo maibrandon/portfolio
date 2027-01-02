@@ -362,9 +362,10 @@ function App() {
             : page
         }
         go={(section) => {
-          if (!quick && section === 'Home') return go('Booth')
-          if (!quick && page !== 'Home' && section !== 'About')
-            return go(section)
+          // Navigation preserves the visitor's mode; only the mode
+          // switch changes worlds. Home immersive is the booth, in
+          // front of the characters — the same entry as Go inside.
+          if (!quick) return go(section === 'Home' ? 'Booth' : section)
           // Explicit menu jumps always start at the section heading.
           saved.current = { id: '', offset: 0 }
           openQuick(section === 'Home' ? '' : section.toLowerCase())
